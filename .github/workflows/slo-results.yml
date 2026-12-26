@@ -1,0 +1,74 @@
+name: Recompute the service objective comparisons
+on:
+  push:
+    paths: ['.github/workflows/slo-results.yml']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  aggregate:
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q orjson pyarrow zstandard numpy
+      - id: inputs
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: projection
+          path: field
+          github-token: ${{ github.token }}
+          run-id: '51956516199'
+      - if: steps.inputs.outcome != 'success'
+        run: python field/prepare.py
+
+      - name: Reproduce capacity curves and compare independent implementations
+        run: |
+          echo 'f329c5c05273a12765dc7b940b8f8729481b909383edd2ac5549d6972de3db3b  field/traces.json' | sha256sum -c
+          python -B field/slo/identity_check.py
+          python -B field/slo/public_load.py --all
+          python -B field/slo/study.py --collect
+          python -B field/slo/sweep.py --collect
+          python -B field/slo/capacity.py
+          python -B field/slo/explain.py
+          python -B field/slo/gpu_slo.py
+          python -B field/slo/verify_slo.py
+          cd field/slo
+          tar czf /tmp/slo.tgz blocks.json public_load_all.json summary.json results.csv fi_grid.json capacity.json gpu_calls.csv diagnosis.json fi_capacity.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired
+          path: /tmp/slo.tgz
+          retention-days: 4
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: aggregate
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: paired
+          path: extracted
+      - name: Record verified numeric tables
+        run: |
+          tar xzf extracted/slo.tgz -C field/slo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add field/slo/{blocks.json,public_load_all.json,summary.json,results.csv,fi_grid.json,capacity.json,gpu_calls.csv,diagnosis.json,fi_capacity.json}
+          git diff --cached --quiet || git commit -m "Record independently rerun grid, full-load and GPU-pair results"
+          git push origin HEAD:main
+          echo HEADINFO $(git rev-parse HEAD) $(git rev-parse 'HEAD^{tree}')
