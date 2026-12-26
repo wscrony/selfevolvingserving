@@ -36,3 +36,6 @@ jobs:
           python -u field/slo/identity_fetch.py "$RUNNER_TEMP/join.json"
           python -u field/slo/identity.py "$RUNNER_TEMP/join.json"
           gzip -nc field/slo/identity.json | base64 -w 2200 | sed 's/^/AGGREGATE /'
+          python -B field/slo/identity_stress.py "$RUNNER_TEMP/join.json"
+          python -B field/slo/identity_check.py
+          gzip -nc field/slo/identity_stress.json | base64 -w 2200 | sed 's/^/STRESS /'
