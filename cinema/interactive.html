@@ -1,0 +1,91 @@
+<style>
+__PIPE_CSS__
+#pScreen{position:fixed;inset:0;max-width:none;max-height:none;width:100vw;height:100dvh;margin:0;border:0;border-radius:0;padding:0;color:#2a2b27;background:#dedbd2;font-family:Arial,sans-serif;overflow:hidden}
+#pScreen[open]{display:grid;grid-template-rows:auto 1fr auto}
+#pScreen .pBar{display:flex;justify-content:center;align-items:center;gap:14px;background:#faf9f5;min-height:46px;flex-wrap:wrap;padding:5px 12px}
+#pScreen .pBar>*{font:16px Arial;color:#215e58;border:0;padding:6px 8px;background:transparent;cursor:pointer;max-width:100%;text-decoration:none}
+#pScreen .pBar select{background:#eeeae0;color:#343732}
+#pScreen .pBar #pClose{margin-left:auto}
+#pScreen .pBar button:hover,#pScreen .pBar a:hover{background:#e0ece7}
+#pScreen .pBar #pPlay{background:#155c58;color:white;min-width:108px}
+#pScreen .pBar #pVideo{color:#952f44;font-weight:bold}
+#pScreen .pBar #pIndex{cursor:auto;color:#555;min-width:70px;text-align:center}
+#pSlot{position:relative;overflow:hidden;min-height:0}
+#pSurface{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:0 0;background:#faf9f5}
+#pSurface #pipeline{position:absolute}
+#pCaption{position:absolute;left:0;bottom:0;width:100%;height:80px;background:#151719;font:27px/1.16 Arial;display:grid;place-items:center;color:white;padding:0 50px;box-sizing:border-box;text-align:center;text-wrap:balance}
+#pSurface .pRail div{cursor:pointer}
+#pSurface .pRail div:hover{text-decoration:underline}
+@media(max-width:750px),(max-height:460px){
+#pScreen .pBar{gap:3px;min-height:30px;padding:3px}
+#pScreen .pBar>*{font-size:13px;padding:3px;min-width:0}
+#pScreen .pBar #pPlay,#pScreen .pBar #pIndex{min-width:50px}
+#pPaper{display:none}
+#pIndex{display:none}
+#pScreen .pBar select{max-width:34vw}
+}
+@media(max-width:560px) and (orientation:portrait){
+#pScreen .pBar>*{font-size:14px;padding:6px 3px}
+#pScreen .pBar #pClose{margin:0}
+#pScreen .pBar select{max-width:42vw}
+#pScreen #pCaption{height:auto;min-height:165px;font-size:47px;bottom:auto;top:640px;padding:28px}
+#pSurface{height:920px;background:transparent}
+}
+</style>
+<dialog id="pScreen" aria-label="Animated policy walkthroughs">
+<div class="pBar">
+<select id="pMethod" aria-label="Choose method"></select>
+<select id="pPhase" aria-label="Jump to phase"></select>
+<a id="pPaper" target="_blank" rel="noopener">Paper ↗</a>
+<button id="pClose">Close ×</button>
+</div>
+<div id="pSlot"><div id="pSurface"><div id="pCaption" aria-live="polite"></div></div></div>
+<div class="pBar"><button id="pPrev">‹ Back</button><span id="pIndex"></span><button id="pPlay">▶ Animate</button><button id="pNext">Next ›</button><button id="pVideo">Video here ↗</button></div>
+</dialog>
+<script>
+window.policyPanels=__PANELS__;
+__PIPE_JS__
+(()=>{
+ const el=id=>document.getElementById(id),book=el('pScreen'),slot=el('pSlot'),screen=el('pSurface'),method=el('pMethod'),phase=el('pPhase');
+ const all=window.policyPanels,root=el('pipeline'),names=['Log','Diagnose','Propose','Edit','Replay','Validate','Deploy','Observe','Repeat'];
+ screen.prepend(root);
+ const ids=[2,4,7,8];for(const k of ids)method.add(new Option(all[k+':cite'].name,k));
+ phase.add(new Option('Citation',-2));names.forEach((v,i)=>phase.add(new Option((i+1)+' · '+v,i)));
+ let pages=[],pointer=0,timer=0,playing=false;
+ function resize(){const z=Math.min(slot.clientWidth/1280,slot.clientHeight/screen.offsetHeight);screen.style.transform='scale('+z+') translate(-50%,-50%)'}
+ new ResizeObserver(resize).observe(slot);
+ function pause(){clearTimeout(timer);playing=false;el('pPlay').textContent='▶ Animate'}
+ function show(q){
+  clearTimeout(timer);
+  pointer=Math.min(pages.length-1,Math.max(0,q));
+  const [key,h]=pages[pointer],p=all[key],id=+method.value;
+  window.flowFrame(id,key.split(':')[1],h);
+  el('pCaption').textContent=p.say[h][1];
+  phase.value=String(p.phase);
+  el('pIndex').textContent=(pointer+1)+' / '+pages.length;
+  el('pPrev').disabled=pointer===0;el('pNext').disabled=pointer+1===pages.length;
+  el('pPaper').href=all[id+':cite'].url;
+  root.querySelectorAll('.pRail div').forEach((btn,i)=>btn.onclick=()=>jump(i));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   root.querySelectorAll('.pRow.hot,.pBook,.pQuestion').forEach((x,i)=>x.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:510,delay:150*i,fill:'backwards'}));
+   root.querySelectorAll('.pGraphItem').forEach((x,i)=>x.animate([{opacity:.35,transform:'translateX(-10px)'},{opacity:1,transform:'translateX(0)'}],{duration:440,delay:90*i,fill:'backwards'}));
+   if(!root.querySelector('.pGraphItem'))root.querySelectorAll('.pDrawing svg rect').forEach((x,i)=>x.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:600,delay:180*i,fill:'backwards'}));
+  }
+  if(playing)timer=setTimeout(()=>{if(pointer+1===pages.length)pause();else show(pointer+1)},Math.max(4600,p.say[h][1].length*70));
+ }
+ function jump(n){pause();show(pages.findIndex(([k])=>all[k].phase===n))}
+ function load(m,n){method.value=m;pages=Object.keys(all).filter(k=>k.startsWith(m+':')).flatMap(k=>all[k].say.map((_,h)=>[k,h]));jump(n)}
+ el('pNext').onclick=()=>{pause();show(pointer+1)};
+ el('pPrev').onclick=()=>{pause();show(pointer-1)};
+ el('pPlay').onclick=()=>{if(playing)return pause();playing=true;el('pPlay').textContent='Ⅱ Pause';show(pointer+1===pages.length?0:pointer)};
+ el('pVideo').onclick=()=>{
+  const [key,h]=pages[pointer];
+  book.close();window.playPolicyCue(key,h)
+ };
+ method.onchange=()=>load(+method.value,-2);phase.onchange=()=>jump(+phase.value);
+ el('pClose').onclick=()=>book.close();book.onclose=pause;
+ book.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopImmediatePropagation();el(e.key==='ArrowRight'?'pNext':'pPrev').click()}});
+ window.openPolicySlides=({method:m,phase:n})=>{if(!book.open)book.showModal();resize();load(m,n)};
+})();
+</script>

@@ -76,16 +76,86 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 #cinema,#cinema:not(:fullscreen){grid-template-rows:34px minmax(0,1fr) 34px;padding-bottom:0}
 #cinema:not(:fullscreen) #vFoot{padding-right:110px}
 }
+#cinema [hidden]{display:none!important}
+#cinema #vHead #vLoops {background:#205c58;color:white;padding:7px 10px;border-radius:3px;font-weight:700}
+#cinema #vHead #vAnimation {color:var(--red);font-weight:700}
+#cinema #vHead{gap:6px;padding:0 12px}
+#cinema #vHead #vSteps,#cinema #vHead #vChapters{min-width:0}
+#cinema #vIndex{max-width:96vw;width:1040px;max-height:93dvh;line-height:1.3;font:15px/1.35 Arial,sans-serif;color:var(--ink);overscroll-behavior:contain;word-break:normal}
+#vIndex .indexBar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 20px}
+#vIndex .indexBar button{font:700 17px Arial;color:var(--teal);padding:7px 0;border-bottom:3px solid transparent}
+#vIndex .indexBar button[aria-pressed=true]{color:var(--red);border-color:currentColor}
+#vIndex #vIndexClose{margin-left:auto;font-size:14px;color:var(--ink)}
+#vIndex .indexBody{padding:2px 22px 12px}
+#vIndex .indexBody p{font:14px/1.4 Arial;color:#595651;margin:10px 0}
+#vIndex .indexPaper{border-top:1px solid #cfc9bd;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:18px;align-items:center}
+#vIndex .indexPaper strong{color:var(--red);font:700 19px Georgia,serif}
+#vIndex .indexPaper .by{color:#57544f;font-size:14px;margin-left:12px}
+#vIndex .indexPaper .titleLine{display:block;margin-top:3px;overflow-wrap:anywhere}
+#vIndex .indexLinks{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#vIndex .indexLinks button,#vIndex .indexLinks a{color:#165650;font:700 14px Arial;padding:7px 4px}
+#vIndex .indexLinks a{text-decoration:underline;text-underline-offset:3px}
+#vIndex .phaseRow{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-column:1/-1;margin:10px 0 1px;border:1px solid var(--line);background:#faf9f3}
+#vIndex .phaseRow button{padding:7px 1px;min-height:46px;white-space:normal;font:700 14px Arial;color:#164e4a;border-right:1px solid #d9d5ca}
+#vIndex .phaseRow button:last-child{border:0}
+#vIndex .phaseRow button small{font:13px/1.3 Arial;display:block;color:#605d57;font-variant-numeric:tabular-nums;margin-top:3px}
+#vIndex .phaseRow button:hover,#vIndex .phaseRow button[aria-current=true]{background:#d7e6df}
+#vIndex .indexFoot{display:flex;gap:16px;align-items:center;padding:8px 18px;background:#e6e1d6;color:var(--teal);font-weight:bold}
+@media(max-width:1280px){#cinema #vHead b{display:none}#cinema #vHead{gap:3px;font-size:14px}}
+@media(max-width:1060px){#cinema #vHead a,#cinema #vHead #vMap{display:none}#cinema #vHead button{padding-left:4px;padding-right:4px}}
+@media(max-width:825px){
+ #cinema #vHead{grid-template-columns:1.45fr 1.1fr .81fr 1.2fr .8fr;gap:0;padding:0 5px}
+ #cinema #vHead button{padding:4px 0;font-size:clamp(11px,3.4vw,14px)}
+ #cinema #vHead #vLoops{padding:6px 0}
+ #cinema #vHead #vAnimation span{display:none}
+ #cinema #vHead #vChapters{grid-area:1/2/2/5}
+ #cinema #vHead #vSteps{width:100%;max-width:100%}
+ #vIndex .indexBar{gap:10px;padding:5px 12px}
+ #vIndex .indexBar button{font-size:15px}
+ #vIndex .indexBody{padding:1px 13px 10px}
+ #vIndex .indexPaper{grid-template-columns:1fr;row-gap:4px}
+ #vIndex .indexPaper .by{margin-left:0;display:block;margin-top:4px}
+ #vIndex .indexLinks{gap:8px}
+ #vIndex .phaseRow{grid-template-columns:repeat(3,1fr);margin:1px 0}
+ #vIndex .phaseRow button{border-bottom:1px solid #d9d5ca}
+ #vIndex .indexFoot{flex-wrap:wrap;gap:4px;font-size:14px}
+}
+@media(min-width:826px){#vIndex #vIndexSim,#vIndex #vIndexLimits{display:none}}
+@media(max-width:825px) and (max-height:520px) and (orientation:landscape){
+ #cinema #vHead #vLoops{display:block}
+ #cinema #vHead #vSteps{max-width:36%}
+}
 </style>
 <section id="cinema" aria-label="Narrated research slides">
 <div id="vHead"><b>MSRA 26</b>
 <button id="vPrev" title="Previous slide" aria-label="Previous slide">‹</button>
 <select id="vChapters" aria-label="Choose a slide"></select>
 <button id="vNext" title="Next slide" aria-label="Next slide">›</button>
-<select id="vSteps" aria-label="Jump to a step or comparison in this chapter"></select><button id="vSlides">Slides</button><button id="vMap" title="Jump to the three layer maps on slides 6–8">Layer map</button><button id="vSim">Simulator</button><button id="vLimits">Limits</button>
+<select id="vSteps" aria-label="Jump to a step or comparison in this chapter"></select>
+<button id="vLoops" aria-haspopup="dialog" aria-controls="vIndex">Policy loops</button>
+<button id="vAnimation" title="Play the animated policy slides without the video" hidden>Animate<span>d slides</span></button>
+<button id="vSlides">Slides</button><button id="vMap" title="Jump to the three layer maps on slides 6–8">Layer map</button><button id="vSim">Simulator</button><button id="vLimits">Limits</button>
 <a href="https://github.com/wscrony/selfevolvingserving/blob/main/MSRA26.pdf" target="_blank" rel="noopener">PDF ↗</a>
 <a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">MP4 ↓</a>
 </div>
+<dialog id="vIndex" aria-label="Policy loops and paper citations">
+<div class="indexBar">
+<button id="vMethods" aria-pressed="true">Policy loops</button>
+<button id="vSources" aria-pressed="false">25 papers</button>
+<button id="vIndexClose" aria-label="Close chapter index">Close ×</button>
+</div>
+<div class="indexBody">
+<div id="vMethodList"></div>
+<div id="vSourceList" hidden></div>
+</div>
+<div class="indexFoot">
+<button id="vIndexSlides">Slides</button>
+<button id="vIndexSim">Simulator</button><button id="vIndexLimits">Limits</button>
+<button id="vIndexMap">Layer map</button>
+<a href="https://github.com/wscrony/selfevolvingserving/blob/main/MSRA26.pdf" target="_blank" rel="noopener">PDF ↗</a>
+<a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">MP4 ↓</a>
+</div>
+</dialog>
 <div id="vBody">
 <video id="vMedia" playsinline preload="metadata" aria-label="Complete walkthrough with Korean narration and English captions"></video>
 <button id="vStart">▶　Play video · Korean audio</button>
@@ -103,12 +173,16 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 <script>
 (()=>{
  const timeline=__TIMECODES__,url=__MEDIA__,backup='__RELEASE__/MSRA26-ko.mp4';
+ const papers=__PAPERS__,target=__START_TARGET__,methods=[2,4,7,8];
+ const phaseNames=['Log','Diagnose','Propose','Edit','Replay','Validate','Deploy','Observe','Next iteration'];
+ const extra=r=>r?.length===12;
  const movie=$('vMedia'),picker=$('vChapters'),slider=$('vTrack'),cover=$('vStart'),active=()=>document.body.classList.contains('screening');
  const time=t=>(t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t%60));
  const steps=$('vSteps'),groupId=r=>[r[0],r[1],r[6],r[7]].join('|');
  const knots=timeline.map((r,k)=>[k,r]).filter(([k,r])=>k===0||groupId(r)!==groupId(timeline[k-1]));
  function label(r){
   const [num,st,t,,,,cid,n]=r;
+  if(extra(r))return (r[11]>=0?phaseNames[r[11]]+' · ':'')+r[10];
   if(cid==null){
    if(num===1)return 'Opening example';
    const parts=knots.filter(([,a])=>a[0]===num&&a[6]==null);
@@ -127,13 +201,19 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   }
   if(document.activeElement!==steps)steps.value=String(cursor-(current[8]||0))
  }
- let previewAt=null;
+ let previewAt=null,previewOffset=.32;
+ const animatedStarts=new Set(timeline.filter(r=>extra(r)&&r[7]!=='cite').map(r=>r[2]));
  function cueTime(t){
   // A paused direct link should show a complete frame, even during a short transition.
   previewAt=movie.paused?t:null;
-  movie.currentTime=t+(movie.paused ? .32 : .04);
+  previewOffset=animatedStarts.has(t)?.84:.32;
+  movie.currentTime=t+(movie.paused ? previewOffset : .04);
   progress()
  }
+ window.playPolicyCue=(key,h)=>{
+  const k=timeline.findIndex(r=>r[6]+':'+r[7]===key&&r[8]===h);
+  if(k>=0){goCue(k);if(movie.paused)toggleMovie()}
+ };
  function goCue(k){if(timeline[k])cueTime(timeline[k][2])}
  steps.onchange=()=>{const v=Number(steps.value);steps.blur();goCue(v)};
  const lastTime=timeline.at(-1)?.[3]||0,entries=D.map((d,n)=>timeline.find(a=>a[0]===n+1)?.[2]??0);
@@ -142,6 +222,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   const d=D[num],key=d.key,current=timeline[cursor];
   if(current?.[0]===num+1&&current[6]!=null){
    const c=lesson.chapters[current[6]],n=current[7];
+   if(extra(current))return [c.id,0];
    return [c.id,n.startsWith('p')?Math.max(0,c.scenes.findIndex(z=>z.kind==='output')):+n]
   }
   if(key==='Layer map')return [0,num===5?9:10];
@@ -193,7 +274,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  function toggleMovie(){
   if(movie.paused){
    if(movie.ended)movie.currentTime=0;
-   else if(previewAt!==null&&Math.abs(movie.currentTime-previewAt-.32)<.03)movie.currentTime=previewAt+.03;
+   else if(previewAt!==null&&Math.abs(movie.currentTime-previewAt-previewOffset)<.03)movie.currentTime=previewAt+.03;
    previewAt=null;
    movie.play().catch(e=>{if(e.name!=='AbortError')$('vProblem').hidden=false})}
   else movie.pause()
@@ -219,7 +300,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
    let [chapter,idx]=lessonAt(here,stageNow);chosen=chapter;chosenStep=idx;
    lesson.mainMode(chapter,idx);
    const now=timeline[cursor];
-   if(now&&now[6]!=null&&lesson.chapters[chapter].m){
+   if(now&&now[6]!=null&&!extra(now)&&lesson.chapters[chapter].m){
     const p=now[7].startsWith('p')?Number(now[7].slice(1)):0;
     lesson.changeInputs(lesson.chapters[chapter].m.v[p],p,idx)
    }
@@ -235,6 +316,69 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   let b=document.createElement('button');b.textContent='◀ Video';b.id=id;b.onclick=()=>backToVideo(slides);parent.prepend(b)
  }
  backButton('backDeck',$('bar'),true);backButton('backFilm',document.querySelector('#film .mast'),false);
+ const index=$('vIndex');
+ // Each phase may span several panels. Seek to the first cue of the first panel.
+ const positions=new Map();
+ timeline.forEach((row,k)=>{
+  if(!extra(row))return;
+  const key=row[6]+':'+row[11];
+  if(!positions.has(key))positions.set(key,k);
+ });
+ const position=(method,phase)=>positions.get(method+':'+phase);
+ function paperEntry(id,details){
+  const p=papers[id],cite=position(id,-2);
+  const citation=cite==null?'':`<button data-cite="${id}" data-cue="${cite}" aria-label="Jump to ${E(p.name)} citation">Citation · ${time(timeline[cite][2])}</button>`;
+  const animated=details&&window.openPolicySlides?`<button data-animate="${id}">Animated slides</button>`:'';
+  const buttons=details?phaseNames.map((name,phase)=>{
+   const k=position(id,phase),row=timeline[k];
+   if(!row)return '';
+   return `<button data-method="${id}" data-phase="${phase}" data-cue="${k}" title="${E(row[10])}" aria-label="${E(p.name)} · ${name}">${name}<small>${time(row[2])}</small></button>`
+  }).join(''):'';
+  return `<div class="indexPaper">
+   <div><strong>${E(p.name)}</strong><span class="by">${E(p.by)}</span><span class="titleLine">${E(p.title)}</span></div>
+   <div class="indexLinks">${citation}${animated}<a href="${E(p.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${E(p.name)} paper">Paper ↗</a></div>
+   ${buttons?'<div class="phaseRow">'+buttons+'</div>':''}</div>`;
+ }
+ function showList(sources){
+  $('vMethods').setAttribute('aria-pressed',String(!sources));
+  $('vSources').setAttribute('aria-pressed',String(sources));
+  $('vMethodList').hidden=sources;$('vSourceList').hidden=!sources;
+  index.scrollTop=0
+ }
+ function openIndex(){
+  movie.pause();
+  const ids=Object.keys(papers).map(Number).sort((a,b)=>position(a,-2)-position(b,-2));
+  const hint=positions.size?'Select a timestamp to jump, then press Play. Deployment steps distinguish reported results from proposed tests.':'Video timestamps are unavailable. Open a paper or choose the animated slides.';
+  $('vMethodList').innerHTML='<p>'+hint+'</p>'+methods.map(id=>paperEntry(id,true)).join('');
+  $('vSourceList').innerHTML='<p>Sources in lecture order. Select Citation to see the paper before the example.</p>'+ids.map(id=>paperEntry(id,false)).join('');
+  const now=timeline[cursor];
+  for(const button of index.querySelectorAll('[data-cue]')){
+   const r=timeline[+button.dataset.cue];
+   button.setAttribute('aria-current',String(now[6]===r[6]&&now[11]===r[11]))
+  }
+  index.showModal();showList(false);
+ }
+ function animate(method,phase=-2){
+  movie.pause();
+  if(index.open)index.close();
+  if(window.openPolicySlides)window.openPolicySlides({method,phase});
+ }
+ $('vLoops').onclick=openIndex;
+ $('vIndexClose').onclick=()=>index.close();
+ $('vMethods').onclick=()=>showList(false);
+ $('vSources').onclick=()=>showList(true);
+ $('vAnimation').onclick=()=>{
+  const now=timeline[cursor];
+  animate(methods.includes(now?.[6])?now[6]:methods[0],now?.[11]>=0?now[11]:-2)
+ };
+ index.onclick=e=>{
+  const b=e.target.closest('button');
+  if(b?.dataset.cue!=null){index.close();goCue(+b.dataset.cue)}
+  if(b?.dataset.animate!=null)animate(+b.dataset.animate);
+ };
+ for(const mode of ['Slides','Map','Sim','Limits']){
+  $('vIndex'+mode).onclick=()=>{index.close();$('v'+mode).click()}
+ }
  picker.innerHTML=D.map((d,n)=>'<option value="'+n+'">'+pad(n+1)+' / 63　'+time(entries[n])+'　'+E(d.key)+' · '+E(d.title)+'</option>').join('');
  picker.onchange=()=>{page(Number(picker.value));picker.blur()};
  $('vPrev').onclick=()=>page(here-1);$('vNext').onclick=()=>page(here+1);
@@ -256,7 +400,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   $('vProblem').hidden=false;cover.hidden=true
  };
  window.addEventListener('keydown',e=>{
-  if(!active())return;
+  if(!active()||document.querySelector('dialog[open]:not(#pop)'))return;
   e.stopImmediatePropagation();
   if($('pop').open||e.target.matches('input,select')||e.altKey||e.ctrlKey||e.metaKey)return;
   const action={' ':toggleMovie,ArrowRight:()=>page(here+1),ArrowLeft:()=>page(here-1),Home:()=>page(0),End:()=>page(62),v:()=>leave('slides'),x:()=>leave('sim'),l:limit,f:()=>$('vFull').click()}[e.key];
@@ -267,17 +411,26 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  movie.src=url||backup;
  $('watch').onclick=()=>{const [id,st]=lessonAt(i,s);chosen=id;chosenStep=st;lesson.mainMode(id,st)};
  const startSlide=__SLIDE_NO__-1,startStep=__WALK_STEP__;
- if(__SLIDE_VIEW__){
+ const method=methods.includes(target.loop)?target.loop:null;
+ const phase=Number.isInteger(target.phase)&&target.phase>=0&&target.phase<phaseNames.length?target.phase:-2;
+ const explicitCue=method!=null?position(method,phase):position(target.cite,-2);
+ if(__SLIDE_VIEW__&&explicitCue==null){
   here=startSlide;stageNow=total(D[here])-1;
   leave('slides')
  }
- if(startSlide||__SLIDE_VIEW__||startStep){
+ if(explicitCue!=null||startSlide||__SLIDE_VIEW__||startStep){
   const seekStart=()=>{
-   const item=knots.filter(([,r])=>r[0]===startSlide+1)[startStep-1];
+   if(explicitCue!=null){goCue(explicitCue);return}
+   // Pre-existing ?slide=N&step=M links count only the original visual steps.
+   const item=knots.filter(([,r])=>r[0]===startSlide+1&&!extra(r))[startStep-1];
    if(!__SLIDE_VIEW__&&item)goCue(item[0]);else page(startSlide,__SLIDE_VIEW__?total(D[startSlide])-1:null)
   };
   if(movie.readyState>=1)seekStart();else movie.addEventListener('loadedmetadata',seekStart,{once:true})
  }
+ window.addEventListener('DOMContentLoaded',()=>{
+  $('vAnimation').hidden=typeof window.openPolicySlides!=='function';
+  if(target.animated)animate(method??methods[0],phase)
+ },{once:true});
  progress()
 })();
 </script>

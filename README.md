@@ -1,8 +1,21 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
 
-The **1 h 31 min 52 s** film follows the 63 slides and integrates every simulator scene. Watch all 221 steps and 32 saved cases without opening the simulator. The film has 751 English captions timed to synthesized Korean speech. It separates published evidence, worked examples and our unpublished experiments. The last 15 slides are supplementary material.
+The **2 h 01 min 57 s** film follows 63 chapters with Korean narration and 965 English captions. It includes 25 citation screens, 62 scenes on how four policies change, 17 other new scenes, all 221 original simulator steps and 32 saved cases. The appendix identifies our unpublished experiments.
+
+## How does a log lead to a new policy?
+
+Open **Policy loops** for nine decisions per method and **25 papers** for the bibliography. **Animated slides** lets you advance one explanation at a time. **Video here** plays the matching explanation in Korean.
+
+[English guide with every decision, source and timestamp](policy-guide.md)
+
+| Method | Citation | Trace and changes | Deployment evidence | Animated slides |
+| --- | --- | --- | --- | --- |
+| SymbioSys | [24:40](https://selfserving.streamlit.app/?loop=2) | [32:06](https://selfserving.streamlit.app/?loop=2&phase=0) | [Compose a plan](https://selfserving.streamlit.app/?loop=2&phase=6) | [Step through](https://selfserving.streamlit.app/?view=animated&loop=2) |
+| AgentServeSim | [36:57](https://selfserving.streamlit.app/?loop=4) | [44:33](https://selfserving.streamlit.app/?loop=4&phase=0) | [Proposed rollout](https://selfserving.streamlit.app/?loop=4&phase=6) | [Step through](https://selfserving.streamlit.app/?view=animated&loop=4) |
+| ShadowSched | [50:39](https://selfserving.streamlit.app/?loop=7) | [56:02](https://selfserving.streamlit.app/?loop=7&phase=0) | [Canary vs. offline code](https://selfserving.streamlit.app/?loop=7&phase=6) | [Step through](https://selfserving.streamlit.app/?view=animated&loop=7) |
+| RSI-Scale | [1:00:33](https://selfserving.streamlit.app/?loop=8) | [1:07:42](https://selfserving.streamlit.app/?loop=8&phase=0) | [Live switch and rollback](https://selfserving.streamlit.app/?loop=8&phase=6) | [Step through](https://selfserving.streamlit.app/?view=animated&loop=8) |
 
 Use the first selector for chapters and the second for individual calculations or comparisons. **Slides** opens the reference slide. **Simulator** lets you change the inputs. **Limits** shows evidence, possible failure conditions and proposed tests. **Video** returns to the film.
 
@@ -11,19 +24,19 @@ Try [CARTA’s re-fetch calculation](https://selfserving.streamlit.app/?slide=9&
 | Start | Topic |
 | --- | --- |
 | [00:00](https://selfserving.streamlit.app/) | Why Alice waits for a database |
-| [05:16](https://selfserving.streamlit.app/?slide=6) | Five serving layers · [full comparison table](https://selfserving.streamlit.app/?slide=6&view=slides) |
-| [09:28](https://selfserving.streamlit.app/?slide=9) | CARTA |
-| [15:41](https://selfserving.streamlit.app/?slide=14) | Murakkab |
-| [21:17](https://selfserving.streamlit.app/?slide=17) | SymbioSys |
-| [28:36](https://selfserving.streamlit.app/?slide=21) | AgentServeSim |
-| [36:06](https://selfserving.streamlit.app/?slide=26) | ShadowSched |
-| [41:22](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
-| [48:24](https://selfserving.streamlit.app/?slide=33) | Related techniques |
-| [1:07:37](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
-| [1:13:38](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
-| [1:18:07](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
+| [05:43](https://selfserving.streamlit.app/?slide=6) | Five serving layers · [full comparison table](https://selfserving.streamlit.app/?slide=6&view=slides) |
+| [09:55](https://selfserving.streamlit.app/?slide=9) | CARTA |
+| [17:35](https://selfserving.streamlit.app/?slide=14) | Murakkab |
+| [24:40](https://selfserving.streamlit.app/?slide=17) | SymbioSys |
+| [36:57](https://selfserving.streamlit.app/?slide=21) | AgentServeSim |
+| [50:39](https://selfserving.streamlit.app/?slide=26) | ShadowSched |
+| [1:00:33](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
+| [1:13:16](https://selfserving.streamlit.app/?slide=33) | Related techniques |
+| [1:33:47](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
+| [1:40:25](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
+| [1:44:54](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
 
-[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
+[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
 
 
 Alice asks an agent to check a $120 invoice against purchase order 42. The database returns an approved amount of $100. The agent correctly identifies a $20 discrepancy in two runs. Why does only one reply arrive by the 7.1-second deadline?
@@ -78,7 +91,9 @@ Use Python 3.11 with Supertonic, SoundFile, NumPy, Playwright with Chromium, Pil
 ```sh
 python3 cinema/cut.py
 python3 cinema/dub.py 0 1
-python3 cinema/dub.py --join
+python3 cinema/record.py 0 1
+python3 cinema/record.py --join
+python3 cinema/check_policy.py
 python3 cinema/render.py
 python3 cinema/verify_walk.py
 python3 cinema/test_video.py
@@ -86,4 +101,5 @@ python3 cinema/test_video.py
 
 The cut combines the slide script with the four walk-through scripts in `cinema/walk_*.json`. Each preset runs the original calculation from the interactive lesson. The renderer adds captions to their own band and records chapter markers. Timing comes from each individual speech waveform.
 
-To rebuild on GitHub, run **Record full walkthrough**, then run **Publish full walkthrough** within three days with the successful run ID and a new tag. Verify the new recording before replacing the Streamlit release URL and fallback chapter times. The earlier workflows and `voice.py` produce the original short edition.
+For a local rebuild, generate the original speech with dub.py and the new narration with record.py. The renderer joins both in chapter order. The phase tables in policy-guide.md are generated by running python3 cinema/guide.py against the published timeline. The older releases remain available on GitHub.
+

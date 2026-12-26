@@ -16,7 +16,7 @@ iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
 ROOT = Path(__file__).resolve().parent
-RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2"
+RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3"
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
 @st.cache_resource(show_spinner=False)
@@ -29,13 +29,7 @@ def read_asset(url):
     return content
 
 def playback_data():
-    try:
-        timeline = json.loads(read_asset(RELEASE + "/timeline.json"))
-        assert set(row[0] for row in timeline) == set(range(1, 64))
-    except (OSError, ValueError, AssertionError):
-        starts = json.loads((ROOT / "cinema/chapters.json").read_text())
-        deck = json.loads((ROOT / "data.json").read_text())["deck"]
-        timeline = [[i+1, 0, a, b, deck[i]["title"], ""] for i, (a, b) in enumerate(zip(starts, starts[1:]))]
+    timeline=json.loads((ROOT / "cinema/policy-timeline.json").read_text(encoding="utf-8"))
     source = MP4
     try:
         from streamlit import runtime
@@ -49,15 +43,34 @@ def playback_data():
         pass
     return timeline, source
 
-def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0):
+def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
+               loop=None, phase=None, cite=None, animated=False):
+    def embed(value):
+        return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+
     seminar = (ROOT / "MSRA26.html").read_text(encoding="utf-8")
-    player = (ROOT / "cinema/watch.html").read_text(encoding="utf-8")
-    times = json.dumps(timeline, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
-    player = (player.replace("__TIMECODES__", times).replace("__MEDIA__", json.dumps(source))
+    cinema = ROOT / "cinema"
+    player = (cinema / "watch.html").read_text(encoding="utf-8")
+    papers = json.loads((cinema / "papers.json").read_text(encoding="utf-8"))
+    target = dict(loop=loop, phase=phase, cite=cite, animated=animated)
+    player = (player.replace("__TIMECODES__", embed(timeline)).replace("__MEDIA__", embed(source))
+              .replace("__PAPERS__", embed(papers)).replace("__START_TARGET__", embed(target))
               .replace("__RELEASE__", RELEASE))
     player = player.replace("__WALK_STEP__", str(walk_step))
     player = player.replace("__SLIDE_NO__", str(slide)).replace("__SLIDE_VIEW__", json.dumps(show_slide))
+    if (cinema / "interactive.html").exists():
+        from cinema.edition import panels
+        interactive = (cinema / "interactive.html").read_text(encoding="utf-8")
+        player += (interactive.replace("__PANELS__", embed(panels))
+                   .replace("__PIPE_JS__", (cinema / "pipe.js").read_text(encoding="utf-8"))
+                   .replace("__PIPE_CSS__", (cinema / "pipe.css").read_text(encoding="utf-8")))
     return seminar.replace("</body></html>", player + "</body></html>")
+
+def integer_param(name):
+    try:
+        return int(st.query_params.get(name, ""))
+    except ValueError:
+        return None
 
 try:
     page_number = min(63, max(1, int(st.query_params.get("slide","1"))))
@@ -68,5 +81,7 @@ try:
 except ValueError:
     walk_step = 0
 components.html(watch_page(*playback_data(), slide=page_number, walk_step=walk_step,
+                           loop=integer_param("loop"), phase=integer_param("phase"),
+                           cite=integer_param("cite"), animated=st.query_params.get("view")=="animated",
                            show_slide=st.query_params.get("view")=="slides"),
                 height=760, scrolling=False)
