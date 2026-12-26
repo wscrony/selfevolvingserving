@@ -12,7 +12,7 @@ with sync_playwright() as p:
  b=p.chromium.launch(**opts)
  page=b.new_page(viewport={'width':1280,'height':720},reduced_motion="reduce")
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto(Path('MSRA26.html').resolve().as_uri())
+ page.goto(Path('MSRA26.html').resolve().as_uri()+'#1-1')
  page.evaluate("document.querySelector('nav').style.display='none'")
  res=page.evaluate("""()=>{
  let ret={},tot=0,over=[];
@@ -35,7 +35,7 @@ with sync_playwright() as p:
  if(L.SymbioSys.run([39,0,0]).bad||!L.SymbioSys.run([39,5,0]).bad)throw Error('SymbioSys');
  if(!L.ShadowSched.run([0,10]).bad||L.ShadowSched.run([0,0]).bad)throw Error('ShadowSched');
  if(!L['RSI-Scale'].run([132,98,80]).bad||!L['RSI-Scale'].run([115,110,68]).bad)throw Error('RSI');
- if(!L.OasisKV.run([76]).out.includes('192')||!L.Tandem.run([600,2,300]).bad)throw Error('Cache');
+ if(!L.OasisKV.run([76]).out.includes('192')||!L.Tandem.run([600,2,300]).out.includes('먼저 도착'))throw Error('Cache');
  return {slides:D.length,states:tot,over,labs:ret}}""")
  assert not res['over'],res['over']
  for name,r in res['labs'].items():

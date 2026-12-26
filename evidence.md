@@ -763,13 +763,13 @@ A router picks model A. Model B has spare time before the next turn.
 | --- | --- | --- |
 | Route | A serves this call | The router may choose B next. |
 | Idle capacity | B prefills the context | Protect active calls and spill to host. |
-| Next call | Switch to B | If incomplete, use a cold start. |
+| Next call | Switch to B | Reuse the cached prefix. Prefill the rest. |
 
 **For S7/Q72, switch TTFT fell 65.9%. Total LLM time per task barely changed.**
 
-S7/Q72는 SWE-agent-LM-7B와 Qwen2.5-72B의 조합입니다. Harvest와 No Shadow를 비교했습니다. 호출 중 13%만 모델을 바꿨고 디코딩 시간이 지배적이었습니다. §5의 22쌍 모의실험과 §6의 16대 H100 실제 재생을 구분합니다. 선택되지 않은 모델의 KV를 미리 채울 수 있는지는 현재 요청의 지연 여유에 달려 있습니다. 경로 자체가 달라지는 정책은 별도 평가가 필요합니다.
+전환할 때 일부만 준비됐다면 그 접두부를 재사용하고 부족한 부분만 계산합니다. S7/Q72는 SWE-agent-LM-7B와 Qwen2.5-72B의 조합입니다. Harvest와 No Shadow를 비교했습니다. 호출 중 13%만 모델을 바꿨고 디코딩 시간이 지배적이었습니다. §5의 22쌍 모의실험과 §6의 16대 H100 실제 재생을 구분합니다. 선택되지 않은 모델의 KV를 미리 채울 수 있는지는 현재 요청의 지연 여유에 달려 있습니다. 경로 자체가 달라지는 정책은 별도 평가가 필요합니다.
 
-SHADOWPREFILL, §§5–6, Figs. 10–11, Table 5. Recorded routes on 16 H100s.
+SHADOWPREFILL, §3.4 and §§5–6, Figs. 10–11, Table 5. Recorded routes on 16 H100s.
 
 [Qiu et al., SHADOWPREFILL, arXiv 2611.13176](https://arxiv.org/abs/2611.13176)
 
@@ -785,9 +785,9 @@ The router and the worker both divide the uncached prompt length by the service 
 | Standard B | 300 / 1 = 300 | The lower score puts B first. |
 | Warm A | 400 / 2 = 200 | A now goes first on this worker. |
 
-**B wins with 800 uncached tokens for A. A wins below 600. At 600 the two scores tie.**
+**B wins above 600 uncached tokens for A. Below 600 A wins. Ties use arrival order.**
 
-숫자는 표준 등급과 프리미엄 등급을 비교하기 위한 가정입니다. Tandem은 입장도 제어하고 CPU의 공유 쓰기 지연 캐시에 프로그램 상태를 반영합니다. 코딩 트레이스 두 개와 모델 두 개의 고부하 조건에서 최대 완료 시간 개선 배율은 지표별 최강 기준 대비 1.8–4.9배입니다. 정답률 차이나 관측 상태가 오래될 때의 효과와 구분합니다. 라우터는 이 순서에서 앞선 일감과 뒤쪽의 최대 한 배치 및 신규 요청량을 고려해 인스턴스를 고릅니다. 서로 다른 캐시 추정도 같은 순위를 줄 수 있습니다. Llama-3.1-8B, SWE-bench Pro, 동시 80개, 180분 실험에서 가중치 1 대 1을 4 대 1로 바꾸자 완료한 프리미엄 작업 최대 시간은 13% 줄고 일반 작업은 21% 늘었습니다.
+가중 점수가 같을 때는 먼저 도착한 요청이 앞섭니다. 숫자는 표준 등급과 프리미엄 등급을 비교하기 위한 가정입니다. Tandem은 입장도 제어하고 CPU의 공유 쓰기 지연 캐시에 프로그램 상태를 반영합니다. 코딩 트레이스 두 개와 모델 두 개의 고부하 조건에서 최대 완료 시간 개선 배율은 지표별 최강 기준 대비 1.8–4.9배입니다. 정답률 차이나 관측 상태가 오래될 때의 효과와 구분합니다. 라우터는 이 순서에서 앞선 일감과 뒤쪽의 최대 한 배치 및 신규 요청량을 고려해 인스턴스를 고릅니다. 서로 다른 캐시 추정도 같은 순위를 줄 수 있습니다. Llama-3.1-8B, SWE-bench Pro, 동시 80개, 180분 실험에서 가중치 1 대 1을 4 대 1로 바꾸자 완료한 프리미엄 작업 최대 시간은 13% 줄고 일반 작업은 21% 늘었습니다.
 
 Tandem, §§3–4 and §6.3, Figs. 8–9. Illustrative token counts and weights.
 

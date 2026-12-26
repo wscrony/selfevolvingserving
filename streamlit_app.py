@@ -3,7 +3,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="MSRA 26 · Agentic serving", layout="wide",
+st.set_page_config(page_title="MSRA 26 · Agentic AI Serving · 자막 강의", layout="wide",
                    initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
