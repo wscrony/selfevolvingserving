@@ -1,0 +1,297 @@
+<style>
+#raceLab{--teal:#155c58;--red:#913649;--gold:#805210;--divider:#cdc8bc;--paper:#faf9f5;--mute:#615f57;--blue:#385f8d;color:#262a26;background:var(--paper);width:min(1200px,98vw);max-width:none;max-height:97dvh;margin:auto;padding:0;border:none;overflow:auto;box-shadow:0 12px 50px #0003;font:16px/1.4 Arial,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;text-align:left;word-break:normal}
+#raceLab::backdrop{background:#19221fd9}
+#raceLab *{box-sizing:border-box;letter-spacing:0}
+#raceLab button{border:none;background:transparent;font:600 15px Arial;color:var(--teal);padding:8px 11px;cursor:pointer;white-space:nowrap}
+#raceLab button:focus-visible,#raceLab input:focus-visible{outline:3px solid #ac7335;outline-offset:2px}
+#raceLab button:hover{background:#e0ece8}
+#raceLab .rcTop,#raceLab .rcLine{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#raceLab .rcTop{border-bottom:1px solid var(--divider);background:var(--paper);position:sticky;top:0;z-index:12;padding:6px 2.6%;font-size:15px}
+#raceLab .rcTop strong{color:var(--red);margin-right:auto}
+#raceLab .rcMain{padding:18px 2.6%}
+#raceLab h2,#raceLab h3,#raceLab p{padding:0;margin:0;line-height:1.36;color:inherit}
+#raceLab h2{font:normal clamp(26px,3.1vw,38px)/1.1 Georgia,serif;margin:0 0 7px}
+#raceLab h3{font:normal 22px Georgia,serif}
+#raceLab .rcMain p{max-width:none;font-size:16px}
+#raceLab .rcMain .rcIntro{color:#494e46}
+#raceLab .rcGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(265px,30%);border-top:1px solid var(--divider);border-bottom:1px solid var(--divider);margin:16px 0 0;padding:16px 0;gap:2.7%}
+#raceLab .rcTune{padding-left:6%;border-left:1px solid var(--divider);display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#raceLab .rcTune label{display:block;font-size:15px}
+#raceLab .rcTune output{float:right;font-weight:700;color:var(--teal);padding-left:4px}
+#raceLab input[type=range]{padding:0;display:block;width:100%;height:20px;margin:3px 0;accent-color:var(--teal);cursor:pointer}
+#raceLab .rcCases{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#raceLab .rcCases button{border:1px solid #b4bab0;font-size:14px;white-space:normal;padding:8px 4px}
+#raceLab .rcCases button[aria-pressed=true],#raceLab .rcPlay,#raceLab .rcWatch{background:var(--teal);color:white}
+#raceLab .rcPlay{min-width:100px}
+#raceLab .rcPlay:hover,#raceLab .rcWatch:hover{background:#103f3b}
+#raceLab .rcTime{font:700 18px Arial;color:var(--teal);min-width:62px;text-align:right}
+#raceLab .rcClock{display:flex;align-items:center;gap:12px}
+#raceLab .rcClock input[type=range]{flex:1;min-width:25px}
+#raceLab .rcFilm{margin:0 3px;position:relative;height:169px}
+#raceLab .rcRow{position:absolute;left:0;right:0;height:36px;background:#eeeae0}
+#raceLab .rcBar{position:absolute;top:0;height:100%;border-right:1px solid var(--paper);overflow:hidden;display:grid;place-items:center}
+#raceLab .rcBar span{color:white;font:bold 14px Arial;position:relative;white-space:nowrap;text-shadow:0 1px 4px #0007}
+#raceLab .rcBar:before{position:absolute;inset:0;content:'';background:linear-gradient(90deg,#ffffff40 var(--pre),transparent var(--pre))}
+#raceLab .rcA{background:var(--teal)}
+#raceLab .rcB{background:var(--blue)}
+#raceLab .rcReload{background:repeating-linear-gradient(120deg,#ead6ac,#ead6ac 4px,#8a601e 4px,#8a601e 6px)}
+#raceLab .rcDim{position:absolute;right:0;top:0;height:100%;background:#faf9f5ad;pointer-events:none}
+#raceLab .rcMark{position:absolute;top:25px;bottom:22px;border-left:2px dashed var(--red);pointer-events:none;white-space:nowrap;z-index:2}
+#raceLab .rcMark span,#raceLab .rcTick span{position:absolute;left:0;transform:translateX(-50%)}
+#raceLab .rcMark span{top:-22px;font:bold 14px Arial;color:var(--red)}
+#raceLab .rcMark.rcEnd span{transform:translateX(-60%)}
+#raceLab .rcTick{position:absolute;top:33px;bottom:22px;border-left:1px solid #e1dbd1}
+#raceLab .rcTick span{bottom:-20px;color:var(--mute);font-size:13px}
+#raceLab .rcHead{position:absolute;color:#272d28;left:0;font:bold 14px Arial;background:var(--paper);max-width:100%;white-space:nowrap}
+#raceLab .rcCursor{position:absolute;top:26px;bottom:21px;background:#202720;box-shadow:0 0 0 1px #ffffffa6;width:2px;z-index:3;pointer-events:none}
+#raceLab .rcCursor:before{content:'';position:absolute;left:-4px;top:-1px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #202720}
+#raceLab .rcLegend{font-size:13px;color:var(--mute);margin:3px 0 9px;line-height:1.4}
+#raceLab .rcLegend b{color:var(--red)}
+#raceLab .rcTable{border-collapse:collapse;width:100%;table-layout:auto;text-align:right;line-height:1.27;white-space:nowrap;font-size:15px}
+#raceLab .rcTable th,#raceLab .rcTable td{font-size:inherit;padding:6px 4px;border:0;border-top:1px solid #d9d5cb;background:transparent;text-align:right;color:inherit}
+#raceLab .rcTable th:first-child,#raceLab .rcTable td:first-child{text-align:left;padding-left:0}
+#raceLab .rcTable thead th{font:normal 14px Arial;color:var(--mute)}
+#raceLab .rcTable td.rcOk{color:var(--teal);font-weight:bold}
+#raceLab .rcTable td.rcLate{color:var(--red);font-weight:bold}
+#raceLab .rcTable td.rcPending{color:var(--mute)}
+#raceLab .rcExplain{padding:12px 0;border-bottom:1px solid var(--divider)}
+#raceLab .rcExplain b{color:var(--red)}
+#raceLab .rcTabs{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:7px 0 6px}
+#raceLab .rcTabs button{border-bottom:2px solid transparent}
+#raceLab .rcTabs button[aria-pressed=true]{border-color:var(--teal);background:#e0ece7}
+#raceLab .rcTabs a{margin-left:auto;color:var(--teal);font:600 14px Arial}
+#raceLab .rcFine{color:var(--mute);font-size:13px;margin-top:8px}
+#raceLab .rcTune .rcFine{margin:0}
+@media(min-width:881px) and (max-height:830px){
+ #raceLab{max-height:99dvh}
+ #raceLab .rcMain{padding:10px 2.3%}
+ #raceLab h2{font-size:31px}
+ #raceLab .rcMain p{font-size:15px}
+ #raceLab .rcGrid{margin-top:9px;padding:8px 0}
+ #raceLab .rcTune{gap:4px}
+ #raceLab .rcTune input[type=range]{margin:0;height:19px}
+ #raceLab .rcCases button{padding:6px 2px}
+ #raceLab .rcExplain{padding:7px 0}
+ #raceLab .rcFine{margin-top:4px}
+ #raceLab .rcTabs{margin:4px 0}
+ #raceLab .rcTabs button{padding:6px 8px}
+}
+@media(max-width:880px){
+ #raceLab{font-size:15px}
+ #raceLab .rcGrid{grid-template-columns:1fr;gap:12px}
+ #raceLab .rcTune{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;border:0;border-top:1px solid var(--divider);padding:10px 0 0}
+ #raceLab .rcTune .rcLine{grid-column:1/-1}
+ #raceLab .rcTune .rcCases{grid-column:1/-1;grid-template-columns:repeat(4,1fr);grid-row:2}
+ #raceLab .rcTune .rcFine{grid-column:1/-1}
+ #raceLab .rcTune label{font-size:14px}
+ #raceLab .rcTable{font-size:14px}
+}
+@media(max-width:600px){
+ #raceLab{width:100%;max-height:100dvh}
+ #raceLab .rcMain{padding:12px}
+ #raceLab .rcGrid{margin-top:10px;padding:10px 0}
+ #raceLab .rcTop{font-size:12px;padding:5px 9px;gap:2px}
+ #raceLab .rcTop strong{max-width:42%}
+ #raceLab button{padding:8px 7px;font-size:13px}
+ #raceLab .rcMain p{font-size:14px}
+ #raceLab .rcLegend,#raceLab .rcFine{font-size:12px}
+ #raceLab .rcTime{font-size:15px}
+ #raceLab .rcTable,#raceLab .rcTable thead th{font-size:12px}
+ #raceLab .rcTable th,#raceLab .rcTable td{padding:6px 2px}
+ #raceLab .rcBar span,#raceLab .rcMark span,#raceLab .rcHead{font-size:12px}
+ #raceLab .rcTune{grid-template-columns:1fr}
+ #raceLab .rcTune .rcCases{grid-template-columns:1fr 1fr}
+ #raceLab .rcTune .rcCases button{padding:6px 3px;font-size:13px}
+ #raceLab .rcTune label{display:grid;align-items:center;grid-template-columns:124px 55px 1fr;font-size:13px}
+ #raceLab .rcTabs{gap:0}
+ #raceLab .rcTabs a{margin-left:7px}
+ #raceLab .rcMark span{transform:translateX(-85%)}
+ #raceLab .rcMark.rcEnd span{transform:translateX(-66%)}
+}
+#raceLab .rcMark.rcNear span{transform:translateX(-100%)}
+#raceLab .rcMark.rcEarly span{transform:translateX(-50%)}
+@media(max-width:540px){
+ #raceLab .rcMark.rcNear span{transform:translateX(-115%)}
+}
+#raceLab #rcGates{border-top:1px solid #cec9bc;margin-top:12px;padding-top:12px}
+#raceLab .rcBoundary{margin-bottom:14px}
+#raceLab .rcRange{position:relative;margin:14px 0 9px;display:flex;height:13px;background:#eee9e2}
+#raceLab .rcRange i{height:25px;position:absolute;width:3px;top:-6px;background:#212a26;box-shadow:0 0 0 1px #fff}
+#raceLab #rcRegions{font-size:15px;margin-top:4px}
+#raceLab .rcNotes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:18px 0}
+#raceLab .rcNotes b{color:var(--teal)}
+#raceLab .rcNotes p{font-size:15px;margin-top:4px}
+#raceLab #rcGates a{color:var(--teal)}
+#raceLab #rcRanges span{margin-right:14px;white-space:nowrap}
+@media(max-width:640px){#raceLab .rcNotes{grid-template-columns:1fr;gap:10px}}
+</style>
+<dialog id="raceLab" aria-labelledby="rcTitle">
+ <div class="rcTop"><strong>Illustrative simulation</strong><button class="rcWatch" id="rcWatch">Watch this case</button><button id="rcClose" autofocus aria-label="Close comparison">Close ×</button></div>
+ <div class="rcMain">
+  <h2 id="rcTitle">One GPU slot. Which report should go first?</h2>
+  <p class="rcIntro">At 0 s, two coding agents finish their tests. Both reports are correct. Each holds the slot until the last token. A is due at 3.20 s.</p>
+  <div class="rcGrid">
+   <div>
+    <div class="rcClock"><button class="rcPlay" id="rcPlay">▶ Replay</button><input id="rcScrub" type="range" min="0" max="300" step="1" aria-label="Shared clock in hundredths of a second"><output class="rcTime" for="rcScrub" id="rcTime"></output></div>
+    <div id="rcFilm" class="rcFilm" aria-hidden="true"></div>
+    <div class="rcLegend">Pale segment = reading the prompt. Dark segment = generating the report. Stripes = reload. <b>Dashed lines = deadlines.</b></div>
+    <table class="rcTable" aria-label="Report completion times, timely reports and output tokens per second">
+     <thead><tr><th>Order</th><th>A ends</th><th>B ends</th><th>On time</th><th>Tokens/s</th></tr></thead>
+     <tbody id="rcResults"></tbody>
+    </table>
+   </div>
+   <div class="rcTune">
+    <div class="rcLine"><h3>Change the trace</h3><button id="rcReset">Reset ↺</button></div>
+    <div class="rcCases" id="rcCases">
+     <button data-rc="20,140,0">Short · 20</button><button data-rc="31,140,0">Boundary · 31</button>
+     <button data-rc="190,140,0">Long · 190</button><button data-rc="190,140,20">Reload · 0.20 s</button>
+     <button data-rc="30,140,0">Exact fit · 30</button><button data-rc="190,140,21">No win · 0.21 s</button>
+    </div>
+    <label for="rcN">A output tokens <output id="rcNVal" for="rcN"></output><input id="rcN" type="range" min="1" max="300" step="1" value="190"></label>
+    <label for="rcDue">B deadline <output id="rcDueVal" for="rcDue"></output><input id="rcDue" type="range" min="80" max="280" step="1" value="140"></label>
+    <label for="rcLoad">Reload A after B <output id="rcLoadVal" for="rcLoad"></output><input id="rcLoad" type="range" min="0" max="80" step="1" value="0"></label>
+    <div class="rcFine">In the lower lane, B can displace some of A’s cached prompt. Only A pays the reload cost.</div>
+   </div>
+  </div>
+  <div class="rcExplain"><p id="rcTake" aria-live="polite"></p><div id="rcMath" class="rcFine"></div></div>
+  <div class="rcTabs" id="rcTabs" role="group" aria-label="Compare method assumptions">
+   <button data-rview="overview">Shared case</button><button data-rview="symbio">SymbioSys</button><button data-rview="agent">AgentServeSim</button><button data-rview="shadow">ShadowSched</button><button data-rview="rsi">RSI-Scale</button><button data-rview="limit">Limits</button>
+   <a id="rcPaper" href="#" rel="noopener noreferrer" target="_blank" hidden>Source paper ↗</a>
+  </div>
+  <p id="rcWhy"></p>
+  <div class="rcFine" id="rcSource"></div>
+  <section id="rcGates" aria-label="What the policy cannot guarantee">
+   <div class="rcBoundary"><b>Can both reports meet their deadlines?</b><div id="rcRegions"></div>
+    <div class="rcRange" aria-hidden="true" id="rcRange"></div>
+    <div id="rcRanges" class="rcFine"></div></div>
+   <div class="rcNotes">
+    <div><b>What a live switch protects</b><p>Routers change versions between decisions and preserve running calls. An invalid policy can be rejected or rolled back. A report that already missed its release stays late.</p></div>
+    <div><b>What the score misses</b><p id="rcGap"></p></div>
+    <div><b>What remains open</b><p>RSI-Scale §7.2 leaves worst-case fairness, starvation freedom and bounds on decision time open. A late but completed job already shows a different problem.</p></div>
+   </div>
+   <p class="rcFine"><strong>Our synthetic check</strong> · Both execution orders were checked against the deadline equations at all 4,884,300 slider combinations. The grid describes this model only. <a href="https://github.com/wscrony/selfevolvingserving/blob/main/cinema/check_deadlines.py" target="_blank" rel="noopener">Verification code ↗</a></p>
+  </section>
+ </div>
+</dialog>
+<script>
+(()=>{
+ const lab=document.getElementById('raceLab'),el=id=>lab.querySelector('#rc'+id), controls=['N','Due','Load'].map(el);
+ let view='overview',progress=0,frame=0,now=0,end=0,orders=[],n=0,due=0,reload=0,a=0;
+ const sec=x=>(x/100).toFixed(2)+' s',rate=x=>+(100*(n+20)/x).toFixed(3);
+ const outcomes=()=>orders.map(s=>+(s.a<=320)+(s.b<=due));
+ function perspective(){
+  let msg='',ref='',link='';
+  const q=outcomes();
+  switch(view){
+   case 'symbio':
+    msg='The composer chooses a workflow and its models once, before the tests. A burst after planning can leave both final calls on the same busy pool. As a separate thought experiment, a qualified medium model could run B in parallel in 1.20 s. B '+(due>=120?'would meet its deadline.':'would still be late.')+' This would require extra capacity beyond these two lanes.';
+    link='2612.32668v2';ref='Du et al. · §3.5 and Appendices F–G. The 60 s history informs plan creation. The extra model is hypothetical.';break;
+   case 'agent':
+    msg='A has 4 s of prior service and 20,000 protected tokens. B has 1 s and 2,000 unprotected tokens. The evolved rule assigns A 2,000 + 600 − 2,000 = 600 and B 1,000 + 60 = 1,060. Lower goes first. Changing A’s future output never changes these scores. Supplying the new length lets the simulator recompute the delay.';
+    link='2606.09613v3';ref='Rajib et al. · §§3.1–3.2, Eq. 8 and Appendix F, Listing 4. The decision uses observed state. The trace supplies future work.';break;
+   case 'shadow':
+    msg='The router chooses a replica inside one cluster. Suppose R2 is busy until 4 s. Both calls use the remaining slot on R1. With A first, A’s first token arrives at 0.11 s, yet B finishes at '+sec(a+100)+'. B '+(a+100>due?'misses by '+sec(a+100-due)+'.':'finishes on time.')+' This routing choice occurs after A has started.';
+    link='2612.14428v1';ref='Wang et al. · §4, Fig. 8 and §6.3. A first-token latency check does not certify final-report deadlines.';break;
+   case 'rsi':
+    msg='RSI-Scale sets admission limits and places ready calls. We compare two possible service orders at the last slot. Both yield '+(n+20)+' output tokens. '+(reload?'A first produces '+rate(orders[0].finish)+' tokens/s. Reloading A lowers B first to '+rate(end)+' tokens/s.':'Both orders have the same rate, '+rate(end)+' tokens/s.')+' Timely reports are '+q[0]+'/2 versus '+q[1]+'/2. '+(q[1]>q[0]?'A throughput check alone gives no reason to prefer the order that meets both deadlines.':'Throughput alone cannot certify either deadline.')+' A safe switch preserves service state but cannot recover elapsed time.';
+    link='2612.40527v1';ref='Lan et al. · §§4.1–4.3, 5.2. Queue order inside the GPU is an assumption here. The two orders illustrate the objective, without predicting promotion.';break;
+   case 'limit':
+    msg=(due<=110?'With A first, B misses for every positive output length.':'A first keeps both on time when A produces at most '+(due-110)+' tokens.')+' '+(due<100?'B needs 1.00 s by itself, so even B first cannot meet this deadline.':'B first keeps both on time for at most '+(210-reload)+' tokens from A.')+' '+(Math.max(...q)<2?'No order alone solves this trace. Try a shorter correct answer, less reload time or more capacity.':'Changing the order is enough in this trace. Check both reports again after changing the workload.');
+    ref='Derived from the two schedules above. Equality counts as on time. This bound applies to a single non-preemptive slot.';break;
+   default:
+    msg='The top lane serves A first. The lower lane serves B first. The order can trigger a reload. A has a protected 20,000-token context and 4 s of prior service. B has 2,000 unprotected tokens and 1 s of prior service. Select a method to see which decision it can change.';
+    ref='Synthetic teaching example. No paper was rerun. “Watch this case” opens the matching chapter with the film’s fixed inputs.';
+  }
+  const capA=Math.max(0,due-110),capB=due<100?0:210-reload;
+  let spans=[[1,Math.min(capA,capB),'Either order','#155c58'],[Math.min(capA,capB)+1,Math.max(capA,capB),capA>capB?'Only A first':'Only B first','#395e87'],[Math.max(capA,capB)+1,300,'Neither','#932e45']].filter(([l,r])=>l<=r);
+  el('Range').innerHTML=spans.map(([l,r,name,c])=>'<span style="background:'+c+';width:'+((r-l+1)/3)+'%"></span>').join('')+'<i style="left:'+((n-.5)/3)+'%"></i>';
+  el('Regions').textContent='With this deadline and reload cost, vary A from 1 to 300 output tokens. The marker shows '+n+' tokens.';
+  el('Ranges').innerHTML=spans.map(([l,r,name,c])=>'<span><b style="color:'+c+'">'+name+'</b> '+l+(l===r?'':'–'+r)+'</span>').join('');
+  el('Gap').textContent=(reload?'A first has '+(100*reload/(a+100)).toFixed(2)+'% higher throughput. ':'Throughput is tied. ')+
+   (q[0]<q[1]?'B first saves one more deadline.':q[0]>q[1]?'A first also saves a deadline.':'Both orders meet the same number of deadlines.')+' The paper tests throughput over many orders. These two jobs isolate a metric, outside the full promotion test.';
+  el('Gates').hidden=!['rsi','limit','overview'].includes(view);
+  el('Why').textContent=msg;el('Source').textContent=ref;
+  el('Paper').hidden=!link;if(link)el('Paper').href='https://arxiv.org/abs/'+link;
+  for(const btn of el('Tabs').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.rview===view))
+ }
+ function clocks(t){
+  progress=Math.min(end,Math.max(0,Math.floor(t)));
+  el('Scrub').value=progress;el('Time').textContent=sec(progress);
+  el('Scrub').setAttribute('aria-valuetext',sec(progress));
+  const film=el('Film'),pct=progress/now*100;
+  film.querySelector('.rcCursor').style.left=pct+'%';
+  for(const dim of film.querySelectorAll('.rcDim'))dim.style.width=100-pct+'%';
+  for(const [i,order] of orders.entries()){
+   const r=el('Results').rows[i].cells;let ontime=0;
+   for(const [j,finish,deadline] of [[1,order.a,320],[2,order.b,due]]){
+    let done=finish<=progress,late=progress>deadline&&finish>deadline;
+    r[j].className=late?'rcLate':done?'rcOk':'rcPending';
+    r[j].textContent=done?sec(finish)+(late?' ✕':' ✓'):late?'Late':'…';
+    if(done&&!late)ontime++
+   }
+   r[3].textContent=ontime+'/2';
+   r[4].textContent=progress>=order.finish?rate(order.finish):'…';
+  }
+  if(!frame)el('Play').textContent=progress===end?'▶ Replay':'▶ Play'
+ }
+ function stop(){
+  cancelAnimationFrame(frame);frame=0;el('Play').textContent=progress===end?'▶ Replay':'▶ Play'
+ }
+ function start(){
+  if(frame){stop();return}
+  if(progress===end)clocks(0);
+  const begin=performance.now(),from=progress;
+  const advance=t=>{
+   clocks(from+(t-begin)/20);
+   if(progress>=end||!lab.open){stop();return}
+   frame=requestAnimationFrame(advance)
+  };
+  el('Play').textContent='Ⅱ Pause';frame=requestAnimationFrame(advance)
+ }
+ function draw(){
+  stop();[n,due,reload]=controls.map(x=>Number(x.value));
+  a=10+n;end=100+reload+a;now=Math.max(360,Math.ceil((end+15)/50)*50);
+  orders=[{a,b:a+100,finish:a+100},{a:end,b:100,finish:end}];
+  el('NVal').textContent=n;el('DueVal').textContent=sec(due);el('LoadVal').textContent=sec(reload);
+  el('Due').setAttribute('aria-valuetext',sec(due));el('Load').setAttribute('aria-valuetext',sec(reload));
+  for(const btn of el('Cases').querySelectorAll('button'))btn.setAttribute('aria-pressed',String(btn.dataset.rc===[n,due,reload].join(',')));
+  const pct=x=>(100*x/now).toFixed(5)+'%';
+  const segment=(name,x,w,pre)=>'<div class="rcBar rc'+name+'" style="left:'+pct(x)+';width:'+pct(w)+';--pre:'+100*pre/w+'%"><span>'+(name==='Reload'?'':name)+'</span></div>';
+  const line=(y,name,bars)=>'<div class="rcHead" style="top:'+(y-18)+'px">'+name+'</div><div class="rcRow" style="top:'+y+'px">'+bars+'<div class="rcDim"></div></div>';
+  let ticks='';
+  for(let t=0;t<now-6;t+=100)ticks+='<div class="rcTick" style="left:'+pct(t)+'"><span>'+t/100+'s</span></div>';
+  const mark=(name,x)=>'<div class="rcMark '+(name==='A'?'rcEnd':due>230?'rcNear':due<100?'rcEarly':'')+'" style="left:'+pct(x)+'"><span>'+name+' · '+sec(x)+'</span></div>';
+  el('Film').innerHTML=ticks+line(45,'A first',segment('A',0,a,10)+segment('B',a,100,80))
+    +line(106,'B first',segment('B',0,100,80)+(reload?segment('Reload',100,reload,0):'')+segment('A',100+reload,a,10))
+    +mark('B',due)+mark('A',320)+'<div class="rcCursor"></div>';
+  el('Scrub').max=end;
+  el('Results').innerHTML=['A first','B first'].map(label=>'<tr><th scope="row">'+label+'</th><td></td><td></td><td></td><td></td></tr>').join('');
+  const q=outcomes(),debt=orders[0].b-due,credit=320-end;
+  const result=q[0]===2&&q[1]===2?'Both orders meet both deadlines.':q[0]===2?'Only A first meets both deadlines.':q[1]===2?'Only B first meets both deadlines.':'Neither order meets both deadlines.';
+  el('Take').innerHTML='<b>'+result+'</b> With A first, B '+(debt>0?'is late by '+sec(debt):debt<0?'has '+sec(-debt)+' to spare':'finishes exactly on time')+'. With B first, A '+(credit<0?'is late by '+sec(-credit):credit>0?'has '+sec(credit)+' to spare':'finishes exactly on time')+'.';
+  el('Math').textContent='Prompt time + output at 100 tokens/s. A takes 0.10 + '+n+'/100 = '+sec(a)+'. B takes 0.80 + 20/100 = 1.00 s. Rate = '+(n+20)+' tokens ÷ time to finish both.';
+  clocks(end);perspective();
+ }
+ function set(vals){controls.forEach((input,i)=>input.value=vals[i]);draw()}
+ for(const control of controls)control.oninput=draw;
+ el('Play').onclick=start;el('Scrub').oninput=()=>{stop();clocks(+el('Scrub').value)};
+ el('Cases').onclick=e=>{if(e.target.dataset.rc)set(e.target.dataset.rc.split(','))};
+ el('Tabs').onclick=e=>{if(e.target.dataset.rview){view=e.target.dataset.rview;perspective()}};
+ el('Reset').onclick=()=>{view='overview';set([190,140,0])};
+ el('Close').onclick=()=>lab.close();lab.onclose=stop;
+ el('Watch').onclick=()=>{
+  let part=view;
+  if(view==='rsi'&&n===190&&reload===20)part='case18';
+  if(view==='limit'&&n===190&&reload>=20)part='case24';
+  if(view==='overview'&&[30,31].includes(n))part='case4';
+  lab.close();if(window.goCompare)window.goCompare(part)
+ };
+ window.openComparisonLab=(initial='overview',preset=null)=>{
+  document.getElementById('vMedia')?.pause();
+  view=['overview','agent','symbio','shadow','rsi','limit'].includes(initial)?initial:'overview';
+  if(!lab.open)lab.showModal();lab.scrollTop=0;
+  const choices=new Map([['short',[20,140,0]],['edge',[31,140,0]],['reload',[190,140,20]],['infeasible',[190,140,21]]]);
+  if(choices.has(preset))set(choices.get(preset));else draw()
+ };
+})();
+</script>

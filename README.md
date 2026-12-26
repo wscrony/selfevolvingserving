@@ -1,8 +1,21 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
 
-The **2 h 01 min 57 s** film follows 63 chapters with Korean narration and 965 English captions. It includes 25 citation screens, 62 scenes on how four policies change, 17 other new scenes, all 221 original simulator steps and 32 saved cases. The appendix identifies our unpublished experiments.
+**[Play the 12:21 comparison](https://selfserving.streamlit.app/?compare=overview)** · [Interactive inputs](https://selfserving.streamlit.app/?view=compare) · [Short MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/Four-methods-ko.mp4) · [Evidence and equations](failure-cases.md)
+
+Two coding agents finish testing at the same instant. Who gets the last slot? Use **Compare** for the case starting in chapter 46. Use **Try inputs** to change A’s output length, B’s deadline and the cost of reloading A. Four tabs explain what each system could observe and control. The timing examples are synthetic.
+
+| Comparison segment | In the lecture | In the short film |
+| --- | --- | --- |
+| The shared trace | [1:38:03](https://selfserving.streamlit.app/?compare=overview) | 00:00 |
+| SymbioSys and a stale plan | [1:40:44](https://selfserving.streamlit.app/?compare=symbio) | 02:41 |
+| AgentServeSim and the longer reply | [1:42:00](https://selfserving.streamlit.app/?compare=agent) | 03:56 |
+| ShadowSched and the missed deadline | [1:43:26](https://selfserving.streamlit.app/?compare=shadow) | 05:22 |
+| RSI-Scale and throughput | [1:44:51](https://selfserving.streamlit.app/?compare=rsi) | 06:47 |
+| What remains open | [1:48:34](https://selfserving.streamlit.app/?compare=limit) | 10:31 |
+
+The **2:14:18** lecture includes 63 chapters with 1,046 captions, 25 paper citations and all 253 original simulator scenes and cases. The new comparison adds 27 animated scenes with Korean narration and English captions. The appendix identifies our unpublished experiments.
 
 ## How does a log lead to a new policy?
 
@@ -33,10 +46,10 @@ Try [CARTA’s re-fetch calculation](https://selfserving.streamlit.app/?slide=9&
 | [1:00:33](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
 | [1:13:16](https://selfserving.streamlit.app/?slide=33) | Related techniques |
 | [1:33:47](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
-| [1:40:25](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
-| [1:44:54](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
+| [1:52:47](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
+| [1:57:16](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
 
-[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
+[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
 
 
 Alice asks an agent to check a $120 invoice against purchase order 42. The database returns an approved amount of $100. The agent correctly identifies a $20 discrepancy in two runs. Why does only one reply arrive by the 7.1-second deadline?
@@ -102,4 +115,10 @@ python3 cinema/test_video.py
 The cut combines the slide script with the four walk-through scripts in `cinema/walk_*.json`. Each preset runs the original calculation from the interactive lesson. The renderer adds captions to their own band and records chapter markers. Timing comes from each individual speech waveform.
 
 For a local rebuild, generate the original speech with dub.py and the new narration with record.py. The renderer joins both in chapter order. The phase tables in policy-guide.md are generated by running python3 cinema/guide.py against the published timeline. The older releases remain available on GitHub.
+
+
+
+### Comparison film
+
+The v4 assembly workflow uses the previous published lecture as the source and inserts the new material at the end of chapter 46. The 81 new bilingual cues are in [race.json](cinema/race.json). Generate their narration with race_voice.py and their animation with race_film.py. The splice.py checks include both sides of the edit. The [comparison verifier](cinema/check_deadlines.py) exhaustively tests both one-slot schedules.
 

@@ -8,7 +8,7 @@ sys.path.insert(0,str(root))
 output=Path(os.getenv("VIDEO_FIXTURE_DIR","rendered"))
 timeline=json.loads((output/"timeline.json").read_text())
 code=Path("streamlit_app.py").read_text()
-env=dict(Path=Path,json=json,ROOT=root,RELEASE='https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3')
+env=dict(Path=Path,json=json,ROOT=root,RELEASE='https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4')
 exec(code[code.index('def watch_page'):code.index('try:\n    page_number =')],env)
 fixture=output/'test.html'
 fixture.write_text(env['watch_page'](timeline,"MSRA26-ko.mp4"))
@@ -58,9 +58,9 @@ with sync_playwright() as p:
     vChapters.value=''+n;vChapters.onchange();
     for (let opt of Array.from(vSteps.options)){
      const k=+opt.value;vSteps.value=String(k);vSteps.onchange()
-     if(Math.abs(vMedia.currentTime-rows[k][2]-(rows[k].length===12 && rows[k][7]!=='cite'?.84:.32))>.04)throw Error('bad seek '+k);
+     if(Math.abs(vMedia.currentTime-rows[k][2]-(rows[k].length===13?2.18:rows[k].length>=12 && rows[k][7]!=='cite'?.84:.32))>.04)throw Error('bad seek '+k);
      hit.push(k)
-     if(rows[k][6]==null||rows[k].length===12)continue;
+     if(rows[k][6]==null||rows[k].length>=12)continue;
      if(rows[k][7].startsWith('p')){
        vSim.click();let c=lesson.chapters[lesson.chapter],p=+rows[k][7].slice(1);
        if(c.id!==rows[k][6]||c.m.v[p].toString()!==c.v.toString())throw Error('bad input '+k);
@@ -135,6 +135,39 @@ with sync_playwright() as p:
     pg.wait_for_function('vMedia.readyState>=2 && !vMedia.seeking')
     assert int(pg.locator('#vSteps').input_value())==expected[key],params
    print('PASS · direct loop, phase, citation and legacy slide links')
+   if any(len(row)==13 for row in timeline):
+    pg.set_viewport_size({'width':1280,'height':800})
+    for key in ('overview','symbio','agent','shadow','rsi','limit'):
+     if key=='overview':
+      pg.locator('#vCompareFilm').click()
+     else:
+      pg.locator('#vLoops').click()
+      pg.locator('[data-case="'+key+'"]').click()
+     pg.wait_for_function('!vMedia.paused && !vMedia.seeking')
+     ts=next(r[2] for r in timeline if len(r)==13 and r[12]==key)
+     assert abs(pg.evaluate('vMedia.currentTime')-ts)<1.5,key
+     pg.locator('#vCompare').click()
+     assert pg.locator('#raceLab').is_visible()
+     assert pg.locator('#rcTabs button[aria-pressed=true]').get_attribute('data-rview')==key
+     pg.locator('#rcClose').click()
+    fixture.write_text(env['watch_page'](timeline,'MSRA26-ko.mp4',lab=True,comparison='rsi'))
+    pg.reload()
+    pg.wait_for_function('raceLab.open && vMedia.readyState>=2 && !vMedia.seeking')
+    pg.screenshot(path=output/'lab.png')
+    for preset,answers in [('20,140,0',(2,2)),('30,140,0',(2,2)),('31,140,0',(1,2)),('190,140,0',(1,2)),('190,140,20',(1,2)),('190,140,21',(1,1))]:
+     pg.locator('[data-rc="'+preset+'"]').click()
+     assert pg.locator('#rcResults tr td:nth-child(4)').all_text_contents()==[f'{n}/2' for n in answers]
+    for w,h in [(1440,800),(1180,650),(1024,768),(768,1024),(390,844),(360,720)]:
+     pg.set_viewport_size({'width':w,'height':h})
+     assert pg.evaluate('raceLab.scrollWidth<=raceLab.clientWidth+1')
+     if w==390:pg.screenshot(path=output/'case-lab-phone.png')
+    pg.set_viewport_size({'width':1280,'height':760})
+    pg.locator('#rcReset').click()
+    pg.locator('[data-rview="rsi"]').click()
+    pg.locator('#rcWatch').click()
+    pg.wait_for_function('!vMedia.paused && !vMedia.seeking && !raceLab.open')
+    assert abs(pg.evaluate('vMedia.currentTime')-next(r[2] for r in timeline if len(r)==13 and r[12]=='rsi'))<1.5
+    print('PASS · six comparison chapters, six presets, direct lab and video return')
    if (root/'cinema/interactive.html').exists():
     fixture.write_text(env['watch_page'](timeline,'MSRA26-ko.mp4',loop=7,phase=6,animated=True))
     pg.reload()

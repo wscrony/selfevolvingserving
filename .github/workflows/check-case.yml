@@ -1,0 +1,76 @@
+name: Verify the public comparison films
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/check-case.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      HF_HUB_DISABLE_XET: "1"
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Read and check the published recording
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y ffmpeg
+          mkdir recording
+          cd recording
+          url="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4"
+          for f in MSRA26-ko.mp4 timeline.json Four-methods-ko.mp4 case-timeline.json; do
+            curl --retry 3 --fail -sSL "$url/$f" -o "$f"
+          done
+          ffprobe -v error -show_streams -of json Four-methods-ko.mp4 > short.json
+          ffprobe -v error -show_streams -show_chapters -of json MSRA26-ko.mp4 > streams.json
+          ffmpeg -loglevel error -i MSRA26-ko.mp4 -vn -ac 1 -ar 16000 -f s16le voice.pcm
+          python -m pip install -q numpy
+          python - <<'PY'
+          import json,numpy as np
+          a=np.fromfile('voice.pcm','<i2').astype('float32')/32768
+          timeline=json.load(open('timeline.json'))
+          probes=json.load(open('streams.json'))
+          assert len(probes['chapters'])==63 and len(timeline)==1046
+          case=json.load(open('case-timeline.json'))
+          short=json.load(open('short.json'))['streams']
+          inside=[r for r in timeline if len(r)==13]
+          assert len(case)==len(inside)==81
+          assert all(a[4:]==b[4:] for a,b in zip(case,inside))
+          assert short[1]['tags']['language']=='kor' and abs(float(short[0]['duration'])-case[-1][3])<.30
+          print('CHECK comparison',case[-1][3],len(case))
+          assert len({r[6] for r in timeline if r[7]=='cite'})==25
+          for method in [2,4,7,8]:
+              assert {r[11] for r in timeline if len(r)>10 and r[6]==method}=={-2,0,1,2,3,4,5,6,7,8}
+          assert probes['streams'][1]['tags']['language']=='kor'
+          assert abs(len(a)/16000-timeline[-1][3])<0.2
+          rms=[]
+          for i,(slide,stage,t,u,eng,kor,*extra) in enumerate(timeline):
+              window=a[round(t*16000):round(u*16000)]
+              rms.append(20*np.log10(np.sqrt(np.mean(window**2))+1e-9))
+          print('CHECK audio duration',len(a)/16000,'chapters',len(probes['chapters']),'cue count',len(rms))
+          print('CHECK dBFS min, median, max',np.percentile(rms,[0,50,100]))
+          assert min(rms)>-50
+          PY
+      - name: Transcribe excerpts of the Korean track
+        run: |
+          python -m pip install -q faster-whisper
+          cd recording
+          python - <<'PY'
+          import json,numpy as np
+          from faster_whisper import WhisperModel
+          track=np.fromfile('voice.pcm','<i2').astype('float32')/32768
+          timeline=json.load(open('timeline.json'))
+          model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4)
+          for page in ('overview','symbio','agent','shadow','rsi','limit'):
+              t=next(z[2] for z in timeline if len(z)==13 and z[12]==page)
+              bits=track[round(t*16000):round((t+14)*16000)]
+              segments,_=model.transcribe(bits,language='ko',beam_size=3)
+              print('CHECK KO',page,' '.join(s.text for s in segments))
+          PY
+
+

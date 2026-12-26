@@ -14,7 +14,7 @@ def clean(x):return str(x).replace('|','&#124;').replace('<','&lt;').replace('>'
 def clock(x):
  s=int(x);return (str(s//3600)+':' if s>=3600 else '')+f'{s//60%60:02}:{s%60:02}'
 def write(ts):
- lines=['# Four ways to change a serving policy','',
+ lines=['# Four ways to change a serving policy','', '[One shared failure case](failure-cases.md) · [Play the comparison](https://selfserving.streamlit.app/?compare=overview) · [Try both orders](https://selfserving.streamlit.app/?view=compare)', '',
  'Choose **Film** for Korean narration and English captions. Choose **Animation** to step through a decision without sound. In the animation, **Video here** resumes the narrated version at the same point.','',
  'The nine steps are a comparison framework for this seminar. When a paper stops before deployment, the example identifies where reported evidence ends. An example prompt illustrates inputs to the generator. It should be read as a reconstruction unless marked as a paper excerpt.','',
  '| Decision | '+' | '.join(papers[id]['name'] for id in bounds)+' |',
@@ -42,6 +42,6 @@ def write(ts):
    lines+=[f"| [{clock(v[2])}]({url}?cite={id}) | {p['by']} | [{p['title']}]({p['url']}) |"]
  (base.parent/'policy-guide.md').write_text('\n'.join(lines)+'\n')
 if __name__=='__main__':
- ts=json.loads((Path(sys.argv[1]) if len(sys.argv)>1 else base/'policy-timeline.json').read_text())
- assert len(ts)==965 and len(papers)==25
+ ts=json.loads((Path(sys.argv[1]) if len(sys.argv)>1 else base/'v4-timeline.json').read_text())
+ assert len(ts) in (965,1046) and len(papers)==25
  write(ts)

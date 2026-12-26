@@ -125,6 +125,16 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  #cinema #vHead #vLoops{display:block}
  #cinema #vHead #vSteps{max-width:36%}
 }
+#cinema #vHead #vCompareFilm{background:#862e42;font-weight:bold;color:#fff;border-radius:3px;padding:7px 9px}
+#cinema #vHead #vCompare{font-weight:bold;color:#85283e}
+#cinema #vCaseBar{padding:12px 0;border-bottom:1px solid #c5bfaf}
+#cinema #vCaseIndex{display:flex;gap:3px 15px;flex-wrap:wrap;margin-top:7px}
+#cinema #vCaseIndex button{color:#85283e;font-size:14px;font-weight:600;padding:4px 0}
+@media(max-width:1530px){#cinema #vHead b{display:none}#cinema #vHead{gap:3px;font-size:14px}}
+@media(max-width:1250px){#cinema #vHead a,#cinema #vHead #vMap{display:none}}
+@media(max-width:1010px){#cinema #vHead #vLimits,#cinema #vHead #vAnimation span{display:none}}
+@media(max-width:825px){#cinema #vHead #vSim,#cinema #vHead #vLimits{display:none}#cinema #vHead #vCompareFilm{padding:6px 0}#cinema #vHead{grid-template-columns:1.23fr 1fr 1.24fr 1fr .68fr}}
+@media(max-width:825px) and (max-height:520px) and (orientation:landscape){#cinema #vHead #vCompareFilm,#cinema #vHead #vCompare{display:block}}
 </style>
 <section id="cinema" aria-label="Narrated research slides">
 <div id="vHead"><b>MSRA 26</b>
@@ -132,6 +142,8 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 <select id="vChapters" aria-label="Choose a slide"></select>
 <button id="vNext" title="Next slide" aria-label="Next slide">›</button>
 <select id="vSteps" aria-label="Jump to a step or comparison in this chapter"></select>
+<button id="vCompareFilm" title="Play the four-method comparison with Korean narration">▶ Compare</button>
+<button id="vCompare" aria-haspopup="dialog" aria-controls="raceLab" title="Change reply length, deadline and reload cost">Try inputs</button>
 <button id="vLoops" aria-haspopup="dialog" aria-controls="vIndex">Policy loops</button>
 <button id="vAnimation" title="Play the animated policy slides without the video" hidden>Animate<span>d slides</span></button>
 <button id="vSlides">Slides</button><button id="vMap" title="Jump to the three layer maps on slides 6–8">Layer map</button><button id="vSim">Simulator</button><button id="vLimits">Limits</button>
@@ -145,6 +157,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 <button id="vIndexClose" aria-label="Close chapter index">Close ×</button>
 </div>
 <div class="indexBody">
+<div id="vCaseBar"><strong>Same workload · narrated comparison</strong> &nbsp; <a style="color:#155c58;text-decoration:underline" href="__RELEASE__/Four-methods-ko.mp4" target="_blank" rel="noopener">Comparison MP4 ↓</a><div id="vCaseIndex"></div></div>
 <div id="vMethodList"></div>
 <div id="vSourceList" hidden></div>
 </div>
@@ -159,7 +172,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 <div id="vBody">
 <video id="vMedia" playsinline preload="metadata" aria-label="Complete walkthrough with Korean narration and English captions"></video>
 <button id="vStart">▶　Play video · Korean audio</button>
-<div id="vProblem" role="status" hidden>Could not load the embedded video. <a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">Open MP4</a> or choose Slides above.</div>
+<div id="vProblem" role="status" hidden>Could not load the embedded video. <a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">Open the lecture</a> or <a href="__RELEASE__/Four-methods-ko.mp4" target="_blank" rel="noopener">download the comparison</a>. You can also select Try inputs above.</div>
 </div>
 <aside id="vText" aria-label="Current slide transcript"></aside>
 <div id="vFoot">
@@ -175,13 +188,19 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  const timeline=__TIMECODES__,url=__MEDIA__,backup='__RELEASE__/MSRA26-ko.mp4';
  const papers=__PAPERS__,target=__START_TARGET__,methods=[2,4,7,8];
  const phaseNames=['Log','Diagnose','Propose','Edit','Replay','Validate','Deploy','Observe','Next iteration'];
- const extra=r=>r?.length===12;
+ const extra=r=>r?.length>=12;
+ const casesByPart=new Map();
+ timeline.forEach((r,k)=>{if(r.length===13&&!casesByPart.has(r[12]))casesByPart.set(r[12],k)});
+ const caseSequences=new Map();
+ timeline.forEach((r,k)=>{if(r.length===13&&!caseSequences.has(r[7]))caseSequences.set(r[7],k)});
+ const caseNames={overview:'Two reports',symbio:'SymbioSys',agent:'AgentServeSim',shadow:'ShadowSched',rsi:'RSI-Scale',limit:'Open problems'};
  const movie=$('vMedia'),picker=$('vChapters'),slider=$('vTrack'),cover=$('vStart'),active=()=>document.body.classList.contains('screening');
  const time=t=>(t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t%60));
  const steps=$('vSteps'),groupId=r=>[r[0],r[1],r[6],r[7]].join('|');
  const knots=timeline.map((r,k)=>[k,r]).filter(([k,r])=>k===0||groupId(r)!==groupId(timeline[k-1]));
  function label(r){
   const [num,st,t,,,,cid,n]=r;
+  if(r.length===13)return "Compare · "+r[10];
   if(extra(r))return (r[11]>=0?phaseNames[r[11]]+' · ':'')+r[10];
   if(cid==null){
    if(num===1)return 'Opening example';
@@ -202,11 +221,12 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   if(document.activeElement!==steps)steps.value=String(cursor-(current[8]||0))
  }
  let previewAt=null,previewOffset=.32;
+ const caseStarts=new Set(timeline.filter(r=>r.length===13).map(r=>r[2]));
  const animatedStarts=new Set(timeline.filter(r=>extra(r)&&r[7]!=='cite').map(r=>r[2]));
  function cueTime(t){
   // A paused direct link should show a complete frame, even during a short transition.
   previewAt=movie.paused?t:null;
-  previewOffset=animatedStarts.has(t)?.84:.32;
+  previewOffset=caseStarts.has(t)?2.18:(animatedStarts.has(t)?.84:.32);
   movie.currentTime=t+(movie.paused ? previewOffset : .04);
   progress()
  }
@@ -320,11 +340,22 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  // Each phase may span several panels. Seek to the first cue of the first panel.
  const positions=new Map();
  timeline.forEach((row,k)=>{
-  if(!extra(row))return;
+  if(row.length!==12)return;
   const key=row[6]+':'+row[11];
   if(!positions.has(key))positions.set(key,k);
  });
  const position=(method,phase)=>positions.get(method+':'+phase);
+ const activeCase=()=>timeline[cursor]?.[12]||({2:'symbio',4:'agent',7:'shadow',8:'rsi'}[timeline[cursor]?.[6]]||'overview');
+ window.goCompare=(key,play=true)=>{
+  const pos=caseSequences.get(key)??casesByPart.get(key)??casesByPart.get('overview');
+  if(pos==null)return;
+  if(index.open)index.close();
+  movie.pause();goCue(pos);if(play)toggleMovie()
+ };
+ const presetAt=()=>({case2:'short',case4:'edge',case18:'reload',case19:'reload',case20:'reload',case24:'infeasible'}[timeline[cursor]?.[7]]);
+ $('vCompare').onclick=()=>window.openComparisonLab(activeCase(),presetAt());
+ $('vCompareFilm').onclick=()=>window.goCompare('overview');
+ $('vCaseIndex').onclick=e=>{if(e.target.closest('[data-case]'))window.goCompare(e.target.closest('[data-case]').dataset.case)};
  function paperEntry(id,details){
   const p=papers[id],cite=position(id,-2);
   const citation=cite==null?'':`<button data-cite="${id}" data-cue="${cite}" aria-label="Jump to ${E(p.name)} citation">Citation · ${time(timeline[cite][2])}</button>`;
@@ -343,7 +374,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   $('vMethods').setAttribute('aria-pressed',String(!sources));
   $('vSources').setAttribute('aria-pressed',String(sources));
   $('vMethodList').hidden=sources;$('vSourceList').hidden=!sources;
-  index.scrollTop=0
+  $('vCaseBar').hidden=sources;index.scrollTop=0
  }
  function openIndex(){
   movie.pause();
@@ -356,6 +387,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
    const r=timeline[+button.dataset.cue];
    button.setAttribute('aria-current',String(now[6]===r[6]&&now[11]===r[11]))
   }
+  $('vCaseIndex').innerHTML=Array.from(casesByPart.entries()).map(([name,k])=>'<button data-case="'+name+'">'+caseNames[name]+' · '+time(timeline[k][2])+'</button>').join('');
   index.showModal();showList(false);
  }
  function animate(method,phase=-2){
@@ -413,7 +445,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  const startSlide=__SLIDE_NO__-1,startStep=__WALK_STEP__;
  const method=methods.includes(target.loop)?target.loop:null;
  const phase=Number.isInteger(target.phase)&&target.phase>=0&&target.phase<phaseNames.length?target.phase:-2;
- const explicitCue=method!=null?position(method,phase):position(target.cite,-2);
+ const explicitCue=casesByPart.has(target.comparison)?casesByPart.get(target.comparison):method!=null?position(method,phase):position(target.cite,-2);
  if(__SLIDE_VIEW__&&explicitCue==null){
   here=startSlide;stageNow=total(D[here])-1;
   leave('slides')
@@ -429,7 +461,8 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  }
  window.addEventListener('DOMContentLoaded',()=>{
   $('vAnimation').hidden=typeof window.openPolicySlides!=='function';
-  if(target.animated)animate(method??methods[0],phase)
+  if(target.lab)window.openComparisonLab(target.comparison||"overview",target.preset);
+  else if(target.animated)animate(method??methods[0],phase)
  },{once:true});
  progress()
 })();

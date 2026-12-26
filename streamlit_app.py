@@ -16,20 +16,20 @@ iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
 ROOT = Path(__file__).resolve().parent
-RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v3"
+RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4"
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
 @st.cache_resource(show_spinner=False)
 def read_asset(url):
     request = Request(url, headers={"User-Agent": "MSRA26-lecture-player/1"})
-    with urlopen(request, timeout=30) as response:
+    with urlopen(request, timeout=60) as response:
         content = response.read()
     if url.endswith(".mp4") and content[4:8] != b"ftyp":
         raise ValueError("Expected an MP4 container.")
     return content
 
 def playback_data():
-    timeline=json.loads((ROOT / "cinema/policy-timeline.json").read_text(encoding="utf-8"))
+    timeline=json.loads((ROOT / "cinema/v4-timeline.json").read_text(encoding="utf-8"))
     source = MP4
     try:
         from streamlit import runtime
@@ -44,7 +44,7 @@ def playback_data():
     return timeline, source
 
 def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
-               loop=None, phase=None, cite=None, animated=False):
+               loop=None, phase=None, cite=None, animated=False,comparison=None,lab=False,preset=None):
     def embed(value):
         return json.dumps(value, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
@@ -52,7 +52,7 @@ def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
     cinema = ROOT / "cinema"
     player = (cinema / "watch.html").read_text(encoding="utf-8")
     papers = json.loads((cinema / "papers.json").read_text(encoding="utf-8"))
-    target = dict(loop=loop, phase=phase, cite=cite, animated=animated)
+    target = dict(loop=loop, phase=phase, cite=cite, animated=animated, comparison=comparison, lab=lab,preset=preset)
     player = (player.replace("__TIMECODES__", embed(timeline)).replace("__MEDIA__", embed(source))
               .replace("__PAPERS__", embed(papers)).replace("__START_TARGET__", embed(target))
               .replace("__RELEASE__", RELEASE))
@@ -64,6 +64,7 @@ def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
         player += (interactive.replace("__PANELS__", embed(panels))
                    .replace("__PIPE_JS__", (cinema / "pipe.js").read_text(encoding="utf-8"))
                    .replace("__PIPE_CSS__", (cinema / "pipe.css").read_text(encoding="utf-8")))
+    player += (cinema / "compare-lab.html").read_text(encoding="utf-8")
     return seminar.replace("</body></html>", player + "</body></html>")
 
 def integer_param(name):
@@ -83,5 +84,6 @@ except ValueError:
 components.html(watch_page(*playback_data(), slide=page_number, walk_step=walk_step,
                            loop=integer_param("loop"), phase=integer_param("phase"),
                            cite=integer_param("cite"), animated=st.query_params.get("view")=="animated",
+                           comparison=st.query_params.get("compare"), preset=st.query_params.get("preset"), lab=st.query_params.get("view")=="compare",
                            show_slide=st.query_params.get("view")=="slides"),
                 height=760, scrolling=False)

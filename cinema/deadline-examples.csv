@@ -1,0 +1,17 @@
+A_output_tokens,B_deadline_s,B_first_reload_s,order,A_finish_s,B_finish_s,timely_count,tokens_per_second,evidence
+20,1.4,0.0,AB,0.3,1.3,2,30.769231,synthetic single-slot simulation
+20,1.4,0.0,BA,1.3,1.0,2,30.769231,synthetic single-slot simulation
+30,1.4,0.0,AB,0.4,1.4,2,35.714286,synthetic single-slot simulation
+30,1.4,0.0,BA,1.4,1.0,2,35.714286,synthetic single-slot simulation
+31,1.4,0.0,AB,0.41,1.41,1,36.170213,synthetic single-slot simulation
+31,1.4,0.0,BA,1.41,1.0,2,36.170213,synthetic single-slot simulation
+190,1.4,0.0,AB,2.0,3.0,1,70.0,synthetic single-slot simulation
+190,1.4,0.0,BA,3.0,1.0,2,70.0,synthetic single-slot simulation
+190,1.4,0.2,AB,2.0,3.0,1,70.0,synthetic single-slot simulation
+190,1.4,0.2,BA,3.2,1.0,2,65.625,synthetic single-slot simulation
+190,1.4,0.21,AB,2.0,3.0,1,70.0,synthetic single-slot simulation
+190,1.4,0.21,BA,3.21,1.0,1,65.420561,synthetic single-slot simulation
+190,1.4,0.3,AB,2.0,3.0,1,70.0,synthetic single-slot simulation
+190,1.4,0.3,BA,3.3,1.0,1,63.636364,synthetic single-slot simulation
+211,1.4,0.0,AB,2.21,3.21,1,71.962617,synthetic single-slot simulation
+211,1.4,0.0,BA,3.21,1.0,1,71.962617,synthetic single-slot simulation
