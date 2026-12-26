@@ -1,6 +1,5 @@
 """Serve the chaptered Full walkthrough, the interactive slides and the simulators."""
 import json
-from urllib.request import urlopen, Request
 from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
@@ -20,29 +19,11 @@ EDITION = "v6" if (ROOT/"cinema/v6-timeline.json").is_file() else "v5" if (ROOT/
 RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-" + EDITION
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
-@st.cache_resource(show_spinner=False)
-def read_asset(url):
-    request = Request(url, headers={"User-Agent": "MSRA26-lecture-player/1"})
-    with urlopen(request, timeout=60) as response:
-        content = response.read()
-    if url.endswith(".mp4") and content[4:8] != b"ftyp":
-        raise ValueError("Expected an MP4 container.")
-    return content
-
 def playback_data():
+    # The browser issues range requests to the public release. In particular,
+    # do not pin an entire HD movie per edition in the Streamlit process.
     timeline=json.loads((ROOT / f"cinema/{EDITION}-timeline.json").read_text(encoding="utf-8"))
-    source = MP4
-    try:
-        from streamlit import runtime
-        # Register media on the same Streamlit origin for seeking, including in an embedded app.
-        address = runtime.get_instance().media_file_mgr.add(
-            read_asset(MP4), "video/mp4", "msra26-lecture"
-        )
-        source = address.lstrip("/")
-    except (OSError, ValueError, RuntimeError, AttributeError, TypeError):
-        # The public release URL remains playable when the server cache is unavailable.
-        pass
-    return timeline, source
+    return timeline, MP4
 
 def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
                loop=None, phase=None, cite=None, animated=False,comparison=None,lab=False,preset=None,study=False,tab="rsi"):
