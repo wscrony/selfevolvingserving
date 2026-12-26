@@ -1,0 +1,50 @@
+name: Recheck the trace study from pinned records
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/field-check.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  measurement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q numpy==2.2.6 pyarrow zstandard orjson
+      - id: inputs
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: projection
+          path: field
+          github-token: ${{ github.token }}
+          run-id: '51956516199'
+      - if: steps.inputs.outcome != 'success'
+        run: python field/prepare.py
+      - name: Check the projection and decision invariants
+        run: |
+          echo 'f329c5c05273a12765dc7b940b8f8729481b909383edd2ac5549d6972de3db3b  field/traces.json' | sha256sum -c
+          python field/sym/test_sym.py
+          python field/agent/test_run.py
+          python field/shadow/test_shadow.py
+          python field/rsi/test_engine.py
+          python field/gpu/check.py
+      - name: Rerun search and validate every transition
+        run: |
+          python field/rsi/rolling.py
+          python field/rsi/effects.py
+          python field/rsi/audit.py
+          python field/rsi/strata.py
+          python field/rsi/reversals.py
+          python field/rsi/rollback.py
+          python field/rsi/trajectory.py
+          python field/gpu/analyze.py
+          python field/gpu/check.py
+          python field/verify.py
