@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "What if the edge runs a different model?",
+  "source": "Worked example · assumed times",
+  "ref": "Unified AI Gateway · §§3.2–3.3 · Cross-model mapping",
+  "rows": [
+   [
+    "New constraint",
+    "The edge model cannot read the cloud model’s saved keys."
+   ],
+   [
+    "Option 1 · convert",
+    "Transfer 100 ms + convert 70 ms + first token 30 ms."
+   ],
+   [
+    "Option 2 · rebuild",
+    "Read the document again for 150 ms + first token 30 ms."
+   ],
+   [
+    "Choice",
+    "Rebuild in 180 ms. Conversion would take 200 ms."
+   ],
+   [
+    "Quality check",
+    "Exclude conversion if it cannot preserve answer quality."
+   ]
+  ],
+  "say": [
+   [
+    "이번에는 가까운 서버의 모델이 달라서 클라우드에 둔 계산 결과를 그대로 읽지 못합니다.",
+    "This time the nearby server uses a different model. It cannot read the saved cache directly."
+   ],
+   [
+    "전송 후 변환에 칠십 밀리초가 더 든다면 첫 토큰까지 총 이백 밀리초가 걸립니다.",
+    "Assume conversion adds 70 milliseconds after transfer. The first token now takes 200 milliseconds."
+   ],
+   [
+    "문서를 다시 읽으면 백팔십 밀리초면 됩니다. 변환으로 답변 품질이 떨어지는지도 확인해야 합니다.",
+    "Rebuilding takes 180 milliseconds. The gateway must also check whether conversion harms quality."
+   ]
+  ]
+ }
+]

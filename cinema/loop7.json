@@ -1,0 +1,504 @@
+[
+ {
+  "phase": 0,
+  "title": "Where did the contract request spend its time?",
+  "source": "Illustration · invented log",
+  "ref": "ShadowSched §4, Fig. 8 · gateway trace",
+  "rows": [
+   [
+    "Request R",
+    "A lawyer asks for one clause in a 4,000-token contract."
+   ],
+   [
+    "Arrival",
+    "1,000 ms · anonymized input · 80 output tokens"
+   ],
+   [
+    "Gateway log",
+    "The first token arrived at 1,088 ms."
+   ],
+   [
+    "Target",
+    "Time to first token (TTFT) = 1,088 − 1,000 = 88 ms"
+   ]
+  ],
+  "say": [
+   [
+    "앞서 본 계약서에서 변호사가 조항 하나를 다시 찾습니다. 요청이 들어온 순간을 천 밀리초라고 하죠.",
+    "A lawyer asks about a clause in the same contract. The request arrives at 1,000 ms."
+   ],
+   [
+    "게이트웨이가 길이와 익명화한 입력을 남깁니다. 첫 토큰까지 걸린 팔십팔 밀리초를 줄이는 게 목표입니다.",
+    "The gateway logs lengths and anonymized input. Can we reduce the 88 ms wait for the first token?"
+   ]
+  ]
+ },
+ {
+  "phase": 1,
+  "title": "Why does a good cache match lose time?",
+  "source": "Illustration · invented state",
+  "ref": "Appendix D, Algorithm 1 · example state at 1,000 ms",
+  "rows": [
+   [
+    "A · 75% cached",
+    "1,000 new tokens · 25 ms of prompt processing"
+   ],
+   [
+    "B · 50% cached",
+    "2,000 new tokens · 50 ms of prompt processing"
+   ],
+   [
+    "Queue snapshot",
+    "A has one request waiting. B has none."
+   ],
+   [
+    "Since the snapshot",
+    "One more went to A. Its virtual finish is 1,050 ms."
+   ],
+   [
+    "Cost to R",
+    "A needs 50 + 25 = 75 ms. B can start now: 50 ms."
+   ]
+  ],
+  "say": [
+   [
+    "에이는 계약서의 사분의 삼을 저장해 놓았습니다. 남은 입력을 읽는 시간은 비보다 짧습니다.",
+    "Server A has cached three quarters of the contract. It can process the rest faster than B."
+   ],
+   [
+    "그런데 대기열을 읽은 뒤에도 에이에 일을 하나 더 보냈습니다. 에이는 오십 밀리초를 기다려야 합니다.",
+    "One more job went to A after the queue snapshot. Its estimated wait is now 50 ms."
+   ],
+   [
+    "이제 입력 처리가 끝나는 시점은 비가 이십오 밀리초 빠릅니다. 첫 토큰까지는 다른 비용도 더해집니다.",
+    "B would finish prompt processing 25 ms sooner. Other overhead still contributes to the first token."
+   ]
+  ]
+ },
+ {
+  "phase": 2,
+  "title": "Two searches start from the same router",
+  "source": "Paper procedure",
+  "ref": "§4, Fig. 8 and §6.2 · Cases 1 and 4",
+  "rows": [
+   [
+    "Starting point",
+    "Engineers provide routing rules and tunable weights."
+   ],
+   [
+    "Path A · tune",
+    "Replay one input window per configuration."
+   ],
+   [
+    "Path A · keep",
+    "Rank by simulated latency. Keep the strongest settings."
+   ],
+   [
+    "Path B · rewrite",
+    "Give the tuned router to a coding agent for further edits."
+   ]
+  ],
+  "say": [
+   [
+    "논문에는 두 경로가 있습니다. 먼저 엔지니어가 정한 규칙을 두고 가중치를 바꿔 가며 같은 기록을 재생합니다.",
+    "Path A keeps the engineers’ rules and searches weights by replaying the same requests."
+   ],
+   [
+    "두 번째 경로는 여기서 고른 설정을 출발점으로 삼아 코딩 에이전트가 계산식까지 고칩니다.",
+    "Path B starts from the tuned router. A coding agent can change the scoring function itself."
+   ]
+  ]
+ },
+ {
+  "phase": 2,
+  "title": "What could the coding agent try next?",
+  "source": "Illustration · example prompt",
+  "ref": "§4, Appendix D · reconstructed brief",
+  "rows": [
+   [
+    "Given",
+    "Tuned code, a replay harness and observed delays"
+   ],
+   [
+    "Goal",
+    "Reduce first-token latency on this trace."
+   ],
+   [
+    "Hypothesis",
+    "A stale queue count makes a busy server look free."
+   ],
+   [
+    "Candidate edit",
+    "Charge for time to finish and newly dispatched work."
+   ],
+   [
+    "Feedback",
+    "Replay, compare with the tuned baseline, revise."
+   ]
+  ],
+  "say": [
+   [
+    "설명을 위해 에이전트에게 줄 지시를 구성해 봤습니다. 조정된 코드와 재생기를 주고 첫 토큰 지연을 줄여 보라고 합니다.",
+    "Here is an illustrative brief. Use the tuned code and replay harness to reduce first-token latency."
+   ],
+   [
+    "최근에 보낸 작업을 반영하자는 가설을 코드로 만듭니다. 새 점수로 같은 기록을 돌려 이전 버전과 비교합니다.",
+    "Turn the stale-queue hypothesis into an edit. Replay the trace and compare it with the tuned version."
+   ]
+  ]
+ },
+ {
+  "phase": 3,
+  "title": "How does the generated rule change the score?",
+  "source": "Paper algorithm · simplified notation",
+  "ref": "Appendix D, Algorithm 1 · Qwen-Plus short",
+  "rows": [
+   [
+    "Before",
+    "s = base score with the tuned weights"
+   ],
+   [
+    "Added time cost",
+    "w = max(free − now, 0)    S = time for uncached input"
+   ],
+   [
+    "New score",
+    "s ← s − 16 × (w + S) / 50 ms"
+   ],
+   [
+    "Queue correction",
+    "s ← s − 4 × queued − 16 × sent since snapshot"
+   ],
+   [
+    "Selection",
+    "Keep the top k servers. Sample with weight 2^s."
+   ]
+  ],
+  "say": [
+   [
+    "실제 논문에 나온 규칙입니다. 대기 시간과 새 입력 처리 시간을 더한 뒤 오십 밀리초마다 십육 점을 뺍니다.",
+    "The published rule subtracts 16 points per 50 ms of estimated waiting and prompt processing."
+   ],
+   [
+    "기록에 있던 대기 요청은 건당 사 점, 그 뒤에 보낸 요청은 건당 십육 점을 더 뺍니다.",
+    "Deduct four points per queued request and sixteen per dispatch since the snapshot."
+   ],
+   [
+    "가장 높은 점수의 후보들을 남기고 점수가 일 점 높을 때마다 뽑힐 가중치를 두 배로 늘립니다.",
+    "Among the top candidates, each extra point doubles the sampling weight."
+   ]
+  ]
+ },
+ {
+  "phase": 3,
+  "title": "Follow R through the new router",
+  "source": "Worked example · two candidates",
+  "ref": "Algorithm 1 · invented scores and times",
+  "rows": [
+   [
+    "Old scores",
+    "A = 80     B = 60     A was favored."
+   ],
+   [
+    "Revised A",
+    "80 − 16 × 75 / 50 − 4 × 1 − 16 × 1 = 36"
+   ],
+   [
+    "Revised B",
+    "60 − 16 × 50 / 50 − 0 − 0 = 44"
+   ],
+   [
+    "Draw from both",
+    "B leads by 8 points. P(B) = 256 / 257."
+   ],
+   [
+    "If B is drawn",
+    "free[B] ← 1,000 + 50 = 1,050 ms. Count this dispatch."
+   ]
+  ],
+  "say": [
+   [
+    "가상의 기본 점수로 계산하죠. 에이는 팔십 점에서 시간 비용 이십사 점, 요청 비용 이십 점을 빼서 삼십육 점입니다.",
+    "Starting at 80, A loses 24 points for time and 20 for requests. Its final score is 36."
+   ],
+   [
+    "비는 육십 점에서 십육 점만 잃습니다. 팔 점 차이라서 비가 뽑힐 확률은 이백오십칠 분의 이백오십육입니다.",
+    "B scores 44. An eight-point lead gives B a 256 in 257 chance when both are eligible."
+   ],
+   [
+    "비를 뽑으면 예상 종료 시각을 천오십 밀리초로 고칩니다. 다음 요청은 이 바뀐 값을 읽습니다.",
+    "Suppose B wins. The router updates its finish time to 1,050 ms for the next request."
+   ]
+  ]
+ },
+ {
+  "phase": 4,
+  "title": "What replaces a GPU during replay?",
+  "source": "Paper procedure",
+  "ref": "§§5.1–5.2, Figs. 9–13 · simulated cluster",
+  "rows": [
+   [
+    "Before replay",
+    "Profile kernels, network transfers and KV reads or writes."
+   ],
+   [
+    "Predict",
+    "Map batch shape and sequence lengths to event durations."
+   ],
+   [
+    "On the CPU",
+    "Run router and engine logic. Connect dependent events."
+   ],
+   [
+    "Clock",
+    "Advance logical time as events finish. Rebuild queues."
+   ],
+   [
+    "Output",
+    "A new route changes cache contents and future waits."
+   ]
+  ],
+  "say": [
+   [
+    "재생할 때마다 실제 그래픽 장치를 쓰지는 않습니다. 미리 측정한 연산과 전송 시간을 바탕으로 사건별 소요 시간을 추정합니다.",
+    "Profile GPU kernels, network transfers and cache I/O once, then predict each event’s duration."
+   ],
+   [
+    "중앙 처리 장치에서 라우팅과 실행 순서를 다시 계산합니다. 앞선 요청의 배치가 다음 요청의 대기 시간을 바꿉니다.",
+    "CPU simulation recomputes routing and event order. An earlier placement changes the next wait."
+   ]
+  ]
+ },
+ {
+  "phase": 4,
+  "title": "Why can two correct timings give a wrong total?",
+  "source": "Worked example · invented times",
+  "ref": "§5.1, Fig. 9 · dependency and overlap example",
+  "rows": [
+   [
+    "Cache transfer",
+    "Start at 0. Finish at 12 ms."
+   ],
+   [
+    "Independent compute",
+    "Start at 0. Finish at 20 ms."
+   ],
+   [
+    "Join",
+    "Both inputs are ready at max(12, 20) = 20 ms."
+   ],
+   [
+    "Dependent work",
+    "Start at 20. Add 5 ms. Finish at 25 ms."
+   ],
+   [
+    "Serial model",
+    "12 + 20 + 5 = 37 ms. It overcounts by 12 ms."
+   ]
+  ],
+  "say": [
+   [
+    "캐시 전송이 십이 밀리초, 독립된 계산이 이십 밀리초라면 두 일을 함께 시작할 수 있습니다.",
+    "Suppose a 12 ms cache transfer and 20 ms of independent computation start together."
+   ],
+   [
+    "둘 다 끝나면 오 밀리초가 더 필요합니다. 답은 이십오 밀리초입니다. 단순히 더하면 십이 밀리초를 과하게 셉니다.",
+    "The next 5 ms must wait for both. Completion is 25 ms. A serial model would predict 37."
+   ]
+  ]
+ },
+ {
+  "phase": 5,
+  "title": "Which comparison tests the simulator?",
+  "source": "Paper procedure",
+  "ref": "§4, Fig. 8 · online shadow validation",
+  "rows": [
+   [
+    "Path A",
+    "212 settings → one finalist on Qwen-Plus short"
+   ],
+   [
+    "Live service",
+    "Only the deployed router answers the real user."
+   ],
+   [
+    "Two CPU copies",
+    "Feed both routers the same live arrivals for 12 hours."
+   ],
+   [
+    "Accuracy check",
+    "Compare the current simulation with production."
+   ],
+   [
+    "Policy check",
+    "Compare the candidate and current simulations."
+   ]
+  ],
+  "say": [
+   [
+    "첫 번째 경로로 돌아옵니다. 이백열두 설정 중 하나를 골라 열두 시간 동안 현행과 후보에 같은 요청을 복사했습니다.",
+    "Back on path A, one of 212 settings advances. Both simulated routers receive 12 hours of live arrivals."
+   ],
+   [
+    "실제 응답은 기존 서비스가 맡습니다. 현행 모의값과 실측을 비교해야 재생기가 정확한지 알 수 있습니다.",
+    "Production still answers users. Compare the simulated incumbent with reality to test fidelity."
+   ],
+   [
+    "후보가 더 빠른지는 두 모의 실행끼리 비교합니다. 이 단계에선 후보의 실측값이 없습니다.",
+    "Compare the two simulations to predict a winner. The candidate has no live measurement yet."
+   ]
+  ]
+ },
+ {
+  "phase": 5,
+  "title": "When does the system recommend a change?",
+  "source": "Paper procedure and result",
+  "ref": "§4 · §6.2 Case 1, Fig. 17",
+  "rows": [
+   [
+    "Window",
+    "Six continuous hours → 72 five-minute TTFT averages"
+   ],
+   [
+    "Error",
+    "Average the absolute percentage errors. Limit: 8%."
+   ],
+   [
+    "If the check fails",
+    "Find the faulty module, recalibrate and restart search."
+   ],
+   [
+    "If both checks pass",
+    "Recommend the faster candidate to engineers."
+   ],
+   [
+    "Forecast · Case 1",
+    "Mean TTFT down 11% · 90th percentile down 25%"
+   ]
+  ],
+  "say": [
+   [
+    "오 분 평균을 여섯 시간 모읍니다. 각 구간의 상대 오차에 절댓값을 취해 평균이 팔 퍼센트 이하여야 합니다.",
+    "Over six hours, average the absolute percentage errors of 72 five-minute means. The limit is 8%."
+   ],
+   [
+    "오차가 크면 모듈별로 보정하고 다시 탐색합니다. 오차가 작고 후보도 더 빠르면 엔지니어에게 추천합니다.",
+    "A failed check restarts calibration and search. A reliable predicted win goes to engineers."
+   ],
+   [
+    "이 사례에서 평균은 십일 퍼센트, 구십 분위는 이십오 퍼센트 줄어들 것으로 예상했습니다.",
+    "The predicted reductions were 11% for the mean and 25% for the 90th percentile."
+   ]
+  ]
+ },
+ {
+  "phase": 6,
+  "title": "Path A reaches users. Where does path B stop?",
+  "source": "Paper result · deployment boundary",
+  "ref": "§6.2 Cases 1 and 4 · Figs. 17 and 20",
+  "rows": [
+   [
+    "Path A · approved",
+    "Four comparable, independent production clusters"
+   ],
+   [
+    "Control group",
+    "Two clusters keep the original settings for 24 hours."
+   ],
+   [
+    "Canary group",
+    "Two use the tuned settings on live requests."
+   ],
+   [
+    "Path B · held back",
+    "The new scoring code needs router changes and ablation."
+   ]
+  ],
+  "say": [
+   [
+    "배포 판단은 엔지니어가 합니다. 독립 클러스터 두 개는 종전 설정을 유지하고 두 개에만 새 가중치를 넣어 하루 동안 시험했습니다.",
+    "Engineers tested the tuned settings for 24 hours on two clusters. Two others kept the original."
+   ],
+   [
+    "앞에서 직접 계산한 새 코드에는 운영 라우터 수정과 구성 요소별 검증이 더 필요해 배포하지 않았습니다.",
+    "The new code we calculated needed router changes and further testing. It stayed in simulation."
+   ]
+  ]
+ },
+ {
+  "phase": 7,
+  "title": "Which latency improvements reached users?",
+  "source": "Paper results · different baselines",
+  "ref": "§6.2 · Case 1 live versus Case 4 simulated",
+  "rows": [
+   [
+    "A · live baseline",
+    "Original production router"
+   ],
+   [
+    "A · tuned weights",
+    "Mean TTFT fell 13%. The 90th percentile fell 27%."
+   ],
+   [
+    "B · replay baseline",
+    "The tuned router over a one-day trace"
+   ],
+   [
+    "B · rewritten code",
+    "Mean TTFT fell 8%. The 95th percentile fell 13%."
+   ],
+   [
+    "Read separately",
+    "Different baselines, percentiles and evidence."
+   ]
+  ],
+  "say": [
+   [
+    "실제 사용자에게 적용한 가중치 조정으로 평균은 십삼 퍼센트, 구십 분위 지연은 이십칠 퍼센트 줄었습니다.",
+    "With tuned weights, live mean latency fell 13% and the 90th percentile fell 27%."
+   ],
+   [
+    "새 코드의 팔 퍼센트와 십삼 퍼센트는 조정된 라우터가 기준인 하루치 모의 결과입니다. 두 개선율을 합치면 안 됩니다.",
+    "The code’s 8% and 13% gains are simulated against the tuned router. Do not add the gains."
+   ]
+  ]
+ },
+ {
+  "phase": 8,
+  "title": "What restarts the search after release?",
+  "source": "Paper result · separate workload",
+  "ref": "§4 and §6.3, Fig. 21 · Qwen3.8-Max",
+  "rows": [
+   [
+    "Next baseline",
+    "Monitor the newly deployed policy against live logs."
+   ],
+   [
+    "Another cluster",
+    "On Qwen3.8-Max, 5–17% of cache saves failed."
+   ],
+   [
+    "Effect",
+    "Missing prefixes require more work. The queue grows."
+   ],
+   [
+    "Burst",
+    "Even the revised model had 48% error during the burst."
+   ],
+   [
+    "Action",
+    "Inspect save failures and queue timing before retuning."
+   ]
+  ],
+  "say": [
+   [
+    "배포한 정책이 다음 비교의 기준입니다. 다른 모델에서는 캐시 저장이 실패해서 같은 입력을 다시 계산해야 했습니다.",
+    "A deployed winner becomes the next baseline. On another model, failed saves forced recomputation."
+   ],
+   [
+    "요청이 몰리자 보정 뒤에도 오차가 사십팔 퍼센트였습니다. 새 정책을 찾기 전에 저장과 대기열 기록부터 확인해야 합니다.",
+    "Error reached 48% during a burst even after calibration. Check saves and queues before retuning."
+   ]
+  ]
+ }
+]

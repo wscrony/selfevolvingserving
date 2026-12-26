@@ -1,0 +1,302 @@
+{
+  "1": {
+    "name": "Murakkab",
+    "title": "Murakkab: Resource-Efficient Agentic Workflow Orchestration in Cloud Platforms",
+    "by": "Chaudhry et al. · OSDI 2026",
+    "url": "https://www.usenix.org/system/files/osdi26-chaudhry.pdf",
+    "say": [
+      [
+        "그래픽 처리 장치가 부족할 때 영상 채점 작업을 어떻게 나누면 좋을까요?",
+        "How should we split the work of grading a video when few GPUs are available?"
+      ]
+    ]
+  },
+  "2": {
+    "name": "SymbioSys",
+    "title": "SymbioSys: Co-Adapting Agentic Workflows and LLM Serving Capacity",
+    "by": "Du et al. · arXiv 2612.32668v2 (2026)",
+    "url": "https://arxiv.org/abs/2612.32668v2",
+    "say": [
+      [
+        "서버가 붐빌 때 두 자료를 마감 전에 모두 확인하려면 어떻게 해야 할까요?",
+        "When servers are busy, how can an agent check both sources before the deadline?"
+      ]
+    ]
+  },
+  "3": {
+    "name": "CARTA",
+    "title": "CARTA: Coordinating Session Admission, Context Compaction, and Cache Eviction for Memory-Constrained LLM Agent Serving",
+    "by": "Shi et al. · arXiv 2612.14381v1 (2026)",
+    "url": "https://arxiv.org/abs/2612.14381v1",
+    "say": [
+      [
+        "메모리가 부족할 때 이전 오류 기록을 어디까지 남겨 둬야 할까요?",
+        "When memory is tight, how much of an earlier error log should the agent keep?"
+      ]
+    ]
+  },
+  "4": {
+    "name": "AgentServeSim",
+    "title": "AgentServeSim: Serving-System Simulation and Policy Search for LLM Agent Programs",
+    "by": "Rajib et al. · arXiv 2606.09613v3 (2026)",
+    "url": "https://arxiv.org/abs/2606.09613v3",
+    "say": [
+      [
+        "테스트를 기다리는 시간까지 포함해 코드 수정이 언제 끝날지 예측할 수 있을까요?",
+        "Can we predict when a code repair will finish, including time spent waiting for tests?"
+      ]
+    ]
+  },
+  "5": {
+    "name": "OasisKV",
+    "title": "OasisKV: Scaling In-Decode KV Cache Beyond HBM with Lookahead Sparse Prefetching",
+    "by": "Xiao et al. · arXiv 2608.08097v2 (2026)",
+    "url": "https://arxiv.org/abs/2608.08097v2",
+    "say": [
+      [
+        "긴 풀이를 이어 쓰려면 앞서 계산한 정보 중 무엇을 미리 가져와야 할까요?",
+        "Which earlier computations should we fetch in advance to continue a long solution?"
+      ]
+    ]
+  },
+  "6": {
+    "name": "Tandem",
+    "title": "Tandem: Keeping Every Agent Program Fast with Program-Aware KV Reuse",
+    "by": "Namboori et al. · arXiv 2612.14344 (2026)",
+    "url": "https://arxiv.org/abs/2612.14344",
+    "say": [
+      [
+        "도구를 쓰고 돌아온 두 에이전트를 어느 서버에서 어떤 순서로 실행할까요?",
+        "Which server should handle each returning agent, and who should run first?"
+      ]
+    ]
+  },
+  "7": {
+    "name": "ShadowSched",
+    "title": "ShadowSched: Optimizing LLM Scheduling Continually with In-Production Shadow Simulation",
+    "by": "Wang et al. · arXiv 2612.14428v1 (2026)",
+    "url": "https://arxiv.org/abs/2612.14428v1",
+    "say": [
+      [
+        "사용자를 기다리게 하지 않고 새 서버 배정 규칙을 시험할 수 있을까요?",
+        "Can we test a new routing rule without making users wait?"
+      ]
+    ]
+  },
+  "8": {
+    "name": "RSI-Scale",
+    "title": "RSI-Scale: Evolving Agentic Data Synthesis Systems at Scale in Minutes",
+    "by": "Lan et al. · arXiv 2612.40527v1 (2026)",
+    "url": "https://arxiv.org/abs/2612.40527v1",
+    "say": [
+      [
+        "이미 진행 중인 요청을 끊지 않고 서버의 작업 배정 정책을 어떻게 바꿀까요?",
+        "How can we change scheduling policies without interrupting requests already in progress?"
+      ]
+    ]
+  },
+  "9": {
+    "name": "SKILL-DISCO",
+    "title": "SKILL-DISCO: Distilling and Compiling Agent Traces into Reusable Procedural Skills",
+    "by": "Guo et al. · Findings of EMNLP 2026",
+    "url": "https://aclanthology.org/2026.findings-emnlp.2260.pdf",
+    "say": [
+      [
+        "이전에 성공한 웹 작업에서 반복되는 절차를 뽑아 다시 쓸 수 있을까요?",
+        "Can an agent turn repeated steps from successful website visits into a reusable procedure?"
+      ]
+    ]
+  },
+  "10": {
+    "name": "Not All AI Agents Are Equal",
+    "title": "Not All AI Agents Are Equal: Characterizing Resource and Performance Dynamics",
+    "by": "Choi et al. · arXiv 2609.19947 (2026)",
+    "url": "https://arxiv.org/abs/2609.19947",
+    "say": [
+      [
+        "도구마다 쓰는 자원이 다르다면 동시에 몇 개까지 실행해도 될까요?",
+        "How many tools can run at once when each needs different resources?"
+      ]
+    ]
+  },
+  "11": {
+    "name": "Mosaic",
+    "title": "Mosaic: Efficient CPU–GPU Coordinated Block-Sparse Attention for Long-Context Decoding",
+    "by": "Yao et al. · arXiv 2605.07719v3 (2026)",
+    "url": "https://arxiv.org/abs/2605.07719v3",
+    "say": [
+      [
+        "긴 문서에서 필요한 숫자를 찾으려면 두 종류의 처리 장치가 어떻게 협력해야 할까요?",
+        "How can the CPU and GPU share the work of finding a number in a long document?"
+      ]
+    ]
+  },
+  "12": {
+    "name": "EvoRoute",
+    "title": "EvoRoute: Experience-Driven Self-Routing LLM Agent Systems",
+    "by": "Zhang et al. · arXiv 2601.02695 (2026)",
+    "url": "https://arxiv.org/abs/2601.02695",
+    "say": [
+      [
+        "선택한 모델의 결과만 볼 수 있다면 다음에는 어떤 모델을 골라야 할까요?",
+        "If we see only the chosen model’s result, how do we decide which model to try next?"
+      ]
+    ]
+  },
+  "13": {
+    "name": "SHADOWPREFILL",
+    "title": "SHADOWPREFILL: Keeping Your Next Model Warm for Per-Step Model Routing in Agentic LLM Serving",
+    "by": "Qiu et al. · arXiv 2611.13176 (2026)",
+    "url": "https://arxiv.org/abs/2611.13176",
+    "say": [
+      [
+        "다음에 쓸지 모르는 모델에도 코드를 미리 읽혀 두는 게 유리할까요?",
+        "When is it worth letting a second model read the code before we know we will need it?"
+      ]
+    ]
+  },
+  "14": {
+    "name": "Unified AI Gateway",
+    "title": "Unified AI Gateway: A Framework for Joint Model Routing and KV Cache Management",
+    "by": "Lu et al. · arXiv 2609.06940 (2026)",
+    "url": "https://arxiv.org/abs/2609.06940",
+    "say": [
+      [
+        "사용자가 다른 곳으로 이동하면 대화 기록도 가까운 서버로 옮겨야 할까요?",
+        "When a user moves, should the saved conversation move to a nearer server too?"
+      ]
+    ]
+  },
+  "17": {
+    "name": "NetGenie",
+    "by": "Xiao et al. · arXiv 2612.15033 (2026)",
+    "url": "https://arxiv.org/abs/2612.15033",
+    "title": "NetGenie: Revisit Rule-based Bandwidth Estimation for Real-time Communications via Large Language Models",
+    "say": [
+      [
+        "영상 통화 중에 어떤 신호를 보고 전송 속도를 조절해야 할까요?",
+        "Which signals should control how fast we send video during a call?"
+      ]
+    ]
+  },
+  "18": {
+    "name": "LUMINA",
+    "title": "LUMINA: LLM-Guided GPU Architecture Exploration via Bottleneck Analysis",
+    "by": "Zhang et al. · arXiv 2603.05904v1 (2026)",
+    "url": "https://arxiv.org/html/2603.05904v1",
+    "say": [
+      [
+        "칩의 면적과 계산 시간을 함께 줄이려면 어떤 설계부터 시험해야 할까요?",
+        "Which chip designs should we test first to reduce both chip area and computation time?"
+      ]
+    ]
+  },
+  "19": {
+    "name": "OptiFlow",
+    "title": "OptiFlow: Towards LLM-Driven Optimization of Collective Communication Algorithms",
+    "by": "Long et al. · APNet 2026",
+    "url": "https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/",
+    "say": [
+      [
+        "여러 장치가 나눠 가진 데이터를 모두에게 가장 빨리 전하려면 어떻게 해야 할까요?",
+        "How can every device get all the pieces of a shared input as quickly as possible?"
+      ]
+    ]
+  },
+  "20": {
+    "name": "Tutel",
+    "title": "Tutel: Adaptive Mixture-of-Experts at Scale",
+    "by": "Hwang et al. · MLSys 2023",
+    "url": "https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf",
+    "say": [
+      [
+        "일부 전문가 모델에 요청이 몰릴 때 계산을 어떻게 나눠야 할까요?",
+        "How should we divide the work when a few experts receive most of the input?"
+      ]
+    ]
+  },
+  "21": {
+    "name": "SuperBench",
+    "title": "SuperBench: Improving Cloud AI Infrastructure Reliability with Proactive Validation",
+    "by": "Xiong et al. · USENIX ATC 2024",
+    "url": "https://www.usenix.org/system/files/atc24-xiong.pdf",
+    "say": [
+      [
+        "검사할 시간이 부족할 때 어떤 시험부터 해야 장비 고장을 빨리 찾을까요?",
+        "With limited testing time, which checks will uncover hardware faults sooner?"
+      ]
+    ]
+  },
+  "22": {
+    "name": "ClickNP",
+    "title": "ClickNP: Highly Flexible and High-performance Network Processing with Reconfigurable Hardware",
+    "by": "Li et al. · SIGCOMM 2016",
+    "url": "https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/",
+    "say": [
+      [
+        "쏟아지는 패킷을 지연 없이 걸러 내려면 처리 단계를 어떻게 나눠야 할까요?",
+        "How can we split packet filtering into stages that keep up with incoming traffic?"
+      ]
+    ]
+  },
+  "23": {
+    "name": "KV-Direct",
+    "title": "KV-Direct: High-Performance In-Memory Key-Value Store with Programmable NIC",
+    "by": "Li et al. · SOSP 2017",
+    "url": "https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/",
+    "say": [
+      [
+        "주문 번호를 받은 네트워크 카드가 배송 상태를 직접 조회할 수 있을까요?",
+        "Can a network card look up a delivery status directly from the order number?"
+      ]
+    ]
+  },
+  "24": {
+    "name": "NetKernel",
+    "title": "NetKernel: Making Network Stack Part of the Virtualized Infrastructure",
+    "by": "Niu et al. · USENIX ATC 2020",
+    "url": "https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11",
+    "say": [
+      [
+        "여러 서버가 바쁜 시간이 서로 다르면 네트워크 처리 자원을 함께 쓸 수 있을까요?",
+        "If servers are busy at different times, can they share the cores that process network traffic?"
+      ]
+    ]
+  },
+  "25": {
+    "name": "SmartSwitch",
+    "title": "Offloading Cloud Network Services at Production Scale with SONiC DASH SmartSwitch",
+    "by": "Wu et al. · NSDI 2026",
+    "url": "https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng",
+    "say": [
+      [
+        "전송 속도를 유지하면서 스위치가 패킷을 처리하는 규칙을 바꿀 수 있을까요?",
+        "Can we change how a switch handles packets while keeping up with traffic?"
+      ]
+    ]
+  },
+  "26": {
+    "name": "Forerunner",
+    "title": "Forerunner: Constraint-based Speculative Transaction Execution for Ethereum",
+    "by": "Chen et al. · SOSP 2021",
+    "url": "https://doi.org/10.1145/3477132.3483564",
+    "say": [
+      [
+        "거래 순서가 정해지기 전에 계산한 결과를 언제 다시 쓸 수 있을까요?",
+        "When can we reuse work done before the order of transactions was final?"
+      ]
+    ]
+  },
+  "27": {
+    "name": "EpiCoder",
+    "title": "EpiCoder: Encompassing Diversity and Complexity in Code Generation",
+    "by": "Wang et al. · ICML 2025",
+    "url": "https://arxiv.org/html/2501.04694v3",
+    "say": [
+      [
+        "한 프로그램에서 난이도가 다른 코딩 문제를 여러 개 만들 수 있을까요?",
+        "Can one program supply enough material for coding exercises of different difficulty?"
+      ]
+    ]
+  }
+}

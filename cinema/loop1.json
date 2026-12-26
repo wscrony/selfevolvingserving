@@ -1,0 +1,158 @@
+[
+ {
+  "phase": -1,
+  "title": "Two workflows now share the same model pool",
+  "source": "Worked example · invented profiles",
+  "ref": "Murakkab §3.3, Fig. 7, Appendix A.5, Eqs. 1–5",
+  "rows": [
+   [
+    "New example",
+    "Plan only the final model calls. Three GPUs remain."
+   ],
+   [
+    "Video checks",
+    "Peak 4 requests/s, average 2/s. Need 90% accuracy."
+   ],
+   [
+    "Math answers",
+    "Peak 8 requests/s, average 4/s. Need 75% accuracy."
+   ],
+   [
+    "Profile accuracy",
+    "Video 94% large, 82% small. Math 89% large, 80% small."
+   ],
+   [
+    "Filter",
+    "Video must use large. Math can use either model."
+   ]
+  ],
+  "say": [
+   [
+    "이제 마지막 답변 단계만 따로 보겠습니다. 영상 채점과 수학 풀이가 남은 그래픽 처리 장치 세 장을 함께 쓰는 예시입니다.",
+    "Focus on the final calls. Video grading and math questions now share three available GPUs."
+   ],
+   [
+    "영상 채점은 정확도가 구십 퍼센트 이상이어야 해서 대형 모델만 통과합니다. 수학은 두 모델 모두 가능합니다.",
+    "Only large clears the 90% video target. Both models qualify for math."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "How many model copies can absorb the peak?",
+  "source": "Worked example · invented profiles",
+  "ref": "Murakkab Appendix A.5, Eqs. 3, 7, 12 · simplified costs",
+  "rows": [
+   [
+    "Assumptions",
+    "100 tokens per call, 1 GPU per copy, no load discount"
+   ],
+   [
+    "Large copy",
+    "600 tokens/s = 6 calls/s. Cost 3 units per hour."
+   ],
+   [
+    "Small copy",
+    "300 tokens/s = 3 calls/s. Cost 1 unit per hour."
+   ],
+   [
+    "One of each",
+    "6 + 3 = 9 calls/s. Reject. Peak demand is 12."
+   ],
+   [
+    "Two large copies",
+    "6 + 6 = 12 calls/s. Feasible at 6 units per hour."
+   ]
+  ],
+  "say": [
+   [
+    "호출 한 번에 백 토큰을 쓴다고 합시다. 대형 모델 한 벌은 초당 여섯 건, 소형 모델 한 벌은 세 건을 처리합니다.",
+    "At 100 tokens per call, a large copy serves six calls per second and a small copy serves three."
+   ],
+   [
+    "하나씩 두면 아홉 건이라 부족합니다. 대형 모델 두 벌이면 열두 건을 처리하지만 시간당 비용은 여섯 단위입니다.",
+    "One of each falls short. Two large copies handle the peak of 12 but cost six units per hour."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "A traffic split makes three copies cheaper than two",
+  "source": "Worked example · invented profiles",
+  "ref": "Murakkab §3.3, Appendix A.5 · mixed integer linear program",
+  "rows": [
+   [
+    "Integer choice",
+    "1 large + 2 small = 3 GPUs at 5 cost units per hour"
+   ],
+   [
+    "Reserve for video",
+    "4 of 6 large slots per second. Two remain."
+   ],
+   [
+    "Split math traffic",
+    "2/8 to large (25%), 6/8 to small (75%)"
+   ],
+   [
+    "Check both pools",
+    "Large 4 + 2 = 6. Small 6 = 2 × 3. Both fit."
+   ],
+   [
+    "Minimum cost",
+    "5 instead of 6 units per hour for the same peak."
+   ]
+  ],
+  "say": [
+   [
+    "혼합 정수 선형 계획법은 모델 복사본을 몇 벌 둘지와 어느 쪽으로 몇 퍼센트를 보낼지 함께 정합니다.",
+    "The mixed integer linear program chooses whole model copies and the share of traffic for each."
+   ],
+   [
+    "대형 한 벌에 영상 네 건과 수학 두 건을 보냅니다. 남은 수학 여섯 건은 소형 두 벌이 나눠 처리합니다.",
+    "One large copy takes four video and two math calls. Two small copies share the other six math calls."
+   ],
+   [
+    "장치는 한 장 더 쓰지만 더 싼 장치를 쓸 수 있어 시간당 비용은 다섯 단위로 줄어듭니다.",
+    "The cheaper small-model devices bring the hourly bill down to five units despite using one more GPU."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "What happens after the optimizer publishes the plan?",
+  "source": "Paper workflow · example load spike",
+  "ref": "Murakkab §§3.3–3.4, 4.5, Appendix A.5",
+  "rows": [
+   [
+    "Publish",
+    "Register executable workflows for each service tier."
+   ],
+   [
+    "Dispatch",
+    "Look up workflow ID and service target, then execute."
+   ],
+   [
+    "Example spike",
+    "Video rises to 7/s. One large copy can serve only 6/s."
+   ],
+   [
+    "Immediate limit",
+    "Even moving all math away leaves 1 video call/s short."
+   ],
+   [
+    "Replan",
+    "Paper setup updates the registry every 60 minutes."
+   ]
+  ],
+  "say": [
+   [
+    "실행 절차는 서비스 등급별로 등록합니다. 요청이 오면 작업 이름과 목표에 맞는 절차를 찾아 실행합니다.",
+    "The registry stores a plan for each service tier. A request uses its workflow ID and target."
+   ],
+   [
+    "영상 요청만 초당 일곱 건으로 늘면 수학을 모두 옮겨도 초당 한 건이 밀립니다. 논문 실험은 한 시간마다 배치를 다시 계산했습니다.",
+    "At seven video calls per second, one must wait each second. The paper replans once an hour."
+   ]
+  ]
+ }
+]

@@ -1,0 +1,674 @@
+[
+ {
+  "phase": 0,
+  "title": "Which repair should get the next model call?",
+  "source": "Worked example · invented trace",
+  "ref": "Rajib et al. · arXiv:2606.09613v3 · §§3.2–3.3, 4",
+  "rows": [
+   [
+    "Job B · arrives 0 s",
+    "Patch a typo, run a slow build, then report the result."
+   ],
+   [
+    "Job A · arrives 1 s",
+    "Fix a parser, run a quick test, then report the result."
+   ],
+   [
+    "Saved per call",
+    "Prompt, number of generated tokens and tool duration"
+   ],
+   [
+    "Our setup",
+    "One server, one call at a time. Both jobs need two calls."
+   ],
+   [
+    "Question",
+    "Can a new queue order lower the average time to a report?"
+   ]
+  ],
+  "say": [
+   [
+    "앞서 본 두 작업의 우선순위 예제로 돌아갑니다. 비는 오타를 고치고 에이는 구문 분석기를 고칩니다.",
+    "Return to the scheduling example. B fixes a typo. A repairs a parser."
+   ],
+   [
+    "각 작업은 먼저 수정안을 쓰고, 검사가 끝나면 모델을 다시 불러 결과를 보고합니다.",
+    "Each job calls the model twice, first to write a patch and then to report test results."
+   ],
+   [
+    "한 번에 한 호출만 처리할 때, 두 개발자의 평균 대기 시간을 줄이는 순서를 찾아보겠습니다.",
+    "With room for one call at a time, which order reduces the average wait for a report?"
+   ]
+  ]
+ },
+ {
+  "phase": 0,
+  "title": "Rebuild the event queue from call completions",
+  "source": "Worked example · assumed times",
+  "ref": "§3.2, Eq. 2 · Tool times stay fixed during replay",
+  "rows": [
+   [
+    "0 s · B starts",
+    "B writes its patch in 1 s. A arrives at 1 s."
+   ],
+   [
+    "1 s · B finishes",
+    "Queue the build return at 1 + 5 = 6 s. Start A."
+   ],
+   [
+    "5 s · A finishes",
+    "Queue the test return at 5 + 1 = 6 s."
+   ],
+   [
+    "6 s · both return",
+    "Place both final calls in the same ready queue."
+   ],
+   [
+    "If A finished later",
+    "A finish at 5.4 s would move its return to 6.4 s."
+   ]
+  ],
+  "say": [
+   [
+    "비가 일 초 만에 수정안을 쓰면 오 초 걸리는 빌드를 시작합니다. 그사이 에이가 모델을 씁니다.",
+    "B finishes writing at one second. Its five-second build runs while A uses the model."
+   ],
+   [
+    "에이는 오 초에 작성을 마치고 일 초 동안 검사합니다. 두 작업이 모두 육 초에 돌아옵니다.",
+    "A finishes at five seconds. Its one-second test puts both jobs back in the queue at six."
+   ],
+   [
+    "로그에서 복귀 시각을 복사하지 않습니다. 에이가 늦게 끝나면 복귀도 그만큼 늦어집니다.",
+    "The simulator rebuilds return times. If A finishes later, its next call moves later too."
+   ]
+  ]
+ },
+ {
+  "phase": 1,
+  "title": "Why does the original rule put B first?",
+  "source": "Worked example · assumed state",
+  "ref": "§§3.2–3.4, Eqs. 3–4 · Appendix F, Listing 3",
+  "rows": [
+   [
+    "Program state",
+    "A record tracks prior service, tokens and cache status."
+   ],
+   [
+    "A at 6 s",
+    "4 s of service, 20,000 tokens, cached prefix protected"
+   ],
+   [
+    "B at 6 s",
+    "1 s of service, 2,000 tokens, old prefix evicted"
+   ],
+   [
+    "Original rule · PLAS",
+    "Rank jobs by model service so far. Lower scores go first."
+   ],
+   [
+    "Queue order",
+    "B wins, 1,000 vs. 4,000 ms. Cache reuse has no vote."
+   ]
+  ],
+  "say": [
+   [
+    "각 작업의 상태표에는 모델을 쓴 시간과 입력 길이, 그리고 캐시 상태가 남습니다.",
+    "Each job record tracks model service, context length and cached computation."
+   ],
+   [
+    "에이는 긴 입력을 다시 쓸 수 있지만 비의 캐시는 이미 사라졌다고 가정합니다.",
+    "Assume A can reuse its long prefix while B has lost its cached prefix."
+   ],
+   [
+    "기존 규칙은 모델을 덜 쓴 비부터 처리합니다. 검사에 걸린 시간은 계산에서 뺍니다.",
+    "The original rule picks B because it used less model time. Time in tools does not count."
+   ]
+  ]
+ },
+ {
+  "phase": 2,
+  "title": "What do the researchers choose before search?",
+  "source": "Paper procedure",
+  "ref": "§5.3 and Appendix F · Search settings",
+  "rows": [
+   [
+    "Objective",
+    "Minimize mean job completion time, from arrival to finish."
+   ],
+   [
+    "Target workload",
+    "30 SWE-bench coding jobs at 0.1 arrivals per second"
+   ],
+   [
+    "Serving setup",
+    "Llama 3.1 70B split across two RTX PRO 6000 GPUs"
+   ],
+   [
+    "Scheduling search",
+    "Start with PLAS. Edit the Python priority function."
+   ],
+   [
+    "Separate search",
+    "For cache retention, start with 2 s of protection."
+   ]
+  ],
+  "say": [
+   [
+    "연구진은 실제 코드 수정 작업 서른 개를 고르고, 도착부터 마지막 응답까지의 평균 시간을 목표로 정합니다.",
+    "The researchers choose 30 coding jobs and minimize mean time from arrival to the final reply."
+   ],
+   [
+    "두 장의 그래픽 카드에 모델을 나눠 올리는 환경입니다. 여기서는 대기 순서를 정하는 코드만 바꿉니다.",
+    "The model spans two GPUs. This search changes the Python code that ranks ready calls."
+   ],
+   [
+    "캐시를 얼마나 오래 보호할지는 이 초짜리 규칙에서 출발한 별도 탐색입니다.",
+    "Cache protection is a separate search that starts from a two-second rule."
+   ]
+  ]
+ },
+ {
+  "phase": 2,
+  "title": "What does the code-writing model receive?",
+  "source": "Illustrative prompt · paraphrase",
+  "ref": "§5.3 and Appendix F · Prompt wording is illustrative",
+  "rows": [
+   [
+    "Examples",
+    "Show the three best policies and two diverse alternatives."
+   ],
+   [
+    "Task",
+    "Edit priority(job). Reduce average completion time."
+   ],
+   [
+    "Allowed inputs",
+    "Current program state, clock and cache utilization"
+   ],
+   [
+    "Hidden inputs",
+    "Future tool times and output lengths stay in the replay."
+   ],
+   [
+    "Expected output",
+    "A code change the evaluator can run on the same jobs."
+   ]
+  ],
+  "say": [
+   [
+    "오픈이볼브는 점수가 높은 정책 세 개와 서로 다른 대안 두 개를 코드 작성 모델에 보여 줍니다.",
+    "OpenEvolve shows the model three top policies and two diverse alternatives."
+   ],
+   [
+    "여기 보이는 지시문은 설명용입니다. 현재 상태만 보고 호출 순서를 정하는 코드를 수정하라는 뜻입니다.",
+    "This prompt is our reconstruction. Change how the code ranks calls using only current state."
+   ],
+   [
+    "미래의 실행 기록은 평가기에 남습니다. 모델이 내놓는 결과는 특정 작업의 이름이 아니라 새 규칙입니다.",
+    "The evaluator keeps future events hidden. The model proposes reusable code for ranking jobs."
+   ]
+  ]
+ },
+ {
+  "phase": 3,
+  "title": "How does a candidate change across generations?",
+  "source": "Paper procedure",
+  "ref": "Appendix F · Search settings and Listings 3–4",
+  "rows": [
+   [
+    "Starting population",
+    "OpenEvolve manages 40 policies in two groups."
+   ],
+   [
+    "Code edits",
+    "Qwen3.7-plus or Claude Sonnet 5 proposes a code diff."
+   ],
+   [
+    "First generation",
+    "Length and cache terms enter the scheduling rule."
+   ],
+   [
+    "After each replay",
+    "The time score guides which code to modify next."
+   ],
+   [
+    "Final iteration · 50",
+    "A square root reduces the penalty for long prior service."
+   ]
+  ],
+  "say": [
+   [
+    "오픈이볼브는 정책 마흔 개를 두 집단으로 관리합니다. 언어 모델은 바꿀 코드 부분을 제안합니다.",
+    "OpenEvolve manages 40 policies in two groups. A language model proposes edits to the code."
+   ],
+   [
+    "첫 세대에서 입력 길이와 캐시를 반영하기 시작합니다. 각 후보의 모의실행 결과가 다음 수정에 쓰입니다.",
+    "The first generation adds length and cache terms. Replay scores guide subsequent edits."
+   ],
+   [
+    "쉰 번째에 제곱근이 등장합니다. 모델을 오래 쓴 작업이 너무 뒤로 밀리는 것을 줄입니다.",
+    "The final edit takes a square root, softening the penalty for jobs with more past service."
+   ]
+  ]
+ },
+ {
+  "phase": 3,
+  "title": "Read the winning edit as a scoring function",
+  "source": "Paper rule · pseudocode",
+  "ref": "§5.3, Eq. 8 · Appendix F, Listings 3–4 use a protection flag",
+  "rows": [
+   [
+    "Inputs",
+    "s = service in seconds, n = context length in tokens"
+   ],
+   [
+    "Before",
+    "return round(1000 * s)"
+   ],
+   [
+    "New base",
+    "base = 1000 * sqrt(s) + 0.03 * n"
+   ],
+   [
+    "Cache credit",
+    "credit = 0.10 * n if job.kv_protected else 0"
+   ],
+   [
+    "After",
+    "return round(base - credit)    # lowest score goes first"
+   ]
+  ],
+  "say": [
+   [
+    "기존 코드는 누적 사용 시간을 밀리초로 바꿨습니다. 새 코드는 사용 시간의 제곱근에 입력 길이 비용을 더합니다.",
+    "The new rule adds a length charge to the square root of past service, scaled by a thousand."
+   ],
+   [
+    "논문 부록의 코드처럼 캐시 보호 표시가 켜진 경우에만 길이에 비례한 점수를 빼 줍니다.",
+    "Following the appendix code, subtract a length-based credit only when protection is active."
+   ],
+   [
+    "이 값은 순서를 정하는 점수입니다. 앞으로 몇 초가 걸릴지 예측한 값은 아닙니다.",
+    "A lower score wins the queue. This score does not predict the duration of the next call."
+   ]
+  ]
+ },
+ {
+  "phase": 4,
+  "title": "The same two job records now put A first",
+  "source": "Worked example · calculated scores",
+  "ref": "§5.3, Eq. 8 · Appendix F, Listing 4",
+  "rows": [
+   [
+    "A · base",
+    "1,000 × √4 + 0.03 × 20,000 = 2,600"
+   ],
+   [
+    "A · protected",
+    "2,600 − 0.10 × 20,000 = 600"
+   ],
+   [
+    "B · unprotected",
+    "1,000 × √1 + 0.03 × 2,000 = 1,060"
+   ],
+   [
+    "New queue",
+    "A runs before B because 600 < 1,060."
+   ],
+   [
+    "If protection ends",
+    "A scores 2,600. B moves back to the front."
+   ]
+  ],
+  "say": [
+   [
+    "육 초의 상태표를 대입합니다. 에이는 이천육백 점에서 보호 점수 이천을 빼서 육백 점입니다.",
+    "At six seconds, A starts at 2,600 and receives a 2,000-point credit. Its score falls to 600."
+   ],
+   [
+    "비는 천육십 점입니다. 낮은 점수가 이기므로 이번에는 에이가 먼저입니다.",
+    "B scores 1,060. The lower score wins, so A now runs first."
+   ],
+   [
+    "같은 에이라도 보호가 풀리면 이천육백 점이 됩니다. 그때는 비가 먼저입니다.",
+    "Without protection, A would score 2,600 and B would lead again."
+   ]
+  ]
+ },
+ {
+  "phase": 4,
+  "title": "How does the simulator time a model call?",
+  "source": "Paper procedure",
+  "ref": "Fig. 1 and §4 · LLMServingSim 2.0 and ASTRA-Sim",
+  "rows": [
+   [
+    "Build a batch",
+    "Take ready calls by priority and check cached prefixes."
+   ],
+   [
+    "Compute",
+    "Use measured operator times for this model and device."
+   ],
+   [
+    "Communication",
+    "Model transfers across GPUs with measured bandwidth."
+   ],
+   [
+    "Timing adjustment",
+    "Use a measured correction for the shape of the batch."
+   ],
+   [
+    "Output",
+    "Advance the clock and post the next completion event."
+   ]
+  ],
+  "say": [
+   [
+    "실제 시뮬레이터는 순서에 따라 여러 호출을 묶고, 캐시 덕분에 건너뛸 계산을 확인합니다.",
+    "The simulator batches calls by priority and checks which prefix computations it can skip."
+   ],
+   [
+    "장치별로 측정한 연산 시간과 그래픽 카드 사이의 통신 속도를 이용합니다.",
+    "It uses measured operator timings and the bandwidth between GPUs."
+   ],
+   [
+    "묶음의 크기와 모양에 맞게 시간을 보정하고, 호출이 끝나면 다음 사건을 처리합니다.",
+    "A correction accounts for batch shape. The simulated clock advances to the next event."
+   ]
+  ]
+ },
+ {
+  "phase": 4,
+  "title": "Run both rules through the last reply",
+  "source": "Worked example · assumed times",
+  "ref": "Our one-call replay · No hardware measurements",
+  "rows": [
+   [
+    "Assume final costs",
+    "A reuses its prefix and takes 0.3 s. B needs 1.0 s."
+   ],
+   [
+    "PLAS · B then A",
+    "B runs 6.0–7.0 s. A runs 7.0–7.3 s."
+   ],
+   [
+    "Candidate · A then B",
+    "A runs 6.0–6.3 s. B runs 6.3–7.3 s."
+   ],
+   [
+    "Effect on A",
+    "A gets its report 1.0 s earlier."
+   ],
+   [
+    "Effect on B",
+    "B gets its report 0.3 s later."
+   ]
+  ],
+  "say": [
+   [
+    "계산을 쉽게 하려고 마지막 호출에 에이는 영 점 삼 초, 비는 일 초 걸린다고 가정합니다.",
+    "For this example, assume the last calls take 0.3 seconds for A and one second for B."
+   ],
+   [
+    "기존 규칙에서는 비가 칠 초에 끝나고 에이는 칠 점 삼 초에 끝납니다.",
+    "Under the original rule, B finishes at seven seconds and A at 7.3 seconds."
+   ],
+   [
+    "순서를 바꾸면 에이는 일 초를 아끼고 비는 영 점 삼 초 더 기다립니다.",
+    "Reversing the order saves A one second but makes B wait an extra 0.3 seconds."
+   ]
+  ]
+ },
+ {
+  "phase": 5,
+  "title": "Score the edit using both developers’ waits",
+  "source": "Worked example · calculated score",
+  "ref": "§5.3 · Fitness formula applied to our two jobs",
+  "rows": [
+   [
+    "Job completion time",
+    "Subtract arrival from finish. A arrived at 1 s, B at 0 s."
+   ],
+   [
+    "PLAS mean",
+    "[(7.3 − 1) + (7.0 − 0)] / 2 = 6.65 s"
+   ],
+   [
+    "Candidate mean",
+    "[(6.3 − 1) + (7.3 − 0)] / 2 = 6.30 s"
+   ],
+   [
+    "Fitness",
+    "6.65 / 6.30 = 1.056. Above 1 beats the seed."
+   ],
+   [
+    "Decision",
+    "Rank the candidate higher for this replay."
+   ]
+  ],
+  "say": [
+   [
+    "개발자가 기다린 시간은 끝난 시각에서 도착 시각을 뺀 값입니다. 에이는 일 초에 도착했습니다.",
+    "Subtract each arrival from its finish time. Remember that A arrived one second into the run."
+   ],
+   [
+    "평균은 육 점 육오 초에서 육 점 삼 초로 줄었습니다. 기존 평균을 새 평균으로 나누면 일보다 큽니다.",
+    "Mean wait falls from 6.65 to 6.30 seconds. Dividing the old mean by the new one gives 1.056."
+   ],
+   [
+    "이 예제에서는 후보가 이겼습니다. 실제 서버에서도 이길지는 따로 확인해야 합니다.",
+    "The candidate wins this replay. A real server still needs a separate check."
+   ]
+  ]
+ },
+ {
+  "phase": 5,
+  "title": "What did the authors actually validate?",
+  "source": "Paper measurements and simulation",
+  "ref": "Fig. 2, §§4–5.1 · Table 2, §5.3 · Appendix F",
+  "rows": [
+   [
+    "Hardware check",
+    "20 simulator and vLLM comparisons used fixed TTL and PLAS."
+   ],
+   [
+    "Mean timing error",
+    "Within 5.5% on B200 and 5.2% on RTX PRO 6000"
+   ],
+   [
+    "Scheduling search",
+    "Simulated mean fell from 2,619.4 to 2,545.8 s, down 2.8%."
+   ],
+   [
+    "Lower arrival rate",
+    "At 0.02 jobs per second, simulated mean fell by 2.3%."
+   ],
+   [
+    "Evidence limit",
+    "The hardware comparison tested the starting rules."
+   ]
+  ],
+  "say": [
+   [
+    "논문은 기존 보호 규칙과 기존 순서 규칙으로 실제 서버와 시뮬레이터를 스무 가지 조건에서 비교했습니다.",
+    "The authors compared real and simulated serving in 20 settings using the original rules."
+   ],
+   [
+    "새 순서 규칙으로 평균 시간이 이 점 팔 퍼센트 준 결과는 모의실험에서 나왔습니다.",
+    "The reported 2.8 percent improvement for the new scheduler comes from simulation."
+   ],
+   [
+    "도착 빈도를 낮춰도 이 점 삼 퍼센트 줄었습니다. 새 규칙을 실제로 배포한 효과는 별도로 확인해야 합니다.",
+    "At a lower arrival rate, the simulated gain was 2.3 percent. Live gains remain unverified."
+   ]
+  ]
+ },
+ {
+  "phase": 6,
+  "title": "Where would the new code run in vLLM?",
+  "source": "Paper interface · worked example",
+  "ref": "§4 and §5.3 · Adapter path illustrated with A and B",
+  "rows": [
+   [
+    "Implementation",
+    "Load the same Python policy through the vLLM adapter."
+   ],
+   [
+    "At a call release",
+    "Pass current job state to the priority function."
+   ],
+   [
+    "Example return",
+    "priority(A) = 600 and priority(B) = 1,060"
+   ],
+   [
+    "Serving queue",
+    "The scheduler can admit A first when only one slot opens."
+   ],
+   [
+    "Evidence limit",
+    "A compatible adapter does not establish a live rollout."
+   ]
+  ],
+  "say": [
+   [
+    "논문은 같은 파이썬 정책을 브이 엘 엘 엠에서 실행하도록 연결하는 어댑터를 설명합니다.",
+    "The paper describes an adapter that lets vLLM run the same Python policy."
+   ],
+   [
+    "호출이 준비되면 현재 상태를 넘깁니다. 우리 예제에서는 육백 점을 받은 에이가 빈자리에 먼저 들어갑니다.",
+    "At release, the policy reads current state. In our example, A scores 600 and gets the free slot."
+   ],
+   [
+    "이것은 코드를 적용하는 위치입니다. 저자들이 실서비스에 배포했다는 증거는 아닙니다.",
+    "This shows where the code can run. The study does not establish a production rollout."
+   ]
+  ]
+ },
+ {
+  "phase": 6,
+  "title": "How could an operator test the switch safely?",
+  "source": "Proposed rollout · no live run",
+  "ref": "Our deployment checklist · Beyond the paper",
+  "rows": [
+   [
+    "Stage two servers",
+    "Load the original rule on one and the candidate on another."
+   ],
+   [
+    "Replay unseen jobs",
+    "Match arrivals, model, devices and memory limits."
+   ],
+   [
+    "Gate",
+    "Require lower mean and no worse 99th-percentile wait."
+   ],
+   [
+    "If both pass",
+    "Try the candidate on a small pool of whole jobs."
+   ],
+   [
+    "Fallback",
+    "Keep the old policy ready for the next arrivals."
+   ]
+  ],
+  "say": [
+   [
+    "이제부터는 우리가 제안하는 배포 절차입니다. 같은 환경의 두 서버에 기존 규칙과 후보를 따로 올립니다.",
+    "Here is our proposed rollout. Run the two policies on separate, matched test servers."
+   ],
+   [
+    "탐색에 쓰지 않은 작업을 보내고, 평균이 줄면서 오래 기다린 쪽의 지연도 늘지 않아야 통과시킵니다.",
+    "Use unseen jobs. Require a lower mean and no increase in the 99th percentile of waiting time."
+   ],
+   [
+    "통과할 때만 일부 작업을 새 서버로 보냅니다. 문제가 생기면 다음 작업부터 기존 서버로 돌립니다.",
+    "Only then try a small pool of jobs. Route new arrivals back to the original server if needed."
+   ]
+  ]
+ },
+ {
+  "phase": 7,
+  "title": "A longer report can reverse the decision",
+  "source": "Proposed test · assumed times",
+  "ref": "Our counterexample · Replay arithmetic only",
+  "rows": [
+   [
+    "New test case",
+    "Same visible state. A now generates a longer report."
+   ],
+   [
+    "Final call costs",
+    "A takes 2 s instead of 0.3 s. B still takes 1 s."
+   ],
+   [
+    "PLAS · B then A",
+    "B ends at 7, A at 9. Mean = (7 + 8) / 2 = 7.5 s."
+   ],
+   [
+    "Candidate · A then B",
+    "A ends at 8, B at 9. Mean = (7 + 9) / 2 = 8.0 s."
+   ],
+   [
+    "Decision",
+    "Reject this switch on mean alone. Keep PLAS."
+   ]
+  ],
+  "say": [
+   [
+    "이번에는 에이가 긴 보고서를 써서 마지막 호출에 이 초가 걸린다고 가정합니다. 순서를 정할 때는 모르는 값입니다.",
+    "Suppose A needs two seconds to write a longer report. The scheduler cannot see that in advance."
+   ],
+   [
+    "비부터 처리하면 평균 칠 점 오 초입니다. 에이부터 처리하면 비가 오래 기다려 평균이 팔 초가 됩니다.",
+    "B first gives a mean of 7.5 seconds. A first delays B enough to raise the mean to eight."
+   ],
+   [
+    "평균부터 나빠져서 교체를 보류합니다. 두 작업만으로는 드문 지연까지 판단할 수 없습니다.",
+    "The mean fails our gate, so keep PLAS. Two jobs are too few to evaluate rare delays."
+   ]
+  ]
+ },
+ {
+  "phase": 8,
+  "title": "Feed the failure back into the next search",
+  "source": "Proposed follow-up · illustrative",
+  "ref": "Our next iteration · Search mechanism from §5.3, Appendix F",
+  "rows": [
+   [
+    "Diagnosis",
+    "A cached input can still produce a long output."
+   ],
+   [
+    "Record for analysis",
+    "Save order, service, protection and final wait per job."
+   ],
+   [
+    "Next edit to test",
+    "credit = min(0.10 * n, 1000) if protected else 0"
+   ],
+   [
+    "Recompute",
+    "A scores 1,600 vs. B at 1,060. B leads in both cases."
+   ],
+   [
+    "Trade-off",
+    "The cap also loses the short-report win. Retest on new jobs."
+   ]
+  ],
+  "say": [
+   [
+    "입력을 재사용해도 답변을 쓰는 시간은 길 수 있습니다. 실행 순서와 보호 여부, 실제 대기 시간을 함께 남깁니다.",
+    "Reusing input can still leave a long answer to generate. Log queue order, protection and wait."
+   ],
+   [
+    "다음 후보로 보호 점수를 천 점까지만 빼 봅니다. 에이는 천육백 점이 돼서 두 경우 모두 비가 먼저입니다.",
+    "Try capping the credit at 1,000. A scores 1,600, so B goes first in both examples."
+   ],
+   [
+    "그러면 짧은 보고서에서 얻었던 이득도 사라집니다. 새 작업들을 모아 다시 평가해야 합니다.",
+    "The cap also loses the benefit for short reports. Evaluate the next edit on fresh jobs."
+   ]
+  ]
+ }
+]

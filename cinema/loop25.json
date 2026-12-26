@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "Why does the second packet skip a lookup?",
+  "source": "Worked example · invented flow",
+  "ref": "SmartSwitch · Fig. 2 and §§4.3–4.4 · Slow and fast paths",
+  "rows": [
+   [
+    "Packet 1 · miss",
+    "The flow table has no entry for this connection."
+   ],
+   [
+    "Slow path",
+    "Map the destination to its provider network address."
+   ],
+   [
+    "Save the decision",
+    "Store the flow key and the required rewrite actions."
+   ],
+   [
+    "Packet 2 · hit",
+    "Find the same flow and skip the policy lookup."
+   ],
+   [
+    "Both packets",
+    "The Action Apply stage performs the selected rewrites."
+   ]
+  ],
+  "say": [
+   [
+    "첫 패킷이 들어오면 연결 기록이 비어 있습니다. 스위치는 목적지를 찾아 실제 네트워크에서 쓸 주소를 정합니다.",
+    "The first packet finds no flow entry. The switch looks up the destination’s provider address."
+   ],
+   [
+    "그 연결을 식별하는 정보와 주소를 바꿀 규칙을 함께 저장합니다.",
+    "It saves the connection identifier and the rewrite actions together in the flow table."
+   ],
+   [
+    "두 번째 패킷은 저장한 규칙을 바로 씁니다. 두 경로 모두 마지막 적용 단계에서 주소를 바꿉니다.",
+    "The second packet reuses those actions. Both paths rewrite the address at the same apply stage."
+   ]
+  ]
+ }
+]

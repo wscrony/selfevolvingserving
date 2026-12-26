@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "How does a decision become a new policy?",
+  "source": "Survey framework",
+  "ref": "Reading guide · this nine-step comparison is ours",
+  "rows": [
+   [
+    "1–2   Log, diagnose",
+    "Find the slow or wrong outcome and its cause."
+   ],
+   [
+    "3–4   Propose, edit",
+    "Change a plan, a weight or the code that chooses a job."
+   ],
+   [
+    "5–6   Replay, test",
+    "Recalculate affected events. Check an unseen case."
+   ],
+   [
+    "7–8   Deploy, watch",
+    "Who authorizes the switch? What reaches a real user?"
+   ],
+   [
+    "9       Repeat",
+    "Use the next log to revisit the decision."
+   ]
+  ],
+  "say": [
+   [
+    "한 번의 결정과 정책을 고치는 일은 다릅니다. 어떤 요청이 왜 늦었는지 기록을 읽고, 다음에도 쓸 규칙을 바꾼다고 생각해 보세요.",
+    "One decision serves one request. A policy change affects future requests. Start with the log."
+   ],
+   [
+    "바뀐 규칙으로 실행을 다시 계산하고 다른 입력에서도 검증합니다. 그다음 누가 실제로 교체하는지 보겠습니다.",
+    "Recompute what the rule changes and test it on other inputs. Then ask who can authorize a switch."
+   ],
+   [
+    "네 연구를 아홉 단계로 비교합니다. 논문이 멈춘 지점부터는 설명용 제안이라고 표시합니다.",
+    "We compare four studies in nine steps. We label suggested tests beyond each paper’s evidence."
+   ]
+  ]
+ }
+]

@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "Why can the same price produce two averages?",
+  "source": "Paper example · simplified",
+  "ref": "Forerunner · §4.2, Figs. 4–5 and §4.3, Fig. 10",
+  "rows": [
+   [
+    "Input",
+    "One observer submits a price of 1,980 in the current round."
+   ],
+   [
+    "Possible state 1",
+    "4 earlier reports average 2,000. New mean = 1,996."
+   ],
+   [
+    "Possible state 2",
+    "No price recorded yet. Set the first value to 1,980."
+   ],
+   [
+    "Guard",
+    "Has this round started in the stored contract state?"
+   ],
+   [
+    "After ordering",
+    "Choose the matching path and verify its input values."
+   ]
+  ],
+  "say": [
+   [
+    "같은 회차에 천구백팔십이라는 가격이 들어옵니다. 먼저 온 네 건의 평균이 이천이면 새 평균은 천구백구십육입니다.",
+    "A price of 1,980 arrives. With four earlier reports averaging 2,000, the new mean is 1,996."
+   ],
+   [
+    "반대로 이번 회차의 첫 번째 보고라면 이전 평균은 없습니다. 방금 받은 천구백팔십을 그대로 저장합니다.",
+    "If this is the first report of the round, there is no prior average. Store 1,980 directly."
+   ],
+   [
+    "실제 순서가 정해지면 그때의 상태를 대조하고, 맞는 계산만 다시 씁니다.",
+    "Once the order is final, check the state and reuse only the computation that still applies."
+   ]
+  ]
+ }
+]

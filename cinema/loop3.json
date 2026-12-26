@@ -1,0 +1,158 @@
+[
+ {
+  "phase": -1,
+  "title": "How does CARTA learn which logs will return?",
+  "source": "Paper method · Qwen3.5-27B",
+  "ref": "CARTA §3.3, Eq. 2, Appendix H · two training stages",
+  "rows": [
+   [
+    "145 unmasked runs",
+    "For each old result, did a later call fetch it again?"
+   ],
+   [
+    "Features",
+    "Age, length, tool type, repeats, edits and failure"
+   ],
+   [
+    "First fit",
+    "Logistic regression ranks results by re-fetch risk."
+   ],
+   [
+    "30 masked runs",
+    "Hide old results. 473 of 3,638 return. Refit risk."
+   ],
+   [
+    "Validation",
+    "Hold out each fork in turn. Predicted count = 98% of actual."
+   ]
+  ],
+  "say": [
+   [
+    "처음에는 기록을 남겨 둔 세션 백마흔다섯 개에서 어떤 도구 결과를 다시 찾는지 배웁니다.",
+    "CARTA learns which results the agent requests again in 145 sessions with the history visible."
+   ],
+   [
+    "기록을 숨기면 행동도 달라집니다. 서른 개 세션에서 오래된 결과를 가리고 다시 찾는 빈도로 확률을 보정합니다.",
+    "Hiding a log can change behavior. Another 30 sessions with masking calibrate the probability."
+   ],
+   [
+    "실행 분기를 하나씩 빼고 검증하자, 예측한 총 재조회 횟수는 실제의 구십팔 퍼센트였습니다.",
+    "Leaving out one continuation at a time gives a predicted total of 98% of observed re-fetches."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "Why keep a log that the agent already recovered?",
+  "source": "Example score · paper coefficients",
+  "ref": "CARTA §3.3, Eqs. 1–2, Appendix H · 27B fit",
+  "rows": [
+   [
+    "Example input",
+    "Assume the fitted ranking model gives score −3.56."
+   ],
+   [
+    "Recovery flag r",
+    "1 if this result restored hidden content, else 0"
+   ],
+   [
+    "Convert to risk",
+    "p = sigmoid(0.40 + 0.73 × score + 1.02 × r)"
+   ],
+   [
+    "First copy · r = 0",
+    "10.0% < 23.4% break-even → propose masking"
+   ],
+   [
+    "Recovered · r = 1",
+    "23.5% > 23.4% → keep under the same toy costs"
+   ]
+  ],
+  "say": [
+   [
+    "앞서 사용한 십 퍼센트가 어떻게 나오는지 보겠습니다. 예시 점수에 논문의 계수를 적용해 재조회 확률로 바꿉니다.",
+    "The earlier 10% is reproducible. Apply the paper’s coefficients to an illustrative ranking score."
+   ],
+   [
+    "나머지 조건이 같아도 이미 되찾은 기록이면 확률이 이십삼 점 오 퍼센트가 됩니다. 앞서 계산한 경계를 넘어 이번에는 남깁니다.",
+    "With other inputs fixed, a recovered log reaches 23.5%. It crosses our threshold, so we keep it."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "Do 200 fewer tokens free a whole cache unit?",
+  "source": "Worked example · invented lengths",
+  "ref": "CARTA §§3.2, 4 · Qwen3.5-27B uses 784 tokens per unit",
+  "rows": [
+   [
+    "Unit boundary",
+    "3 units hold 3 × 784 = 2,352 prompt tokens."
+   ],
+   [
+    "Before",
+    "2,400 tokens need 4 units."
+   ],
+   [
+    "If applied",
+    "2,400 − 212 + 12 = 2,200 tokens need 3 units."
+   ],
+   [
+    "Idle projection",
+    "3 prompt units + 3 recurrent state units = 6"
+   ],
+   [
+    "Counterexample",
+    "2,200 → 2,000 still takes 3 units. No unit saved."
+   ]
+  ],
+  "say": [
+   [
+    "토큰 이백 개를 줄여도 캐시가 항상 한 칸 줄어들지는 않습니다. 이 모델은 세 칸에 이천삼백오십이 토큰이 들어갑니다.",
+    "Saving 200 tokens does not always save a cache unit. Three units here hold 2,352 tokens."
+   ],
+   [
+    "이천사백에서 이천이백으로 줄면 한 칸을 아낍니다. 여기서 이백을 더 빼도 여전히 세 칸이 필요합니다.",
+    "A cut from 2,400 to 2,200 saves one unit. Removing another 200 still leaves three units."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "When can a fifth session enter?",
+  "source": "Worked example · invented pool",
+  "ref": "CARTA §§3.4, 4 · Eq. 3, one update per second",
+  "rows": [
+   [
+    "Pool",
+    "42 cache units, 2 idle sessions and 2 active"
+   ],
+   [
+    "Reserve for idle",
+    "2 × 6 projected units = 12. That leaves 30."
+   ],
+   [
+    "Each active request",
+    "4 input/output units + 6 state units = 10"
+   ],
+   [
+    "Before planning",
+    "2 + floor((42 − 14) / 10) = 4. Hold the fifth."
+   ],
+   [
+    "After planning",
+    "2 + floor(30 / 10) = 5. Admit one this second."
+   ]
+  ],
+  "say": [
+   [
+    "별도의 계산 예시입니다. 쉬고 있는 두 세션에 각각 일곱 칸을 잡으면 남은 스물여덟 칸에 활성 요청 두 개만 들어갑니다.",
+    "In this new example, reserving seven units for each idle session leaves room for two active ones."
+   ],
+   [
+    "각각 여섯 칸으로 예상하면 서른 칸이 남습니다. 열 칸짜리 요청이 하나 더 들어가지만 실제 캐시는 아직 그대로입니다.",
+    "Projecting six each leaves 30 units. A third active request fits before any cache edit occurs."
+   ]
+  ]
+ }
+]

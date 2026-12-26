@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "How does a 70-byte packet cross two stages?",
+  "source": "Worked example · invented packet",
+  "ref": "ClickNP · §3.2.1, Fig. 3 · Channel and flit format",
+  "rows": [
+   [
+    "Channel",
+    "A first-in, first-out queue connects the two stages."
+   ],
+   [
+    "Transfer unit",
+    "Each 64-byte unit, or flit, carries 32 bytes of data."
+   ],
+   [
+    "Flit 1 · start",
+    "Packet bytes 1–32. Mark the start of the packet."
+   ],
+   [
+    "Flit 2 · middle",
+    "Packet bytes 33–64. Keep the packet open."
+   ],
+   [
+    "Flit 3 · end",
+    "Bytes 65–70 plus 26 padding bytes. Mark the end."
+   ]
+  ],
+  "say": [
+   [
+    "두 처리 단계 사이에는 먼저 넣은 데이터가 먼저 나오는 대기열이 있습니다. 칠십 바이트짜리 패킷을 보내 보겠습니다.",
+    "A queue passes data between stages in order. Follow one 70-byte packet through it."
+   ],
+   [
+    "전송 단위 하나에 실제 데이터는 삼십이 바이트씩 들어갑니다. 두 번 보내면 여섯 바이트가 남습니다.",
+    "Each transfer unit carries 32 bytes of data. After two units, six bytes remain."
+   ],
+   [
+    "마지막 단위에는 남은 여섯 바이트를 넣고, 나머지 스물여섯 바이트는 채움용이라고 표시합니다.",
+    "Mark the final unit as the packet end and identify its 26 padding bytes so the next stage skips them."
+   ]
+  ]
+ }
+]

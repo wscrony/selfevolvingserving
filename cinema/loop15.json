@@ -1,0 +1,70 @@
+[
+ {
+  "phase": -1,
+  "title": "What actually changed on a running system?",
+  "source": "Survey synthesis",
+  "ref": "SymbioSys §3 · AgentServeSim §5.3 · ShadowSched §6 · RSI-Scale §4",
+  "rows": [
+   [
+    "SymbioSys",
+    "A new plan per task, using offline lessons and live load."
+   ],
+   [
+    "AgentServeSim",
+    "The evolved priority rule won in replay. No live rollout."
+   ],
+   [
+    "ShadowSched",
+    "Tuned weights reached users. Generated code stayed offline."
+   ],
+   [
+    "RSI-Scale",
+    "Versioned code switched on a running synthesis cluster."
+   ]
+  ],
+  "say": [
+   [
+    "첫 연구는 요청마다 계획을 만들었습니다. 두 번째 연구가 새로 찾은 우선순위 규칙은 모의 실행에서 비교했습니다.",
+    "SymbioSys composes a plan per request. AgentServeSim evaluates the searched rule in simulation."
+   ],
+   [
+    "세 번째 연구는 설정만 실서비스에서 시험했습니다. 네 번째는 데이터 생성 중 실제로 정책 코드를 바꿨습니다.",
+    "ShadowSched tested tuned weights in production. RSI-Scale switched live synthesis policies."
+   ]
+  ]
+ },
+ {
+  "phase": -1,
+  "title": "Which evidence would change this conclusion?",
+  "source": "Proposed tests · no measurements",
+  "ref": "Our research questions · hold the workload and resource budget fixed",
+  "rows": [
+   [
+    "SymbioSys",
+    "Re-run tools after a model swap. Did the answer change?"
+   ],
+   [
+    "AgentServeSim",
+    "Try the searched scheduler on unseen jobs in a real engine."
+   ],
+   [
+    "ShadowSched",
+    "Can the rewritten router beat tuning in a limited rollout?"
+   ],
+   [
+    "RSI-Scale",
+    "Track long jobs and recovery if one worker falls behind."
+   ]
+  ],
+  "say": [
+   [
+    "다음은 우리가 제안하는 실험입니다. 모델을 바꿨다면 도구의 답도 새로 구하고 새 스케줄러라면 실제 장비에서 비교해야 합니다.",
+    "These are proposed tests. Re-run the tools after a model change and try new rules on real hardware."
+   ],
+   [
+    "라우터 코드는 기존 설정과 분리해 시험합니다. 처리량이 올라도 오래 기다리는 요청이 남는지 살펴봅니다.",
+    "Isolate the code change from weight tuning. Check whether higher throughput leaves some jobs waiting."
+   ]
+  ]
+ }
+]

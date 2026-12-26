@@ -1,0 +1,44 @@
+[
+ {
+  "phase": -1,
+  "title": "What if an update and a lookup overlap?",
+  "source": "Worked example · invented orders",
+  "ref": "KV-Direct · §3.3.3 · Out-of-order execution engine",
+  "rows": [
+   [
+    "First request",
+    "Update order 7 from packed to shipped."
+   ],
+   [
+    "Next request",
+    "Read order 7 while its update is still in progress."
+   ],
+   [
+    "Track dependencies",
+    "The card queues both operations in the same hash slot."
+   ],
+   [
+    "Independent work",
+    "A read of order 8 in a different slot can proceed."
+   ],
+   [
+    "Forward the result",
+    "Pass shipped to the waiting read of order 7."
+   ]
+  ],
+  "say": [
+   [
+    "칠 번 주문을 포장 완료에서 발송 완료로 바꾸는 동안, 같은 주문의 조회가 들어옵니다.",
+    "Order 7 changes from packed to shipped. A lookup for the same order arrives during the update."
+   ],
+   [
+    "카드는 같은 칸에 이 두 요청을 순서대로 기록합니다. 다른 칸에 있는 팔 번 주문은 먼저 읽을 수 있습니다.",
+    "The card tracks both requests in one hash slot. A read of order 8 in a different slot can proceed."
+   ],
+   [
+    "갱신이 끝나면 새 값을 기다리던 조회에 바로 넘깁니다. 고객은 발송 완료라는 답을 받습니다.",
+    "When the update completes, the card forwards the new value to the waiting read. The reply is shipped."
+   ]
+  ]
+ }
+]
