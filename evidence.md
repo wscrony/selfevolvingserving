@@ -50,7 +50,7 @@ Use the layer maps to find a decision. Slide [06](#slide-6) covers the main syst
 | KV-Direct | [Li et al., SOSP 2017, abstract](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/) | [08](#slide-8), [59](#slide-59) |
 | NetKernel | [Niu et al., USENIX ATC 2020, §6.1, Fig. 8](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11) | [08](#slide-8), [60](#slide-60) |
 | SmartSwitch | [Wu et al., NSDI 2026, abstract](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng) | [08](#slide-8), [61](#slide-61) |
-| Forerunner | [Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/) | [08](#slide-8), [62](#slide-62) |
+| Forerunner | [Chen et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/) | [08](#slide-8), [62](#slide-62) |
 | EpiCoder | [Wang et al., ICML 2025, Table 1](https://arxiv.org/html/2501.04694v3) | [08](#slide-8), [63](#slide-63) |
 
 <a id="slide-1"></a>
@@ -234,7 +234,7 @@ These eleven papers provide ideas for comparison. NetGenie studies network rate 
 
 Our classification, adapted from the seminar survey, pp. 3 and 5–9. See Sources for the papers.
 
-[Wang et al., ICML 2025, Table 1](https://arxiv.org/html/2501.04694v3) · [Xiao et al., arXiv 2612.15033 (2026), Fig. 9a](https://arxiv.org/abs/2612.15033) · [Wu et al., NSDI 2026, abstract](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng) · [Hwang et al., MLSys 2023, Fig. 1 and Table 7](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf) · [Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/) · [Li et al., SOSP 2017, abstract](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/) · [Zhang et al., arXiv 2603.05904v1 (2026), §§5.2–5.3, Tables 3–4](https://arxiv.org/html/2603.05904v1) · [Long et al., APNet 2026, abstract](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/) · [Xiong et al., USENIX ATC 2024, Table 4 and Fig. 8](https://www.usenix.org/system/files/atc24-xiong.pdf) · [Li et al., SIGCOMM 2016, abstract](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/) · [Niu et al., USENIX ATC 2020, §6.1, Fig. 8](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
+[Wang et al., ICML 2025, Table 1](https://arxiv.org/html/2501.04694v3) · [Xiao et al., arXiv 2612.15033 (2026), Fig. 9a](https://arxiv.org/abs/2612.15033) · [Wu et al., NSDI 2026, abstract](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng) · [Hwang et al., MLSys 2023, Fig. 1 and Table 7](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf) · [Chen et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/) · [Li et al., SOSP 2017, abstract](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/) · [Zhang et al., arXiv 2603.05904v1 (2026), §§5.2–5.3, Tables 3–4](https://arxiv.org/html/2603.05904v1) · [Long et al., APNet 2026, abstract](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/) · [Xiong et al., USENIX ATC 2024, Table 4 and Fig. 8](https://www.usenix.org/system/files/atc24-xiong.pdf) · [Li et al., SIGCOMM 2016, abstract](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/) · [Niu et al., USENIX ATC 2020, §6.1, Fig. 8](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
 
 <a id="slide-9"></a>
 
@@ -1551,9 +1551,9 @@ Forerunner tracked 13 million live Ethereum transactions before and after consen
 
 Forerunner receives transactions early, executes them against several possible states and stores intermediate results with conditions for each path. It reuses a path only when the actual state satisfies its conditions. The 8.39-fold mean speedup covers transactions observed during propagation, while 6.06-fold covers all transactions. For agent workloads, change the tool-result version or the context and measure both incorrect reuse and the cost of checking conditions.
 
-Guo et al., SOSP 2021, abstract
+Chen et al., SOSP 2021, abstract
 
-[Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+[Chen et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
 
 [Limitations and proposed tests](limitations.md#method-26)
 

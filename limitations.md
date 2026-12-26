@@ -382,7 +382,7 @@ Slide [61](evidence.md#slide-61)
 
 Slide [62](evidence.md#slide-62)
 
-[Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+[Chen et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
 
 | Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |

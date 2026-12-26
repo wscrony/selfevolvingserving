@@ -2674,7 +2674,7 @@
       ],
       "result": "Reusing an agent response also requires checking whether its tool inputs have changed.",
       "note": "Forerunner receives transactions early, executes them against several possible states and stores intermediate results with conditions for each path. It reuses a path only when the actual state satisfies its conditions. The 8.39-fold mean speedup covers transactions observed during propagation, while 6.06-fold covers all transactions. For agent workloads, change the tool-result version or the context and measure both incorrect reuse and the cost of checking conditions.",
-      "cite": "Guo et al., SOSP 2021, abstract",
+      "cite": "Chen et al., SOSP 2021, abstract",
       "mode": "flow",
       "extra": "",
       "refs": [
@@ -2832,7 +2832,7 @@
       "https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng"
     ],
     "Forerunner": [
-      "Guo et al., SOSP 2021, abstract",
+      "Chen et al., SOSP 2021, abstract",
       "https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/"
     ],
     "EpiCoder": [
