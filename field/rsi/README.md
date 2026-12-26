@@ -1,6 +1,6 @@
 # When does a throughput improvement transfer?
 
-We implemented the co-located admission, placement, multi-order scoring and policy switch mechanisms described by [Lan et al. §§4.1 and 5.2](https://arxiv.org/pdf/2612.40527v1). These tests isolate **policy selection and transfer**. Our candidate generator is a finite grammar of executable rules. We found no public complete RSI-Scale repository to run. We did not reproduce the LLM writer, the authors' calibration, multi-island search, prefill/decode role changes, production rollback, continuous batching or the original deployment.
+We implemented the co-located admission, placement, multi-order scoring and policy switch mechanisms described by [Lan et al. §§4.1 and 5.2](https://arxiv.org/pdf/2612.40527v1). These tests isolate **policy selection and transfer**. Our candidate generator is a finite grammar of executable rules. We found no public complete RSI-Scale repository to run. We did not reproduce the LLM writer, the authors' calibration, multi-island search, prefill/decode role changes, production rollback controller, continuous batching or the original deployment.
 
 ## Reading the numbers
 
@@ -58,3 +58,7 @@ python field/rsi/audit.py
 ## Which jobs and which controls matter?
 
 The [input-length breakdown](strata.md) ranks the first prompt inside each group. One quarter of long-input jobs took more than twice as long, compared with 2.3% of the shortest quarter. The [five reversals](reversals.md) use a later cohort and the same scoring rule for calibration and test. They include every eligible failure under the four-wave protocol, with controls for concurrency, routing and order. The timing and first-prompt analyses use distinct subsets. Rebuild them with `python field/rsi/strata.py` and `python field/rsi/reversals.py`.
+
+## Does switching back undo harm?
+
+[The rollback experiment](rollback.md) replays a coordinated switch with session continuity after 5% of calibration duration. Even a parallel baseline cannot identify every per-job regression by checking total cumulative output. [trajectory.py](trajectory.py) regenerates [every event in the July plot](trajectory.json) from the saved decisions and raw projection. The alarm is an explicit diagnostic we added.
