@@ -8,7 +8,8 @@ from concurrent.futures import ThreadPoolExecutor
 base=Path(__file__).parent
 FI='harvardMadsys/freeinference_agentic_trace'
 EX='Exgentic/agent-llm-traces'
-revs={FI:'f65ece8f88f53e3d4e86766b565b8bc3f79344b1',EX:'70036b93a04e61b0ea2706a68b962f4f26774587'}
+PG='pagarsky/agent-trace'
+revs={PG:'4b05b2f00eea267a5bb4d841c228059d1bf9ac0c',FI:'f65ece8f88f53e3d4e86766b565b8bc3f79344b1',EX:'70036b93a04e61b0ea2706a68b962f4f26774587'}
 folder=Path(tempfile.mkdtemp())
 def get(pair):
  repo,p=pair
@@ -54,7 +55,7 @@ def ex(path):
     seq.append((ts(s['start_time']),ts(s['end_time']),p,o,h))
     prior=p+o;model=m
    batch(group,seq)
-def fi(path):
+def fi(path,group):
  with zstd.open(path,'rt',encoding='utf-8') as f:
   for line in f:
    r=json.loads(line)
@@ -71,7 +72,25 @@ def fi(path):
             h+=16
      seq.append((s['start_ms']/1000,s['end_ms']/1000,p,o,min(h,seq[-1][2] if seq else 0)))
      prev=cur;model=s['model']
-    batch('FreeInference',seq)
+    batch(group,seq)
+def pg(path):
+ with path.open() as f:
+  for line in f:
+   r=json.loads(line)
+   key=r['dataset_name']+'-'+r['model'].split('-')[-1]
+   steps=[];prior=0
+   spans=r['spans'];idx=0
+   for step in r['llm_steps']:
+    p=int(step.get('input_tokens') or 0);o=int(step.get('output_tokens') or 0)
+    if not p or not o:steps=[];break
+    n=len(step.get('tool_calls') or [])
+    gap=sum((z.get('duration_ms') or 0) for z in spans[idx:idx+n])/1000
+    idx+=n
+    steps.append([p,o,round(gap,4),prior if p>=prior else 0])
+    prior=p+o
+   if not steps:drops[key,'no_tokens']+=1;continue
+   steps[-1][2]=0
+   items[key].append({'t':ts(r['timestamp_utc']),'steps':steps,'wall':round(r['total_duration_ms']/1000,4)})
 def export():
  for k,v in sorted(items.items()):
     v.sort(key=lambda x:x['t'])
@@ -85,13 +104,18 @@ if __name__=='__main__':
  paths=[]
  fs=json.load(req.urlopen('https://huggingface.co/api/datasets/'+FI+'/revision/'+revs[FI]+'?blobs=true'))['siblings']
  for month in ['2026-07','2026-08']:
-    group=sorted(a['rfilename'] for a in fs if '/traces/'+month in a['rfilename'] and a['size']>=40_000_000)
-    if group:paths.append((FI,group[0]))
+    group=sorted((a['rfilename'] for a in fs if '/traces/'+month in a['rfilename']), key=lambda p:-next(a['size'] for a in fs if a['rfilename']==p))
+    assert group
+    paths.extend((FI,p) for p in group[:3])
+ for name in ['mbpp','nl2bash']:
+    for suffix in ['0_6B_20260328T133144Z','1_7B_20260403T211347Z']:
+        paths.append((PG,'datasets/'+name+'_'+suffix+'.jsonl'))
  paths.extend((EX,'data/train-%05d-of-00039.parquet'%i) for i in range(39))
  print('SOURCE',paths[:3],flush=True)
  with ThreadPoolExecutor(4) as tp:
   for i,path in enumerate(tp.map(get,paths)):
-   if paths[i][0]==FI:fi(path)
+   if paths[i][0]==FI:fi(path,'FreeInference-'+paths[i][1].split('/')[-1][5:7])
+   elif paths[i][0]==PG:pg(path)
    else:ex(path)
    path.unlink()
    if i%6==0:print('READ',i,{k:len(v) for k,v in items.items()},flush=True)
