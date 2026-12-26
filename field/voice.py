@@ -7,8 +7,9 @@ base=Path(__file__).resolve().parent
 root=base.parent
 out=root/'measurement'
 out.mkdir(exist_ok=True)
-scenes=json.loads((base/'script.json').read_text())
-script=[(46,0,15,'study'+str(i),j,len(p['rows']),r[2],r[3]) for i,p in enumerate(scenes) for j,r in enumerate(p['rows'])]
+slo='--slo' in sys.argv
+scenes=json.loads((base/('slo/script.json' if slo else 'script.json')).read_text())
+script=[(46,0,15,('slo' if slo else 'study')+str(i),j,len(p['rows']),r[2],r[3]) for i,p in enumerate(scenes) for j,r in enumerate(p['rows'])]
 assert len(script)==3*len(scenes)
 demo='--test' in sys.argv
 if not demo and '--join' not in sys.argv:
