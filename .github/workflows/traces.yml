@@ -1,0 +1,31 @@
+name: Prepare measured trajectories
+on:
+  push:
+    paths: ['.github/workflows/traces.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numeric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q pyarrow zstandard
+      - run: python -u field/prepare.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: projection
+          path: |
+            field/traces.json
+            field/cohorts.json
+          retention-days: 7
+      - name: Export only public numeric fields for replay
+        run: |
+          tar czf numeric.tgz field/traces.json field/cohorts.json
+          base64 -w 3600 numeric.tgz | sed 's/^/PROJECTION /'
