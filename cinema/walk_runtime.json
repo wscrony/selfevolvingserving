@@ -515,7 +515,7 @@
   "11": [
    [
     "다른 모델에서는 요청이 몰리자 캐시 저장 실패로 재계산이 늘어나고 줄이 길어졌습니다.",
-    "On a different model, a burst caused cache writes to fail. Recomputing work lengthened the queue."
+    "On a different model, skipped cache writes led to extra work and longer queues during a burst."
    ],
    [
     "보정 후에도 급증 구간의 오차는 사십팔 퍼센트였습니다. 긴 시간의 평균과 별도로 살펴야 합니다.",

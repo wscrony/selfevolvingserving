@@ -1,4 +1,4 @@
-"""Make an MP4 of the 63 original slides. Run voice.py first or restore its output."""
+"""Make an MP4 of the 63 original slides. Use dub.py for the full walkthrough or voice.py for the original cut."""
 from pathlib import Path
 import io,json,os,sys,subprocess,math
 from PIL import Image,ImageFont,ImageDraw
@@ -10,6 +10,9 @@ frames=ROOT/'video_frames'
 frames.mkdir(exist_ok=True)
 deck=json.loads(Path('data.json').read_text())['deck']
 times=json.loads((dest/'timeline.json').read_text())
+extended=len(times[0])>6
+if extended:
+ assert len({(t[6],t[7]) for t in times if t[6] is not None})==253
 assert len(set(t[0] for t in times))==len(deck)==63
 assert all(abs(a[3]-b[2])<.003 for a,b in zip(times,times[1:]))
 short='--test' in sys.argv
@@ -57,19 +60,25 @@ with sync_playwright() as p:
  .r14{position:absolute;top:200px;left:60px;width:1160px;font:27px/1.4 Arial}
  .r14 p{font-size:25px;margin:10px 0 24px;padding:15px 0;border-bottom:1px solid #aaa}
  """)
+ if extended:
+  pg.add_style_tag(path='cinema/walk.css')
+  pg.add_script_tag(path='cinema/walk.js')
  pg.evaluate("document.fonts.ready")
  idx=0
  previous=None
  chapter=0
- for n,(slide,step,t,end,en,ko) in enumerate(times):
-  supplement=(slide==52 and 'R14' in en)
-  frame=(slide,step,en if supplement else '')
+ for n,(slide,step,t,end,en,ko,*extra) in enumerate(times):
+  cid,scene,h,length=extra if extended else (None,None,0,1)
+  supplement=(not extended and slide==52 and 'R14' in en)
+  frame=(slide,step,cid,scene,h if cid is not None else 0,en if supplement else '')
   if slide!=chapter:
    chapter=slide
    print('Slide',slide,round(t,2),flush=True)
    tracks[1].append((t,slide,deck[slide-1]['title']))
   if frame!=previous:
-   pg.evaluate("""([slide,step,extra])=>{
+   if extended:
+    pg.evaluate("a=>walkFrame(a)",[slide,cid,scene,h,length])
+   if cid is None:pg.evaluate("""([slide,step,extra])=>{
     draw(slide-1,step);
     if(extra){
      const measured=extra.includes('GPU');
@@ -88,9 +97,9 @@ with sync_playwright() as p:
    assert img.size==(1600,900)
    if not previous:
     img.crop((0,0,1600,800)).save(dest/'poster.jpg',quality=94)
-   if previous and previous[0]==slide and not supplement:
-    # Reveal the next row without fading the surrounding text or captions.
-    for q,mix in enumerate((.15,.48,.82)):
+   if previous and previous[0]==slide and previous[2]==cid and not supplement and (cid is None or scene==previous[3] or scene.startswith('p') or (scene.isdigit() and int(scene)>0)):
+    # Move attention from one calculation to the next. Captions change at the voice boundary.
+    for q,mix in enumerate((.15,.45,.78)):
      add_art(Image.blend(last,img,mix),en,idx,t+q*.08)
      idx+=1
     t+=.24

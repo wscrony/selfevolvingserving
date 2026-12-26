@@ -1,0 +1,88 @@
+name: Publish full walkthrough
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/walk-movie.yml']
+  workflow_dispatch:
+    inputs:
+      voice_run:
+        description: Successful narration run for these slides
+        required: true
+        type: string
+      release_tag:
+        description: New tag to publish, for example msra26-ko-v2
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Prepare video encoder, typefaces and browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation2
+          python -m pip install -q playwright pillow numpy
+          python -m playwright install chromium --only-shell
+      - name: Wait for the four speech files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VOICE_RUN: ${{ inputs.voice_run || '51926222449' }}
+        run: |
+          for attempt in {1..70}; do
+            result=$(gh run view "$VOICE_RUN" --repo "$GITHUB_REPOSITORY" --json status,conclusion --jq '.conclusion // .status')
+            if [[ "$result" == "success" ]]; then exit 0; fi
+            if [[ "$result" == "failure" || "$result" == "cancelled" ]]; then exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - name: Load all recorded speech
+        uses: actions/download-artifact@v4
+        with:
+          pattern: speech-*
+          path: speech_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.voice_run || '51926222449' }}
+      - name: Render and verify all slides
+        run: |
+          python -u cinema/dub.py --join
+          python -u cinema/render.py
+          python -u cinema/verify_walk.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lecture-movie
+          path: rendered/
+          retention-days: 7
+          compression-level: 0
+  publish:
+    needs: video
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lecture-movie
+          path: files
+      - name: Publish MP4 and chapter markers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || 'msra26-ko-v2' }}
+        run: |
+          [[ "$TAG" =~ ^msra26-ko-v[0-9]+$ ]] || exit 2
+          gh release create "$TAG" files/MSRA26-ko.mp4 files/MSRA26.en.srt files/MSRA26.ko.srt files/chapters.json files/timeline.json files/poster.jpg \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Agentic AI serving · Complete Korean walkthrough" \
+            --notes "63 chapters with integrated worked examples, all 221 simulator scenes and 32 saved cases. Korean synthesized speech and English captions. The R6 and R14 appendix summarizes our earlier work."
