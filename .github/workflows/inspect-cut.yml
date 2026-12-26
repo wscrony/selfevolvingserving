@@ -1,0 +1,23 @@
+name: Inspect variable-rate chapter and final timestamps
+on:
+  push:
+    paths: ['.github/workflows/inspect-cut.yml']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          gh release download msra26-ko-v4 --repo "$GITHUB_REPOSITORY" --pattern MSRA26-ko.mp4 --output old.mp4
+          ffprobe -v error -select_streams v -show_entries stream=start_time,time_base,duration,nb_frames,r_frame_rate,avg_frame_rate -of default old.mp4
+          ffprobe -v error -select_streams v -show_entries packet=pts_time,dts_time,duration_time,flags -of csv old.mp4 > pts
+          head -n 3 pts
+          grep -E '662[3-6][.]' pts |tail -9
+          tail -n 9 pts
+          ffmpeg -nostdin -sseof -9 -i old.mp4 -an -vf showinfo -f null - 2>&1 | grep 'pts_time:' | tail -n 10
+          ffmpeg -nostdin -ss 8050 -i old.mp4 -vf "settb=AVTB,setpts=PTS+1011322000" -an -fps_mode vfr -enc_time_base:v 1:1000 -c:v libx264 -bf 0 -g 12 -preset veryfast test.mp4 -loglevel error
+          ffprobe -v error -select_streams v -show_entries packet=pts_time,duration_time -of csv test.mp4 |tail -9
+        env:
+          GH_TOKEN: ${{ github.token }}
