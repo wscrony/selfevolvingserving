@@ -1,0 +1,168 @@
+[
+  {
+    "trace": "toolagent",
+    "arrival_seconds": 3452.999,
+    "prompt_tokens": 5026,
+    "ttft_budget": 3.2637255,
+    "held_index_from_zero": 7444,
+    "baseline": {
+      "policy": "Chat-C1",
+      "selected": 2,
+      "routes": [
+        {
+          "server": 1,
+          "queued_including_active": 10,
+          "prefix_tokens": 512,
+          "wait": 9.8023125,
+          "prefill": 0.302125,
+          "ttft": 10.1044375
+        },
+        {
+          "server": 2,
+          "queued_including_active": 9,
+          "prefix_tokens": 512,
+          "wait": 2.71875,
+          "prefill": 0.302125,
+          "ttft": 3.020875
+        },
+        {
+          "server": 3,
+          "queued_including_active": 9,
+          "prefix_tokens": 512,
+          "wait": 5.9204375,
+          "prefill": 0.302125,
+          "ttft": 6.2225625
+        },
+        {
+          "server": 4,
+          "queued_including_active": 9,
+          "prefix_tokens": 512,
+          "wait": 5.250625,
+          "prefill": 0.302125,
+          "ttft": 5.55275
+        }
+      ]
+    },
+    "candidate": {
+      "policy": "Agent-C3",
+      "selected": 4,
+      "routes": [
+        {
+          "server": 1,
+          "queued_including_active": 11,
+          "prefix_tokens": 512,
+          "wait": 5.7874375,
+          "prefill": 0.302125,
+          "ttft": 6.0895625
+        },
+        {
+          "server": 2,
+          "queued_including_active": 10,
+          "prefix_tokens": 512,
+          "wait": 6.5803125,
+          "prefill": 0.302125,
+          "ttft": 6.8824375
+        },
+        {
+          "server": 3,
+          "queued_including_active": 10,
+          "prefix_tokens": 512,
+          "wait": 5.669625,
+          "prefill": 0.302125,
+          "ttft": 5.97175
+        },
+        {
+          "server": 4,
+          "queued_including_active": 4,
+          "prefix_tokens": 512,
+          "wait": 5.4060625,
+          "prefill": 0.302125,
+          "ttft": 5.7081875
+        }
+      ]
+    }
+  },
+  {
+    "trace": "conversation",
+    "arrival_seconds": 3011.999,
+    "prompt_tokens": 911,
+    "ttft_budget": 1.2465686,
+    "held_index_from_zero": 2238,
+    "baseline": {
+      "policy": "Chat-C1",
+      "selected": 4,
+      "routes": [
+        {
+          "server": 1,
+          "queued_including_active": 4,
+          "prefix_tokens": 512,
+          "wait": 10.492,
+          "prefill": 0.0449375,
+          "ttft": 10.5369375
+        },
+        {
+          "server": 2,
+          "queued_including_active": 4,
+          "prefix_tokens": 512,
+          "wait": 1.9713125,
+          "prefill": 0.0449375,
+          "ttft": 2.01625
+        },
+        {
+          "server": 3,
+          "queued_including_active": 4,
+          "prefix_tokens": 512,
+          "wait": 2.388625,
+          "prefill": 0.0449375,
+          "ttft": 2.4335625
+        },
+        {
+          "server": 4,
+          "queued_including_active": 3,
+          "prefix_tokens": 512,
+          "wait": 0.707375,
+          "prefill": 0.0449375,
+          "ttft": 0.7523125
+        }
+      ]
+    },
+    "candidate": {
+      "policy": "Agent-C3",
+      "selected": 3,
+      "routes": [
+        {
+          "server": 1,
+          "queued_including_active": 1,
+          "prefix_tokens": 512,
+          "wait": 5.5915,
+          "prefill": 0.0449375,
+          "ttft": 5.6364375
+        },
+        {
+          "server": 2,
+          "queued_including_active": 2,
+          "prefix_tokens": 512,
+          "wait": 3.4570625,
+          "prefill": 0.0449375,
+          "ttft": 3.502
+        },
+        {
+          "server": 3,
+          "queued_including_active": 6,
+          "prefix_tokens": 512,
+          "wait": 2.982,
+          "prefill": 0.0449375,
+          "ttft": 3.0269375
+        },
+        {
+          "server": 4,
+          "queued_including_active": 4,
+          "prefix_tokens": 512,
+          "wait": 3.1920625,
+          "prefill": 0.0449375,
+          "ttft": 3.237
+        }
+      ]
+    }
+  }
+]

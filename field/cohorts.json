@@ -1,0 +1,210 @@
+{
+  "pinned": {
+    "pagarsky/agent-trace": "4b05b2f00eea267a5bb4d841c228059d1bf9ac0c",
+    "harvardMadsys/freeinference_agentic_trace": "f65ece8f88f53e3d4e86766b565b8bc3f79344b1",
+    "Exgentic/agent-llm-traces": "70036b93a04e61b0ea2706a68b962f4f26774587"
+  },
+  "files": [
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-07-19_2026-07-25/traces/2026-07-19.jsonl.zst"
+    ],
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-07-12_2026-07-18/traces/2026-07-17.jsonl.zst"
+    ],
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-07-26_2026-08-01/traces/2026-07-26.jsonl.zst"
+    ],
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-08-30_2026-09-05/traces/2026-08-30.jsonl.zst"
+    ],
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-08-30_2026-09-05/traces/2026-08-31.jsonl.zst"
+    ],
+    [
+      "harvardMadsys/freeinference_agentic_trace",
+      "release/2026-08-23_2026-08-29/traces/2026-08-26.jsonl.zst"
+    ],
+    [
+      "pagarsky/agent-trace",
+      "data/agenttrace.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00000-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00001-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00002-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00003-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00004-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00005-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00006-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00007-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00008-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00009-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00010-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00011-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00012-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00013-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00014-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00015-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00016-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00017-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00018-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00019-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00020-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00021-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00022-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00023-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00024-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00025-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00026-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00027-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00028-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00029-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00030-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00031-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00032-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00033-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00034-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00035-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00036-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00037-of-00039.parquet"
+    ],
+    [
+      "Exgentic/agent-llm-traces",
+      "data/train-00038-of-00039.parquet"
+    ]
+  ],
+  "filters": {
+    "('FreeInference-07', 'single')": 861,
+    "('FreeInference-07', 'invalid')": 2,
+    "('FreeInference-08', 'single')": 1579,
+    "('FreeInference-08', 'invalid')": 56,
+    "('FreeInference-08', 'overlap')": 1,
+    "('mbpp-1.7B', 'no_tokens')": 2,
+    "('nl2bash-0.6B', 'no_tokens')": 1,
+    "('nl2bash-1.7B', 'no_tokens')": 1,
+    "('appworld', 'no_usage_call')": 636,
+    "('appworld', 'overlap')": 77,
+    "('tau2_airline', 'no_usage_call')": 6,
+    "('tau2_retail', 'overlap')": 7,
+    "('tau2_retail', 'no_usage_call')": 34,
+    "('tau2_telecom', 'overlap')": 96,
+    "('tau2_telecom', 'no_usage_call')": 12
+  }
+}

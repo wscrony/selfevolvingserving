@@ -1,0 +1,794 @@
+{
+  "data": "af0a1c050e4af7341f2d7b99efe8515a4ca81df5",
+  "files": {
+    "swebench-multilingual": {
+      "infra_error": 35,
+      "missing": 4,
+      "sha256": "1d375bf06561ea13d3a4b73c06f198e687a6e3fa4b8edb68302522d26ee644ae",
+      "used": 495
+    },
+    "swebench-verified": {
+      "infra_error": 3,
+      "missing": 21,
+      "other_harness": 90,
+      "sha256": "7451c709db6242761b8243fd555f4737c4fabf83e85a58b9b54dbc93b4e2c997",
+      "used": 3623
+    },
+    "tau2": {
+      "infra_error": 5,
+      "sha256": "1b783ba6c93f09abff874a381a6517706d8d7ed44dfdad8ad67a78971fca616b",
+      "used": 1060
+    },
+    "tblite": {
+      "infra_error": 19,
+      "missing": 409,
+      "sha256": "46fab12909270fa617487a4016411f451c16f46129579ee1546687d736b8eae5",
+      "used": 524
+    }
+  },
+  "results": {
+    "swebench-multilingual": {
+      "busy": {
+        "mean_loss_pp": 6.451,
+        "mean_usd": [
+          4.8793,
+          3.0426
+        ],
+        "mean_wall_s": [
+          1366.63,
+          1133.79
+        ],
+        "moves": 253,
+        "quality_losses": 168,
+        "quality_wins": 76,
+        "slower": 81,
+        "splits": 500,
+        "violations": 165
+      },
+      "heldout": 25,
+      "idle": {
+        "first": {
+          "a": "kimi-k3",
+          "b": "kimi-k3",
+          "breach": false,
+          "dev": [
+            14,
+            14
+          ],
+          "gained": 0,
+          "lost": 0,
+          "moved": false,
+          "n": 25,
+          "test": [
+            20,
+            20
+          ],
+          "usd": [
+            171.49496,
+            171.49496
+          ],
+          "wall": [
+            1428.858,
+            1428.858
+          ]
+        },
+        "first_breach": {
+          "a": "kimi-k3",
+          "b": "deepseek-v4-flash",
+          "breach": true,
+          "dev": [
+            16,
+            15
+          ],
+          "gained": 0,
+          "lost": 7,
+          "moved": true,
+          "n": 25,
+          "seed": 20261016,
+          "test": [
+            18,
+            11
+          ],
+          "usd": [
+            162.81061,
+            13.84782
+          ],
+          "wall": [
+            1417.453,
+            914.585
+          ]
+        },
+        "mean_loss_pp": 13.008,
+        "mean_usd": [
+          4.9855,
+          1.9097
+        ],
+        "mean_wall_s": [
+          1381.96,
+          919.05
+        ],
+        "moves": 131,
+        "quality_losses": 107,
+        "quality_wins": 20,
+        "slower": 29,
+        "splits": 500,
+        "violations": 105
+      },
+      "models": [
+        "deepseek-v4-flash",
+        "deepseek-v4-pro",
+        "glm-5.3",
+        "glm-5.3-flash",
+        "kimi-k3",
+        "nemotron-3-ultra",
+        "qwen3.8-27b-local",
+        "qwen3.8-27b-local-native",
+        "minimax-m3",
+        "qwen3.5-9b-local"
+      ],
+      "strict": {
+        "mean_loss_pp": -14.286,
+        "mean_usd": [
+          2.5065,
+          6.887
+        ],
+        "mean_wall_s": [
+          1235.18,
+          1401.9
+        ],
+        "moves": 14,
+        "quality_losses": 0,
+        "quality_wins": 14,
+        "slower": 12,
+        "splits": 500,
+        "violations": 0
+      },
+      "tasks": 45
+    },
+    "swebench-verified": {
+      "busy": {
+        "mean_loss_pp": 0.596,
+        "mean_usd": [
+          1.3428,
+          1.5955
+        ],
+        "mean_wall_s": [
+          1015.1,
+          294.12
+        ],
+        "moves": 321,
+        "quality_losses": 129,
+        "quality_wins": 134,
+        "slower": 75,
+        "splits": 500,
+        "violations": 111
+      },
+      "heldout": 91,
+      "idle": {
+        "first": {
+          "a": "kimi-k3",
+          "b": "deepseek-v4-flash",
+          "breach": true,
+          "dev": [
+            17,
+            16
+          ],
+          "gained": 8,
+          "lost": 15,
+          "moved": true,
+          "n": 91,
+          "test": [
+            68,
+            61
+          ],
+          "usd": [
+            567.2913,
+            44.43468
+          ],
+          "wall": [
+            1366.351,
+            822.0
+          ]
+        },
+        "first_breach": {
+          "a": "kimi-k3",
+          "b": "deepseek-v4-flash",
+          "breach": true,
+          "dev": [
+            17,
+            16
+          ],
+          "gained": 8,
+          "lost": 15,
+          "moved": true,
+          "n": 91,
+          "seed": 20261014,
+          "test": [
+            68,
+            61
+          ],
+          "usd": [
+            567.2913,
+            44.43468
+          ],
+          "wall": [
+            1366.351,
+            822.0
+          ]
+        },
+        "mean_loss_pp": -1.456,
+        "mean_usd": [
+          1.3901,
+          1.3741
+        ],
+        "mean_wall_s": [
+          1236.63,
+          259.8
+        ],
+        "moves": 240,
+        "quality_losses": 60,
+        "quality_wins": 122,
+        "slower": 10,
+        "splits": 500,
+        "violations": 43
+      },
+      "larger": {
+        "mean_loss_pp": -2.67,
+        "mean_usd": [
+          1.2522,
+          1.198
+        ],
+        "mean_wall_s": [
+          1322.18,
+          202.08
+        ],
+        "moves": 211,
+        "quality_losses": 20,
+        "quality_wins": 144,
+        "slower": 3,
+        "splits": 500,
+        "violations": 16
+      },
+      "models": [
+        "qwen3.8-27b",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-397b-a17b",
+        "qwen3.5-35b-a3b",
+        "qwen3.8-27b-local",
+        "gpt-oss-120b-high",
+        "deepseek-v4-flash",
+        "deepseek-v4-pro",
+        "glm-5.3-flash",
+        "kimi-k2.7",
+        "qwen3.8-flash-next",
+        "gpt-oss-120b-low",
+        "kimi-k3",
+        "gemma-4-31b",
+        "gemma-4-31b-local",
+        "glm-5.3",
+        "gpt-5.4-mini",
+        "gpt-5.6-sol",
+        "gpt-6-luna",
+        "gpt-6-sol",
+        "gpt-6.1-sol",
+        "gpt-6.1-terra",
+        "nemotron-3-super-v3",
+        "nemotron-3-ultra",
+        "qwen3.5-122b-a10b-local-fp8",
+        "qwen3.5-122b-a10b-local-fp8-think",
+        "qwen3.6-35b-a3b"
+      ],
+      "strict": {
+        "mean_loss_pp": -0.27,
+        "mean_usd": [
+          0.4912,
+          1.5998
+        ],
+        "mean_wall_s": [
+          1293.56,
+          270.7
+        ],
+        "moves": 110,
+        "quality_losses": 30,
+        "quality_wins": 22,
+        "slower": 4,
+        "splits": 500,
+        "violations": 23
+      },
+      "tasks": 111
+    },
+    "tau2-airline": {
+      "busy": {
+        "mean_loss_pp": -1.013,
+        "mean_usd": [
+          0.0238,
+          0.0471
+        ],
+        "mean_wall_s": [
+          126.32,
+          56.97
+        ],
+        "moves": 352,
+        "quality_losses": 144,
+        "quality_wins": 145,
+        "slower": 64,
+        "splits": 500,
+        "violations": 48
+      },
+      "heldout": 30,
+      "idle": {
+        "first": {
+          "a": "glm-5.3-flash",
+          "b": "kimi-k2.7",
+          "breach": false,
+          "dev": [
+            18,
+            17
+          ],
+          "gained": 3,
+          "lost": 4,
+          "moved": true,
+          "n": 30,
+          "test": [
+            22,
+            21
+          ],
+          "usd": [
+            0.373,
+            2.40111
+          ],
+          "wall": [
+            41.73,
+            39.987
+          ]
+        },
+        "first_breach": {
+          "a": "nemotron-3-super-v3",
+          "b": "qwen3.6-35b-a3b",
+          "breach": true,
+          "dev": [
+            17,
+            17
+          ],
+          "gained": 4,
+          "lost": 6,
+          "moved": true,
+          "n": 30,
+          "seed": 20261022,
+          "test": [
+            21,
+            19
+          ],
+          "usd": [
+            0.4,
+            1.19428
+          ],
+          "wall": [
+            336.449,
+            106.162
+          ]
+        },
+        "mean_loss_pp": -1.992,
+        "mean_usd": [
+          0.025,
+          0.0475
+        ],
+        "mean_wall_s": [
+          155.04,
+          47.24
+        ],
+        "moves": 251,
+        "quality_losses": 82,
+        "quality_wins": 122,
+        "slower": 8,
+        "splits": 500,
+        "violations": 24
+      },
+      "models": [
+        "glm-5.3-flash",
+        "gpt-oss-120b-high",
+        "kimi-k2.7",
+        "nemotron-3-super-v3",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-35b-a3b",
+        "qwen3.6-35b-a3b"
+      ],
+      "strict": {
+        "mean_loss_pp": 0.784,
+        "mean_usd": [
+          0.017,
+          0.0568
+        ],
+        "mean_wall_s": [
+          205.39,
+          59.81
+        ],
+        "moves": 85,
+        "quality_losses": 42,
+        "quality_wins": 32,
+        "slower": 4,
+        "splits": 500,
+        "violations": 30
+      },
+      "tasks": 50
+    },
+    "tau2-airline > tau2-retail": {
+      "busy": {
+        "mean_loss_pp": 5.953,
+        "mean_usd": [
+          0.0241,
+          0.0502
+        ],
+        "mean_wall_s": [
+          60.75,
+          45.58
+        ],
+        "moves": 345,
+        "quality_losses": 222,
+        "quality_wins": 86,
+        "slower": 68,
+        "splits": 500,
+        "violations": 204
+      },
+      "heldout": 110,
+      "idle": {
+        "first": {
+          "a": "glm-5.3-flash",
+          "b": "kimi-k2.7",
+          "breach": true,
+          "dev": [
+            18,
+            17
+          ],
+          "gained": 7,
+          "lost": 23,
+          "moved": true,
+          "n": 110,
+          "test": [
+            90,
+            74
+          ],
+          "usd": [
+            1.29214,
+            8.25246
+          ],
+          "wall": [
+            40.825,
+            37.68
+          ]
+        },
+        "first_breach": {
+          "a": "glm-5.3-flash",
+          "b": "kimi-k2.7",
+          "breach": true,
+          "dev": [
+            18,
+            17
+          ],
+          "gained": 7,
+          "lost": 23,
+          "moved": true,
+          "n": 110,
+          "seed": 20261014,
+          "test": [
+            90,
+            74
+          ],
+          "usd": [
+            1.29214,
+            8.25246
+          ],
+          "wall": [
+            40.825,
+            37.68
+          ]
+        },
+        "mean_loss_pp": 4.929,
+        "mean_usd": [
+          0.0266,
+          0.0514
+        ],
+        "mean_wall_s": [
+          69.58,
+          41.1
+        ],
+        "moves": 225,
+        "quality_losses": 129,
+        "quality_wins": 60,
+        "slower": 6,
+        "splits": 500,
+        "violations": 117
+      },
+      "models": [
+        "glm-5.3-flash",
+        "gpt-oss-120b-high",
+        "kimi-k2.7",
+        "qwen3.5-122b-a10b",
+        "qwen3.5-35b-a3b",
+        "qwen3.6-35b-a3b"
+      ],
+      "strict": {
+        "mean_loss_pp": 7.884,
+        "mean_usd": [
+          0.0201,
+          0.0718
+        ],
+        "mean_wall_s": [
+          71.54,
+          40.35
+        ],
+        "moves": 55,
+        "quality_losses": 40,
+        "quality_wins": 2,
+        "slower": 3,
+        "splits": 500,
+        "violations": 30
+      },
+      "tasks": 50
+    },
+    "tau2-retail": {
+      "busy": {
+        "mean_loss_pp": 1.406,
+        "mean_usd": [
+          0.026,
+          0.0326
+        ],
+        "mean_wall_s": [
+          62.04,
+          47.78
+        ],
+        "moves": 313,
+        "quality_losses": 193,
+        "quality_wins": 119,
+        "slower": 139,
+        "splits": 500,
+        "violations": 51
+      },
+      "heldout": 90,
+      "idle": {
+        "first": {
+          "a": "glm-5.3-flash",
+          "b": "glm-5.3-flash",
+          "breach": false,
+          "dev": [
+            16,
+            16
+          ],
+          "gained": 0,
+          "lost": 0,
+          "moved": false,
+          "n": 90,
+          "test": [
+            74,
+            74
+          ],
+          "usd": [
+            1.03223,
+            1.03223
+          ],
+          "wall": [
+            41.635,
+            41.635
+          ]
+        },
+        "first_breach": {
+          "a": "glm-5.3-flash",
+          "b": "kimi-k2.7",
+          "breach": true,
+          "dev": [
+            17,
+            16
+          ],
+          "gained": 5,
+          "lost": 20,
+          "moved": true,
+          "n": 90,
+          "seed": 20261107,
+          "test": [
+            73,
+            58
+          ],
+          "usd": [
+            1.0392,
+            6.76255
+          ],
+          "wall": [
+            40.4,
+            38.432
+          ]
+        },
+        "mean_loss_pp": -1.091,
+        "mean_usd": [
+          0.0342,
+          0.0277
+        ],
+        "mean_wall_s": [
+          79.23,
+          44.27
+        ],
+        "moves": 163,
+        "quality_losses": 68,
+        "quality_wins": 95,
+        "slower": 29,
+        "splits": 500,
+        "violations": 24
+      },
+      "larger": {
+        "mean_loss_pp": -3.852,
+        "mean_usd": [
+          0.0416,
+          0.0206
+        ],
+        "mean_wall_s": [
+          83.08,
+          43.46
+        ],
+        "moves": 181,
+        "quality_losses": 33,
+        "quality_wins": 139,
+        "slower": 15,
+        "splits": 500,
+        "violations": 13
+      },
+      "models": [
+        "qwen3.5-35b-a3b",
+        "qwen3.6-35b-a3b",
+        "glm-5.3-flash",
+        "kimi-k2.7",
+        "qwen3.5-122b-a10b",
+        "gpt-oss-120b-high"
+      ],
+      "strict": {
+        "mean_loss_pp": 1.852,
+        "mean_usd": [
+          0.0241,
+          0.0521
+        ],
+        "mean_wall_s": [
+          92.16,
+          55.42
+        ],
+        "moves": 27,
+        "quality_losses": 17,
+        "quality_wins": 10,
+        "slower": 8,
+        "splits": 500,
+        "violations": 8
+      },
+      "tasks": 110
+    },
+    "tau2-retail > tau2-airline": {
+      "busy": {
+        "mean_loss_pp": 2.134,
+        "mean_usd": [
+          0.0284,
+          0.0338
+        ],
+        "mean_wall_s": [
+          83.57,
+          77.29
+        ],
+        "moves": 313,
+        "quality_losses": 181,
+        "quality_wins": 83,
+        "slower": 137,
+        "splits": 500,
+        "violations": 139
+      },
+      "heldout": 50,
+      "idle": {
+        "first": {
+          "a": "glm-5.3-flash",
+          "b": "glm-5.3-flash",
+          "breach": false,
+          "dev": [
+            16,
+            16
+          ],
+          "gained": 0,
+          "lost": 0,
+          "moved": false,
+          "n": 50,
+          "test": [
+            40,
+            40
+          ],
+          "usd": [
+            0.58095,
+            0.58095
+          ],
+          "wall": [
+            43.35,
+            43.35
+          ]
+        },
+        "first_breach": {
+          "a": "qwen3.5-122b-a10b",
+          "b": "qwen3.6-35b-a3b",
+          "breach": true,
+          "dev": [
+            16,
+            15
+          ],
+          "gained": 5,
+          "lost": 9,
+          "moved": true,
+          "n": 50,
+          "seed": 20261019,
+          "test": [
+            40,
+            36
+          ],
+          "usd": [
+            2.79584,
+            2.00853
+          ],
+          "wall": [
+            130.688,
+            106.28
+          ]
+        },
+        "mean_loss_pp": 0.479,
+        "mean_usd": [
+          0.0384,
+          0.0282
+        ],
+        "mean_wall_s": [
+          108.02,
+          64.38
+        ],
+        "moves": 163,
+        "quality_losses": 69,
+        "quality_wins": 53,
+        "slower": 26,
+        "splits": 500,
+        "violations": 46
+      },
+      "larger": {
+        "mean_loss_pp": -0.586,
+        "mean_usd": [
+          0.0473,
+          0.0209
+        ],
+        "mean_wall_s": [
+          119.19,
+          56.06
+        ],
+        "moves": 181,
+        "quality_losses": 44,
+        "quality_wins": 53,
+        "slower": 9,
+        "splits": 500,
+        "violations": 32
+      },
+      "models": [
+        "qwen3.5-35b-a3b",
+        "qwen3.6-35b-a3b",
+        "glm-5.3-flash",
+        "kimi-k2.7",
+        "qwen3.5-122b-a10b",
+        "gpt-oss-120b-high"
+      ],
+      "strict": {
+        "mean_loss_pp": 1.852,
+        "mean_usd": [
+          0.0264,
+          0.0539
+        ],
+        "mean_wall_s": [
+          105.43,
+          88.1
+        ],
+        "moves": 27,
+        "quality_losses": 18,
+        "quality_wins": 9,
+        "slower": 8,
+        "splits": 500,
+        "violations": 8
+      },
+      "tasks": 110
+    }
+  },
+  "seed": 20261014,
+  "source": "ac52af0dbf529a183fc4e09f297d0951a7cb6b5a"
+}

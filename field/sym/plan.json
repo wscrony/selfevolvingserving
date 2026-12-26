@@ -1,0 +1,3426 @@
+{
+  "author": "ac52af0dbf529a183fc4e09f297d0951a7cb6b5a",
+  "results": {
+    "FreeInference-07": {
+      "calls": 51857,
+      "n": 3170,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 22105.449,
+            "migrations": 0,
+            "p95": 80809.388,
+            "queue": 21443.85,
+            "reuse": 49649283,
+            "service": 149.823,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.321,
+            "faster_20": 115,
+            "mean": 22176.423,
+            "migrations": 10370,
+            "p95": 81908.188,
+            "queue": 21514.824,
+            "reuse": 49414665,
+            "service": 149.823,
+            "slower_20": 252
+          },
+          "round": {
+            "delta_pct": 0.029,
+            "faster_20": 140,
+            "mean": 22111.943,
+            "migrations": 0,
+            "p95": 81242.843,
+            "queue": 21450.343,
+            "reuse": 57974608,
+            "service": 149.823,
+            "slower_20": 241
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 399069.584,
+            "migrations": 0,
+            "p95": 962394.524,
+            "queue": 397759.459,
+            "reuse": 32005151,
+            "service": 798.348,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.069,
+            "faster_20": 9,
+            "mean": 398793.418,
+            "migrations": 5595,
+            "p95": 960877.714,
+            "queue": 397482.077,
+            "reuse": 16577356,
+            "service": 799.565,
+            "slower_20": 52
+          },
+          "round": {
+            "delta_pct": -0.126,
+            "faster_20": 10,
+            "mean": 398565.843,
+            "migrations": 0,
+            "p95": 959495.881,
+            "queue": 397254.836,
+            "reuse": 20813602,
+            "service": 799.231,
+            "slower_20": 31
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 333948.823,
+            "migrations": 0,
+            "p95": 911710.991,
+            "queue": 332638.461,
+            "reuse": 28986563,
+            "service": 798.586,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.268,
+            "faster_20": 8,
+            "mean": 333052.44,
+            "migrations": 5545,
+            "p95": 895573.954,
+            "queue": 331741.494,
+            "reuse": 21597100,
+            "service": 799.169,
+            "slower_20": 15
+          },
+          "round": {
+            "delta_pct": -0.28,
+            "faster_20": 11,
+            "mean": 333014.012,
+            "migrations": 0,
+            "p95": 897577.376,
+            "queue": 331703.088,
+            "reuse": 21863051,
+            "service": 799.148,
+            "slower_20": 1
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 399226.735,
+            "migrations": 0,
+            "p95": 965561.71,
+            "queue": 397914.087,
+            "reuse": 0,
+            "service": 800.872,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.156,
+            "faster_20": 1,
+            "mean": 398602.282,
+            "migrations": 5622,
+            "p95": 956647.323,
+            "queue": 397289.633,
+            "reuse": 0,
+            "service": 800.872,
+            "slower_20": 0
+          },
+          "round": {
+            "delta_pct": -0.148,
+            "faster_20": 5,
+            "mean": 398637.042,
+            "migrations": 0,
+            "p95": 959451.798,
+            "queue": 397324.394,
+            "reuse": 0,
+            "service": 800.872,
+            "slower_20": 3
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 180875.559,
+            "migrations": 0,
+            "p95": 586895.181,
+            "queue": 179564.928,
+            "reuse": 25581937,
+            "service": 798.855,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.041,
+            "faster_20": 24,
+            "mean": 180802.032,
+            "migrations": 5594,
+            "p95": 580899.947,
+            "queue": 179491.782,
+            "reuse": 30412967,
+            "service": 798.474,
+            "slower_20": 103
+          },
+          "round": {
+            "delta_pct": -0.017,
+            "faster_20": 40,
+            "mean": 180844.941,
+            "migrations": 0,
+            "p95": 577266.907,
+            "queue": 179534.753,
+            "reuse": 31200175,
+            "service": 798.412,
+            "slower_20": 123
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 363684.206,
+            "migrations": 0,
+            "p95": 914731.976,
+            "queue": 362373.244,
+            "reuse": 21396560,
+            "service": 799.185,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.326,
+            "faster_20": 11,
+            "mean": 362498.478,
+            "migrations": 5510,
+            "p95": 922267.857,
+            "queue": 361187.951,
+            "reuse": 26909540,
+            "service": 798.75,
+            "slower_20": 22
+          },
+          "round": {
+            "delta_pct": -0.28,
+            "faster_20": 5,
+            "mean": 362666.408,
+            "migrations": 0,
+            "p95": 918092.767,
+            "queue": 361355.413,
+            "reuse": 20962722,
+            "service": 799.219,
+            "slower_20": 7
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 362900.352,
+            "migrations": 0,
+            "p95": 912533.895,
+            "queue": 361588.935,
+            "reuse": 15613812,
+            "service": 799.641,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.254,
+            "faster_20": 63,
+            "mean": 361977.798,
+            "migrations": 5478,
+            "p95": 920675.558,
+            "queue": 360666.633,
+            "reuse": 18820096,
+            "service": 799.388,
+            "slower_20": 119
+          },
+          "round": {
+            "delta_pct": -0.217,
+            "faster_20": 9,
+            "mean": 362112.318,
+            "migrations": 0,
+            "p95": 915404.841,
+            "queue": 360801.313,
+            "reuse": 20846994,
+            "service": 799.228,
+            "slower_20": 6
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 363303.994,
+            "migrations": 0,
+            "p95": 920102.1,
+            "queue": 361993.336,
+            "reuse": 25248336,
+            "service": 798.881,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.253,
+            "faster_20": 3,
+            "mean": 362384.392,
+            "migrations": 5617,
+            "p95": 923564.134,
+            "queue": 361073.115,
+            "reuse": 17394355,
+            "service": 799.501,
+            "slower_20": 12
+          },
+          "round": {
+            "delta_pct": -0.266,
+            "faster_20": 6,
+            "mean": 362338.826,
+            "migrations": 0,
+            "p95": 916888.828,
+            "queue": 361027.896,
+            "reuse": 21802322,
+            "service": 799.153,
+            "slower_20": 5
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 363653.283,
+            "migrations": 0,
+            "p95": 922046.312,
+            "queue": 362342.309,
+            "reuse": 21234345,
+            "service": 799.198,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.23,
+            "faster_20": 32,
+            "mean": 362816.205,
+            "migrations": 5538,
+            "p95": 923200.523,
+            "queue": 361504.403,
+            "reuse": 10729864,
+            "service": 800.026,
+            "slower_20": 70
+          },
+          "round": {
+            "delta_pct": -0.234,
+            "faster_20": 19,
+            "mean": 362802.616,
+            "migrations": 0,
+            "p95": 917799.099,
+            "queue": 361491.611,
+            "reuse": 20843122,
+            "service": 799.229,
+            "slower_20": 41
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 360728.303,
+            "migrations": 0,
+            "p95": 908493.23,
+            "queue": 359417.775,
+            "reuse": 26890398,
+            "service": 798.752,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.251,
+            "faster_20": 54,
+            "mean": 359821.437,
+            "migrations": 5562,
+            "p95": 919954.359,
+            "queue": 358510.785,
+            "reuse": 25323221,
+            "service": 798.875,
+            "slower_20": 73
+          },
+          "round": {
+            "delta_pct": -0.227,
+            "faster_20": 7,
+            "mean": 359910.235,
+            "migrations": 0,
+            "p95": 914702.256,
+            "queue": 358599.265,
+            "reuse": 21295650,
+            "service": 799.193,
+            "slower_20": 11
+          }
+        }
+      }
+    },
+    "FreeInference-08": {
+      "calls": 87242,
+      "n": 5329,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 39957.602,
+            "migrations": 0,
+            "p95": 168963.205,
+            "queue": 39317.575,
+            "reuse": 168689337,
+            "service": 162.74,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.263,
+            "faster_20": 265,
+            "mean": 39852.364,
+            "migrations": 17851,
+            "p95": 168167.491,
+            "queue": 39212.338,
+            "reuse": 150539785,
+            "service": 162.74,
+            "slower_20": 339
+          },
+          "round": {
+            "delta_pct": -0.177,
+            "faster_20": 778,
+            "mean": 39887.069,
+            "migrations": 0,
+            "p95": 169410.746,
+            "queue": 39247.042,
+            "reuse": 179441442,
+            "service": 162.74,
+            "slower_20": 672
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 789618.825,
+            "migrations": 0,
+            "p95": 2125647.855,
+            "queue": 788061.077,
+            "reuse": 42650528,
+            "service": 1080.461,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.171,
+            "faster_20": 52,
+            "mean": 788271.08,
+            "migrations": 9715,
+            "p95": 2119588.798,
+            "queue": 786713.209,
+            "reuse": 40024724,
+            "service": 1080.584,
+            "slower_20": 47
+          },
+          "round": {
+            "delta_pct": -0.142,
+            "faster_20": 121,
+            "mean": 788499.695,
+            "migrations": 0,
+            "p95": 2110165.995,
+            "queue": 786942.163,
+            "reuse": 47262426,
+            "service": 1080.244,
+            "slower_20": 81
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 621265.633,
+            "migrations": 0,
+            "p95": 1902881.868,
+            "queue": 619707.954,
+            "reuse": 44110493,
+            "service": 1080.392,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.169,
+            "faster_20": 25,
+            "mean": 620215.103,
+            "migrations": 9576,
+            "p95": 1886044.217,
+            "queue": 618657.375,
+            "reuse": 43076314,
+            "service": 1080.441,
+            "slower_20": 19
+          },
+          "round": {
+            "delta_pct": -0.353,
+            "faster_20": 265,
+            "mean": 619075.37,
+            "migrations": 0,
+            "p95": 1870847.201,
+            "queue": 617518.64,
+            "reuse": 64335629,
+            "service": 1079.443,
+            "slower_20": 174
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 789709.674,
+            "migrations": 0,
+            "p95": 2120641.065,
+            "queue": 788149.925,
+            "reuse": 0,
+            "service": 1082.461,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.069,
+            "faster_20": 57,
+            "mean": 789168.433,
+            "migrations": 9782,
+            "p95": 2121860.381,
+            "queue": 787608.684,
+            "reuse": 0,
+            "service": 1082.461,
+            "slower_20": 40
+          },
+          "round": {
+            "delta_pct": -0.065,
+            "faster_20": 92,
+            "mean": 789197.804,
+            "migrations": 0,
+            "p95": 2111140.637,
+            "queue": 787638.056,
+            "reuse": 0,
+            "service": 1082.461,
+            "slower_20": 62
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 695136.51,
+            "migrations": 0,
+            "p95": 2005633.947,
+            "queue": 693578.829,
+            "reuse": 44075007,
+            "service": 1080.394,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.266,
+            "faster_20": 38,
+            "mean": 693290.308,
+            "migrations": 9676,
+            "p95": 1994446.154,
+            "queue": 691732.697,
+            "reuse": 45550000,
+            "service": 1080.325,
+            "slower_20": 27
+          },
+          "round": {
+            "delta_pct": -0.364,
+            "faster_20": 249,
+            "mean": 692607.05,
+            "migrations": 0,
+            "p95": 1990217.161,
+            "queue": 691049.683,
+            "reuse": 50758762,
+            "service": 1080.08,
+            "slower_20": 174
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 746375.789,
+            "migrations": 0,
+            "p95": 2096488.953,
+            "queue": 744817.883,
+            "reuse": 39278416,
+            "service": 1080.619,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.196,
+            "faster_20": 53,
+            "mean": 744912.666,
+            "migrations": 9672,
+            "p95": 2090892.338,
+            "queue": 743354.856,
+            "reuse": 41329792,
+            "service": 1080.523,
+            "slower_20": 88
+          },
+          "round": {
+            "delta_pct": -0.322,
+            "faster_20": 319,
+            "mean": 743969.412,
+            "migrations": 0,
+            "p95": 2083512.658,
+            "queue": 742412.367,
+            "reuse": 57612602,
+            "service": 1079.759,
+            "slower_20": 276
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 746708.753,
+            "migrations": 0,
+            "p95": 2086316.344,
+            "queue": 745150.759,
+            "reuse": 37397808,
+            "service": 1080.707,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.084,
+            "faster_20": 80,
+            "mean": 746080.659,
+            "migrations": 9786,
+            "p95": 2090092.387,
+            "queue": 744522.802,
+            "reuse": 40309147,
+            "service": 1080.57,
+            "slower_20": 161
+          },
+          "round": {
+            "delta_pct": -0.281,
+            "faster_20": 305,
+            "mean": 744611.759,
+            "migrations": 0,
+            "p95": 2084438.517,
+            "queue": 743054.065,
+            "reuse": 43790704,
+            "service": 1080.407,
+            "slower_20": 218
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 745955.251,
+            "migrations": 0,
+            "p95": 2087201.94,
+            "queue": 744397.47,
+            "reuse": 41945264,
+            "service": 1080.494,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.29,
+            "faster_20": 60,
+            "mean": 743791.748,
+            "migrations": 9724,
+            "p95": 2087413.827,
+            "queue": 742233.851,
+            "reuse": 39451541,
+            "service": 1080.611,
+            "slower_20": 101
+          },
+          "round": {
+            "delta_pct": -0.425,
+            "faster_20": 325,
+            "mean": 742785.734,
+            "migrations": 0,
+            "p95": 2081180.251,
+            "queue": 741228.609,
+            "reuse": 55937882,
+            "service": 1079.837,
+            "slower_20": 266
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 746110.392,
+            "migrations": 0,
+            "p95": 2071792.33,
+            "queue": 744552.669,
+            "reuse": 43178704,
+            "service": 1080.436,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.188,
+            "faster_20": 84,
+            "mean": 744710.905,
+            "migrations": 9608,
+            "p95": 2097405.182,
+            "queue": 743153.08,
+            "reuse": 41013721,
+            "service": 1080.537,
+            "slower_20": 162
+          },
+          "round": {
+            "delta_pct": -0.315,
+            "faster_20": 319,
+            "mean": 743759.053,
+            "migrations": 0,
+            "p95": 2083109.027,
+            "queue": 742201.892,
+            "reuse": 55150538,
+            "service": 1079.874,
+            "slower_20": 265
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 746418.746,
+            "migrations": 0,
+            "p95": 2107094.33,
+            "queue": 744861.103,
+            "reuse": 44879328,
+            "service": 1080.356,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.225,
+            "faster_20": 39,
+            "mean": 744738.546,
+            "migrations": 9806,
+            "p95": 2092675.871,
+            "queue": 743180.661,
+            "reuse": 39725424,
+            "service": 1080.598,
+            "slower_20": 82
+          },
+          "round": {
+            "delta_pct": -0.36,
+            "faster_20": 317,
+            "mean": 743731.909,
+            "migrations": 0,
+            "p95": 2085032.02,
+            "queue": 742174.215,
+            "reuse": 43796048,
+            "service": 1080.407,
+            "slower_20": 303
+          }
+        }
+      }
+    },
+    "appworld": {
+      "calls": 5885,
+      "n": 299,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 412.273,
+            "migrations": 0,
+            "p95": 1471.376,
+            "queue": 96.493,
+            "reuse": 6792415,
+            "service": 19.736,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.027,
+            "faster_20": 0,
+            "mean": 412.383,
+            "migrations": 179,
+            "p95": 1502.595,
+            "queue": 96.602,
+            "reuse": 5246050,
+            "service": 19.736,
+            "slower_20": 3
+          },
+          "round": {
+            "delta_pct": -1.209,
+            "faster_20": 3,
+            "mean": 407.288,
+            "migrations": 0,
+            "p95": 1518.652,
+            "queue": 91.508,
+            "reuse": 8633256,
+            "service": 19.736,
+            "slower_20": 1
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 26781.987,
+            "migrations": 0,
+            "p95": 50681.108,
+            "queue": 26100.944,
+            "reuse": 4018715,
+            "service": 384.999,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.358,
+            "faster_20": 2,
+            "mean": 26686.07,
+            "migrations": 2309,
+            "p95": 50600.817,
+            "queue": 26005.192,
+            "reuse": 4214891,
+            "service": 384.835,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": 0.687,
+            "faster_20": 7,
+            "mean": 26965.882,
+            "migrations": 0,
+            "p95": 54185.689,
+            "queue": 26283.23,
+            "reuse": 2094011,
+            "service": 386.608,
+            "slower_20": 10
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 25203.28,
+            "migrations": 0,
+            "p95": 50429.057,
+            "queue": 24522.816,
+            "reuse": 4711176,
+            "service": 384.42,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.056,
+            "faster_20": 2,
+            "mean": 25189.148,
+            "migrations": 2257,
+            "p95": 50089.851,
+            "queue": 24508.611,
+            "reuse": 4623978,
+            "service": 384.493,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": 0.784,
+            "faster_20": 15,
+            "mean": 25400.771,
+            "migrations": 0,
+            "p95": 53897.825,
+            "queue": 24718.108,
+            "reuse": 2081094,
+            "service": 386.619,
+            "slower_20": 12
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 26881.349,
+            "migrations": 0,
+            "p95": 52383.095,
+            "queue": 26196.946,
+            "reuse": 0,
+            "service": 388.359,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.708,
+            "faster_20": 4,
+            "mean": 26691.147,
+            "migrations": 2293,
+            "p95": 50600.817,
+            "queue": 26006.744,
+            "reuse": 0,
+            "service": 388.359,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": 0.326,
+            "faster_20": 6,
+            "mean": 26969.011,
+            "migrations": 0,
+            "p95": 54185.689,
+            "queue": 26284.608,
+            "reuse": 0,
+            "service": 388.359,
+            "slower_20": 6
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 8729.186,
+            "migrations": 0,
+            "p95": 23363.09,
+            "queue": 8065.973,
+            "reuse": 25344008,
+            "service": 367.168,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.429,
+            "faster_20": 15,
+            "mean": 8604.413,
+            "migrations": 2167,
+            "p95": 22263.914,
+            "queue": 7939.934,
+            "reuse": 23829913,
+            "service": 368.434,
+            "slower_20": 21
+          },
+          "round": {
+            "delta_pct": -0.842,
+            "faster_20": 45,
+            "mean": 8655.725,
+            "migrations": 0,
+            "p95": 25469.449,
+            "queue": 8001.781,
+            "reuse": 36429599,
+            "service": 357.899,
+            "slower_20": 29
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 22604.307,
+            "migrations": 0,
+            "p95": 45630.289,
+            "queue": 21923.131,
+            "reuse": 3859226,
+            "service": 385.132,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.032,
+            "faster_20": 10,
+            "mean": 22611.561,
+            "migrations": 2241,
+            "p95": 45924.408,
+            "queue": 21928.604,
+            "reuse": 1729849,
+            "service": 386.912,
+            "slower_20": 28
+          },
+          "round": {
+            "delta_pct": -0.038,
+            "faster_20": 57,
+            "mean": 22595.688,
+            "migrations": 0,
+            "p95": 48837.953,
+            "queue": 21913.665,
+            "reuse": 2845986,
+            "service": 385.979,
+            "slower_20": 85
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 23415.25,
+            "migrations": 0,
+            "p95": 48139.078,
+            "queue": 22734.815,
+            "reuse": 4745203,
+            "service": 384.391,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.145,
+            "faster_20": 10,
+            "mean": 23147.12,
+            "migrations": 2263,
+            "p95": 47071.96,
+            "queue": 22464.27,
+            "reuse": 1857272,
+            "service": 386.806,
+            "slower_20": 9
+          },
+          "round": {
+            "delta_pct": -1.341,
+            "faster_20": 32,
+            "mean": 23101.221,
+            "migrations": 0,
+            "p95": 50000.108,
+            "queue": 22419.873,
+            "reuse": 3654127,
+            "service": 385.304,
+            "slower_20": 25
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 22652.38,
+            "migrations": 0,
+            "p95": 44934.42,
+            "queue": 21971.811,
+            "reuse": 4584799,
+            "service": 384.525,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.274,
+            "faster_20": 9,
+            "mean": 22590.316,
+            "migrations": 2293,
+            "p95": 45797.174,
+            "queue": 21908.27,
+            "reuse": 2818949,
+            "service": 386.002,
+            "slower_20": 15
+          },
+          "round": {
+            "delta_pct": -0.166,
+            "faster_20": 13,
+            "mean": 22614.714,
+            "migrations": 0,
+            "p95": 48971.319,
+            "queue": 21933.507,
+            "reuse": 3822145,
+            "service": 385.163,
+            "slower_20": 22
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 22566.692,
+            "migrations": 0,
+            "p95": 45531.08,
+            "queue": 21886.085,
+            "reuse": 4540907,
+            "service": 384.562,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.275,
+            "faster_20": 7,
+            "mean": 22504.552,
+            "migrations": 2269,
+            "p95": 45716.816,
+            "queue": 21820.94,
+            "reuse": 945597,
+            "service": 387.568,
+            "slower_20": 14
+          },
+          "round": {
+            "delta_pct": 0.014,
+            "faster_20": 22,
+            "mean": 22569.807,
+            "migrations": 0,
+            "p95": 48470.701,
+            "queue": 21887.24,
+            "reuse": 2195719,
+            "service": 386.523,
+            "slower_20": 26
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 22988.543,
+            "migrations": 0,
+            "p95": 47797.589,
+            "queue": 22307.712,
+            "reuse": 4272901,
+            "service": 384.786,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.359,
+            "faster_20": 7,
+            "mean": 22906.039,
+            "migrations": 2363,
+            "p95": 46858.686,
+            "queue": 22223.242,
+            "reuse": 1920928,
+            "service": 386.753,
+            "slower_20": 13
+          },
+          "round": {
+            "delta_pct": 0.885,
+            "faster_20": 9,
+            "mean": 23191.916,
+            "migrations": 0,
+            "p95": 49663.229,
+            "queue": 22508.328,
+            "reuse": 975490,
+            "service": 387.543,
+            "slower_20": 13
+          }
+        }
+      }
+    },
+    "mbpp-0.6B": {
+      "calls": 833,
+      "n": 470,
+      "schedules": {
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1006.601,
+            "migrations": 0,
+            "p95": 2844.516,
+            "queue": 962.995,
+            "reuse": 262976,
+            "service": 43.405,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.12,
+            "faster_20": 79,
+            "mean": 1005.397,
+            "migrations": 53,
+            "p95": 2876.6,
+            "queue": 961.769,
+            "reuse": 219602,
+            "service": 43.428,
+            "slower_20": 106
+          },
+          "round": {
+            "delta_pct": -4.254,
+            "faster_20": 185,
+            "mean": 963.777,
+            "migrations": 0,
+            "p95": 2856.127,
+            "queue": 920.153,
+            "reuse": 228149,
+            "service": 43.423,
+            "slower_20": 143
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 125.439,
+            "migrations": 0,
+            "p95": 318.206,
+            "queue": 81.855,
+            "reuse": 303764,
+            "service": 43.383,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.126,
+            "faster_20": 85,
+            "mean": 125.597,
+            "migrations": 35,
+            "p95": 318.824,
+            "queue": 82.01,
+            "reuse": 298753,
+            "service": 43.386,
+            "slower_20": 78
+          },
+          "round": {
+            "delta_pct": -39.094,
+            "faster_20": 278,
+            "mean": 76.4,
+            "migrations": 0,
+            "p95": 199.201,
+            "queue": 32.816,
+            "reuse": 303764,
+            "service": 43.383,
+            "slower_20": 94
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1027.853,
+            "migrations": 0,
+            "p95": 2900.811,
+            "queue": 984.107,
+            "reuse": 0,
+            "service": 43.545,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 1.149,
+            "faster_20": 62,
+            "mean": 1039.659,
+            "migrations": 54,
+            "p95": 3064.416,
+            "queue": 995.914,
+            "reuse": 0,
+            "service": 43.545,
+            "slower_20": 99
+          },
+          "round": {
+            "delta_pct": -5.931,
+            "faster_20": 216,
+            "mean": 966.893,
+            "migrations": 0,
+            "p95": 2863.723,
+            "queue": 923.147,
+            "reuse": 0,
+            "service": 43.545,
+            "slower_20": 147
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 91.886,
+            "migrations": 0,
+            "p95": 217.917,
+            "queue": 48.302,
+            "reuse": 303764,
+            "service": 43.383,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.654,
+            "faster_20": 10,
+            "mean": 92.486,
+            "migrations": 9,
+            "p95": 217.359,
+            "queue": 48.902,
+            "reuse": 303764,
+            "service": 43.383,
+            "slower_20": 16
+          },
+          "round": {
+            "delta_pct": -39.728,
+            "faster_20": 327,
+            "mean": 55.381,
+            "migrations": 0,
+            "p95": 159.334,
+            "queue": 11.797,
+            "reuse": 303764,
+            "service": 43.383,
+            "slower_20": 25
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1341.36,
+            "migrations": 0,
+            "p95": 3706.16,
+            "queue": 1297.738,
+            "reuse": 232463,
+            "service": 43.421,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.11,
+            "faster_20": 66,
+            "mean": 1326.466,
+            "migrations": 54,
+            "p95": 3711.556,
+            "queue": 1282.83,
+            "reuse": 204956,
+            "service": 43.435,
+            "slower_20": 62
+          },
+          "round": {
+            "delta_pct": -2.17,
+            "faster_20": 171,
+            "mean": 1312.248,
+            "migrations": 0,
+            "p95": 3919.117,
+            "queue": 1268.628,
+            "reuse": 237679,
+            "service": 43.418,
+            "slower_20": 103
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1309.407,
+            "migrations": 0,
+            "p95": 3489.204,
+            "queue": 1265.78,
+            "reuse": 223719,
+            "service": 43.426,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.65,
+            "faster_20": 27,
+            "mean": 1300.89,
+            "migrations": 52,
+            "p95": 3466.278,
+            "queue": 1257.249,
+            "reuse": 196814,
+            "service": 43.44,
+            "slower_20": 40
+          },
+          "round": {
+            "delta_pct": -2.097,
+            "faster_20": 185,
+            "mean": 1281.942,
+            "migrations": 0,
+            "p95": 3709.004,
+            "queue": 1238.321,
+            "reuse": 233559,
+            "service": 43.42,
+            "slower_20": 112
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1551.756,
+            "migrations": 0,
+            "p95": 4140.391,
+            "queue": 1508.124,
+            "reuse": 213493,
+            "service": 43.431,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.36,
+            "faster_20": 63,
+            "mean": 1530.651,
+            "migrations": 42,
+            "p95": 4284.63,
+            "queue": 1487.012,
+            "reuse": 199533,
+            "service": 43.438,
+            "slower_20": 51
+          },
+          "round": {
+            "delta_pct": -2.309,
+            "faster_20": 168,
+            "mean": 1515.928,
+            "migrations": 0,
+            "p95": 4371.561,
+            "queue": 1472.302,
+            "reuse": 225135,
+            "service": 43.425,
+            "slower_20": 104
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1454.985,
+            "migrations": 0,
+            "p95": 4043.102,
+            "queue": 1411.363,
+            "reuse": 232216,
+            "service": 43.421,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.56,
+            "faster_20": 56,
+            "mean": 1417.738,
+            "migrations": 49,
+            "p95": 3794.76,
+            "queue": 1374.098,
+            "reuse": 199342,
+            "service": 43.438,
+            "slower_20": 53
+          },
+          "round": {
+            "delta_pct": -4.486,
+            "faster_20": 172,
+            "mean": 1389.711,
+            "migrations": 0,
+            "p95": 4101.559,
+            "queue": 1346.091,
+            "reuse": 235922,
+            "service": 43.419,
+            "slower_20": 82
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1312.71,
+            "migrations": 0,
+            "p95": 3702.45,
+            "queue": 1269.087,
+            "reuse": 230382,
+            "service": 43.422,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.491,
+            "faster_20": 42,
+            "mean": 1319.156,
+            "migrations": 49,
+            "p95": 3579.317,
+            "queue": 1275.523,
+            "reuse": 210766,
+            "service": 43.432,
+            "slower_20": 59
+          },
+          "round": {
+            "delta_pct": -1.076,
+            "faster_20": 168,
+            "mean": 1298.591,
+            "migrations": 0,
+            "p95": 3786.162,
+            "queue": 1254.969,
+            "reuse": 233559,
+            "service": 43.42,
+            "slower_20": 125
+          }
+        }
+      }
+    },
+    "mbpp-1.7B": {
+      "calls": 1690,
+      "n": 468,
+      "schedules": {
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3214.105,
+            "migrations": 0,
+            "p95": 9917.024,
+            "queue": 3085.749,
+            "reuse": 71216,
+            "service": 128.35,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.264,
+            "faster_20": 59,
+            "mean": 3205.618,
+            "migrations": 132,
+            "p95": 9749.768,
+            "queue": 3077.259,
+            "reuse": 67467,
+            "service": 128.352,
+            "slower_20": 86
+          },
+          "round": {
+            "delta_pct": -1.401,
+            "faster_20": 123,
+            "mean": 3169.063,
+            "migrations": 0,
+            "p95": 9617.062,
+            "queue": 3040.707,
+            "reuse": 74122,
+            "service": 128.348,
+            "slower_20": 99
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 463.523,
+            "migrations": 0,
+            "p95": 1555.197,
+            "queue": 335.173,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 2.486,
+            "faster_20": 107,
+            "mean": 475.044,
+            "migrations": 109,
+            "p95": 1526.499,
+            "queue": 346.694,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 141
+          },
+          "round": {
+            "delta_pct": -0.421,
+            "faster_20": 213,
+            "mean": 461.57,
+            "migrations": 0,
+            "p95": 1600.312,
+            "queue": 333.221,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 163
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3230.734,
+            "migrations": 0,
+            "p95": 9610.986,
+            "queue": 3102.339,
+            "reuse": 0,
+            "service": 128.388,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.27,
+            "faster_20": 71,
+            "mean": 3189.693,
+            "migrations": 123,
+            "p95": 9881.857,
+            "queue": 3061.298,
+            "reuse": 0,
+            "service": 128.388,
+            "slower_20": 65
+          },
+          "round": {
+            "delta_pct": -1.75,
+            "faster_20": 135,
+            "mean": 3174.182,
+            "migrations": 0,
+            "p95": 9617.448,
+            "queue": 3045.787,
+            "reuse": 0,
+            "service": 128.388,
+            "slower_20": 98
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 208.501,
+            "migrations": 0,
+            "p95": 651.568,
+            "queue": 80.151,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.009,
+            "faster_20": 1,
+            "mean": 208.52,
+            "migrations": 2,
+            "p95": 651.568,
+            "queue": 80.171,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 2
+          },
+          "round": {
+            "delta_pct": -28.528,
+            "faster_20": 249,
+            "mean": 149.02,
+            "migrations": 0,
+            "p95": 541.321,
+            "queue": 20.67,
+            "reuse": 83974,
+            "service": 128.343,
+            "slower_20": 10
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3637.13,
+            "migrations": 0,
+            "p95": 12395.145,
+            "queue": 3508.772,
+            "reuse": 69016,
+            "service": 128.351,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.882,
+            "faster_20": 73,
+            "mean": 3605.038,
+            "migrations": 121,
+            "p95": 12147.822,
+            "queue": 3476.678,
+            "reuse": 65954,
+            "service": 128.353,
+            "slower_20": 116
+          },
+          "round": {
+            "delta_pct": 2.664,
+            "faster_20": 121,
+            "mean": 3734.032,
+            "migrations": 0,
+            "p95": 11617.037,
+            "queue": 3605.673,
+            "reuse": 67509,
+            "service": 128.352,
+            "slower_20": 173
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3702.481,
+            "migrations": 0,
+            "p95": 12059.805,
+            "queue": 3574.119,
+            "reuse": 62174,
+            "service": 128.355,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.707,
+            "faster_20": 53,
+            "mean": 3676.317,
+            "migrations": 127,
+            "p95": 11898.066,
+            "queue": 3547.953,
+            "reuse": 57626,
+            "service": 128.357,
+            "slower_20": 73
+          },
+          "round": {
+            "delta_pct": -1.482,
+            "faster_20": 121,
+            "mean": 3647.616,
+            "migrations": 0,
+            "p95": 11173.225,
+            "queue": 3519.257,
+            "reuse": 66462,
+            "service": 128.352,
+            "slower_20": 119
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4130.339,
+            "migrations": 0,
+            "p95": 13857.558,
+            "queue": 4001.977,
+            "reuse": 62174,
+            "service": 128.355,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.16,
+            "faster_20": 68,
+            "mean": 4082.415,
+            "migrations": 122,
+            "p95": 13983.924,
+            "queue": 3954.051,
+            "reuse": 57774,
+            "service": 128.357,
+            "slower_20": 86
+          },
+          "round": {
+            "delta_pct": -2.842,
+            "faster_20": 132,
+            "mean": 4012.947,
+            "migrations": 0,
+            "p95": 12950.876,
+            "queue": 3884.586,
+            "reuse": 62174,
+            "service": 128.355,
+            "slower_20": 111
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3670.247,
+            "migrations": 0,
+            "p95": 12302.441,
+            "queue": 3541.889,
+            "reuse": 69016,
+            "service": 128.351,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 2.987,
+            "faster_20": 56,
+            "mean": 3779.89,
+            "migrations": 114,
+            "p95": 12520.245,
+            "queue": 3651.531,
+            "reuse": 65954,
+            "service": 128.353,
+            "slower_20": 114
+          },
+          "round": {
+            "delta_pct": -0.214,
+            "faster_20": 131,
+            "mean": 3662.376,
+            "migrations": 0,
+            "p95": 11812.797,
+            "queue": 3534.019,
+            "reuse": 69547,
+            "service": 128.351,
+            "slower_20": 147
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 3670.246,
+            "migrations": 0,
+            "p95": 12155.068,
+            "queue": 3541.886,
+            "reuse": 65954,
+            "service": 128.353,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 2.053,
+            "faster_20": 27,
+            "mean": 3745.584,
+            "migrations": 123,
+            "p95": 12359.748,
+            "queue": 3617.224,
+            "reuse": 65954,
+            "service": 128.353,
+            "slower_20": 62
+          },
+          "round": {
+            "delta_pct": 0.293,
+            "faster_20": 113,
+            "mean": 3681.009,
+            "migrations": 0,
+            "p95": 11434.558,
+            "queue": 3552.65,
+            "reuse": 65954,
+            "service": 128.353,
+            "slower_20": 134
+          }
+        }
+      }
+    },
+    "nl2bash-0.6B": {
+      "calls": 426,
+      "n": 169,
+      "schedules": {
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 700.892,
+            "migrations": 0,
+            "p95": 1171.856,
+            "queue": 679.25,
+            "reuse": 85663,
+            "service": 21.596,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.411,
+            "faster_20": 0,
+            "mean": 698.008,
+            "migrations": 22,
+            "p95": 1173.696,
+            "queue": 676.358,
+            "reuse": 80343,
+            "service": 21.604,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": -0.421,
+            "faster_20": 0,
+            "mean": 697.938,
+            "migrations": 0,
+            "p95": 1170.225,
+            "queue": 676.298,
+            "reuse": 87396,
+            "service": 21.594,
+            "slower_20": 2
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 696.155,
+            "migrations": 0,
+            "p95": 1162.239,
+            "queue": 674.513,
+            "reuse": 85663,
+            "service": 21.596,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.401,
+            "faster_20": 0,
+            "mean": 693.366,
+            "migrations": 19,
+            "p95": 1160.17,
+            "queue": 671.716,
+            "reuse": 80343,
+            "service": 21.604,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": -0.225,
+            "faster_20": 1,
+            "mean": 694.591,
+            "migrations": 0,
+            "p95": 1163.415,
+            "queue": 672.952,
+            "reuse": 87396,
+            "service": 21.594,
+            "slower_20": 4
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 702.063,
+            "migrations": 0,
+            "p95": 1177.571,
+            "queue": 680.295,
+            "reuse": 0,
+            "service": 21.723,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.435,
+            "faster_20": 0,
+            "mean": 699.013,
+            "migrations": 22,
+            "p95": 1174.986,
+            "queue": 677.244,
+            "reuse": 0,
+            "service": 21.723,
+            "slower_20": 0
+          },
+          "round": {
+            "delta_pct": -0.413,
+            "faster_20": 0,
+            "mean": 699.164,
+            "migrations": 0,
+            "p95": 1172.636,
+            "queue": 677.396,
+            "reuse": 0,
+            "service": 21.723,
+            "slower_20": 2
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 57.09,
+            "migrations": 0,
+            "p95": 113.242,
+            "queue": 35.453,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.407,
+            "faster_20": 27,
+            "mean": 56.286,
+            "migrations": 16,
+            "p95": 104.831,
+            "queue": 34.647,
+            "reuse": 87179,
+            "service": 21.594,
+            "slower_20": 26
+          },
+          "round": {
+            "delta_pct": -56.013,
+            "faster_20": 133,
+            "mean": 25.112,
+            "migrations": 0,
+            "p95": 54.813,
+            "queue": 3.475,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 11
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 253.197,
+            "migrations": 0,
+            "p95": 458.899,
+            "queue": 231.56,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.041,
+            "faster_20": 35,
+            "mean": 253.094,
+            "migrations": 22,
+            "p95": 492.714,
+            "queue": 231.443,
+            "reuse": 79737,
+            "service": 21.605,
+            "slower_20": 47
+          },
+          "round": {
+            "delta_pct": -5.986,
+            "faster_20": 36,
+            "mean": 238.039,
+            "migrations": 0,
+            "p95": 428.889,
+            "queue": 216.403,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 34
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 260.786,
+            "migrations": 0,
+            "p95": 491.265,
+            "queue": 239.15,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 1.453,
+            "faster_20": 36,
+            "mean": 264.576,
+            "migrations": 34,
+            "p95": 444.172,
+            "queue": 242.929,
+            "reuse": 82162,
+            "service": 21.601,
+            "slower_20": 56
+          },
+          "round": {
+            "delta_pct": -7.825,
+            "faster_20": 69,
+            "mean": 240.38,
+            "migrations": 0,
+            "p95": 434.229,
+            "queue": 218.744,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 45
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 265.698,
+            "migrations": 0,
+            "p95": 528.941,
+            "queue": 244.061,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.573,
+            "faster_20": 27,
+            "mean": 264.174,
+            "migrations": 32,
+            "p95": 525.108,
+            "queue": 242.527,
+            "reuse": 81996,
+            "service": 21.602,
+            "slower_20": 35
+          },
+          "round": {
+            "delta_pct": -5.142,
+            "faster_20": 33,
+            "mean": 252.037,
+            "migrations": 0,
+            "p95": 452.638,
+            "queue": 230.4,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 17
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 216.401,
+            "migrations": 0,
+            "p95": 418.705,
+            "queue": 194.764,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.513,
+            "faster_20": 45,
+            "mean": 213.128,
+            "migrations": 30,
+            "p95": 415.492,
+            "queue": 191.461,
+            "reuse": 69068,
+            "service": 21.621,
+            "slower_20": 41
+          },
+          "round": {
+            "delta_pct": -5.79,
+            "faster_20": 42,
+            "mean": 203.871,
+            "migrations": 0,
+            "p95": 390.36,
+            "queue": 182.234,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 29
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 356.561,
+            "migrations": 0,
+            "p95": 654.38,
+            "queue": 334.924,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.078,
+            "faster_20": 15,
+            "mean": 356.284,
+            "migrations": 34,
+            "p95": 677.429,
+            "queue": 334.644,
+            "reuse": 86975,
+            "service": 21.594,
+            "slower_20": 25
+          },
+          "round": {
+            "delta_pct": -2.046,
+            "faster_20": 24,
+            "mean": 349.266,
+            "migrations": 0,
+            "p95": 664.333,
+            "queue": 327.629,
+            "reuse": 89247,
+            "service": 21.591,
+            "slower_20": 31
+          }
+        }
+      }
+    },
+    "nl2bash-1.7B": {
+      "calls": 708,
+      "n": 169,
+      "schedules": {
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 884.047,
+            "migrations": 0,
+            "p95": 1897.757,
+            "queue": 822.837,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 2.909,
+            "faster_20": 22,
+            "mean": 909.764,
+            "migrations": 47,
+            "p95": 1850.424,
+            "queue": 848.554,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 37
+          },
+          "round": {
+            "delta_pct": 4.81,
+            "faster_20": 26,
+            "mean": 926.568,
+            "migrations": 0,
+            "p95": 2031.335,
+            "queue": 865.359,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 43
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 453.359,
+            "migrations": 0,
+            "p95": 1149.695,
+            "queue": 392.15,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 8.563,
+            "faster_20": 25,
+            "mean": 492.181,
+            "migrations": 47,
+            "p95": 1234.037,
+            "queue": 430.972,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 59
+          },
+          "round": {
+            "delta_pct": -7.526,
+            "faster_20": 71,
+            "mean": 419.24,
+            "migrations": 0,
+            "p95": 1206.638,
+            "queue": 358.03,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 41
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 884.279,
+            "migrations": 0,
+            "p95": 1904.058,
+            "queue": 823.057,
+            "reuse": 0,
+            "service": 60.477,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 2.276,
+            "faster_20": 25,
+            "mean": 904.408,
+            "migrations": 50,
+            "p95": 1858.632,
+            "queue": 843.185,
+            "reuse": 0,
+            "service": 60.477,
+            "slower_20": 40
+          },
+          "round": {
+            "delta_pct": 4.787,
+            "faster_20": 26,
+            "mean": 926.606,
+            "migrations": 0,
+            "p95": 2031.335,
+            "queue": 865.384,
+            "reuse": 0,
+            "service": 60.477,
+            "slower_20": 37
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 79.559,
+            "migrations": 0,
+            "p95": 215.286,
+            "queue": 18.349,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 79.559,
+            "migrations": 0,
+            "p95": 215.286,
+            "queue": 18.349,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "round": {
+            "delta_pct": -18.796,
+            "faster_20": 66,
+            "mean": 64.605,
+            "migrations": 0,
+            "p95": 201.972,
+            "queue": 3.395,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 1
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 527.751,
+            "migrations": 0,
+            "p95": 1331.353,
+            "queue": 466.542,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -3.176,
+            "faster_20": 43,
+            "mean": 510.991,
+            "migrations": 56,
+            "p95": 1371.899,
+            "queue": 449.781,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 38
+          },
+          "round": {
+            "delta_pct": 21.542,
+            "faster_20": 65,
+            "mean": 641.439,
+            "migrations": 0,
+            "p95": 1929.1,
+            "queue": 580.229,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 78
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 545.878,
+            "migrations": 0,
+            "p95": 1697.107,
+            "queue": 484.669,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.321,
+            "faster_20": 41,
+            "mean": 533.21,
+            "migrations": 49,
+            "p95": 1445.626,
+            "queue": 472.0,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 43
+          },
+          "round": {
+            "delta_pct": 23.178,
+            "faster_20": 49,
+            "mean": 672.401,
+            "migrations": 0,
+            "p95": 1934.219,
+            "queue": 611.192,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 71
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 523.794,
+            "migrations": 0,
+            "p95": 1537.411,
+            "queue": 462.585,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.381,
+            "faster_20": 36,
+            "mean": 521.799,
+            "migrations": 39,
+            "p95": 1425.999,
+            "queue": 460.585,
+            "reuse": 6073,
+            "service": 60.468,
+            "slower_20": 48
+          },
+          "round": {
+            "delta_pct": 23.968,
+            "faster_20": 60,
+            "mean": 649.337,
+            "migrations": 0,
+            "p95": 1970.314,
+            "queue": 588.127,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 74
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 434.347,
+            "migrations": 0,
+            "p95": 1266.362,
+            "queue": 373.137,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 6.537,
+            "faster_20": 34,
+            "mean": 462.741,
+            "migrations": 66,
+            "p95": 1359.913,
+            "queue": 401.527,
+            "reuse": 5887,
+            "service": 60.468,
+            "slower_20": 74
+          },
+          "round": {
+            "delta_pct": 36.864,
+            "faster_20": 58,
+            "mean": 594.464,
+            "migrations": 0,
+            "p95": 1783.288,
+            "queue": 533.254,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 84
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 788.879,
+            "migrations": 0,
+            "p95": 2049.747,
+            "queue": 727.669,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.247,
+            "faster_20": 33,
+            "mean": 779.041,
+            "migrations": 41,
+            "p95": 2017.841,
+            "queue": 717.831,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 36
+          },
+          "round": {
+            "delta_pct": 3.898,
+            "faster_20": 64,
+            "mean": 819.627,
+            "migrations": 0,
+            "p95": 2384.11,
+            "queue": 758.417,
+            "reuse": 8460,
+            "service": 60.464,
+            "slower_20": 63
+          }
+        }
+      }
+    },
+    "tau2_airline": {
+      "calls": 1219,
+      "n": 166,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 57.724,
+            "migrations": 0,
+            "p95": 187.359,
+            "queue": 7.713,
+            "reuse": 1131104,
+            "service": 1.332,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -9.5,
+            "faster_20": 12,
+            "mean": 52.24,
+            "migrations": 112,
+            "p95": 162.615,
+            "queue": 2.229,
+            "reuse": 578054,
+            "service": 1.332,
+            "slower_20": 5
+          },
+          "round": {
+            "delta_pct": -10.682,
+            "faster_20": 17,
+            "mean": 51.558,
+            "migrations": 0,
+            "p95": 158.799,
+            "queue": 1.546,
+            "reuse": 1089125,
+            "service": 1.332,
+            "slower_20": 6
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1320.176,
+            "migrations": 0,
+            "p95": 2705.473,
+            "queue": 1239.868,
+            "reuse": 192529,
+            "service": 31.628,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.002,
+            "faster_20": 10,
+            "mean": 1293.741,
+            "migrations": 351,
+            "p95": 2561.07,
+            "queue": 1213.425,
+            "reuse": 187026,
+            "service": 31.637,
+            "slower_20": 16
+          },
+          "round": {
+            "delta_pct": -1.347,
+            "faster_20": 2,
+            "mean": 1302.392,
+            "migrations": 0,
+            "p95": 2549.711,
+            "queue": 1222.126,
+            "reuse": 220990,
+            "service": 31.585,
+            "slower_20": 8
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 953.358,
+            "migrations": 0,
+            "p95": 2619.272,
+            "queue": 873.131,
+            "reuse": 246632,
+            "service": 31.547,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.658,
+            "faster_20": 52,
+            "mean": 959.633,
+            "migrations": 373,
+            "p95": 2508.889,
+            "queue": 879.299,
+            "reuse": 175095,
+            "service": 31.654,
+            "slower_20": 70
+          },
+          "round": {
+            "delta_pct": 1.492,
+            "faster_20": 48,
+            "mean": 967.578,
+            "migrations": 0,
+            "p95": 2463.116,
+            "queue": 887.212,
+            "reuse": 153968,
+            "service": 31.686,
+            "slower_20": 65
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1320.689,
+            "migrations": 0,
+            "p95": 2705.473,
+            "queue": 1240.091,
+            "reuse": 0,
+            "service": 31.918,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.967,
+            "faster_20": 10,
+            "mean": 1294.71,
+            "migrations": 350,
+            "p95": 2568.847,
+            "queue": 1214.112,
+            "reuse": 0,
+            "service": 31.918,
+            "slower_20": 16
+          },
+          "round": {
+            "delta_pct": -1.326,
+            "faster_20": 2,
+            "mean": 1303.174,
+            "migrations": 0,
+            "p95": 2549.711,
+            "queue": 1222.576,
+            "reuse": 0,
+            "service": 31.918,
+            "slower_20": 8
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 322.401,
+            "migrations": 0,
+            "p95": 1790.109,
+            "queue": 244.398,
+            "reuse": 1723114,
+            "service": 29.323,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.663,
+            "faster_20": 8,
+            "mean": 317.039,
+            "migrations": 296,
+            "p95": 1681.295,
+            "queue": 238.22,
+            "reuse": 1181322,
+            "service": 30.139,
+            "slower_20": 17
+          },
+          "round": {
+            "delta_pct": -5.1,
+            "faster_20": 36,
+            "mean": 305.959,
+            "migrations": 0,
+            "p95": 1659.767,
+            "queue": 228.113,
+            "reuse": 1827217,
+            "service": 29.166,
+            "slower_20": 3
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1279.818,
+            "migrations": 0,
+            "p95": 2458.559,
+            "queue": 1199.948,
+            "reuse": 483222,
+            "service": 31.19,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.183,
+            "faster_20": 38,
+            "mean": 1277.48,
+            "migrations": 417,
+            "p95": 2388.089,
+            "queue": 1197.033,
+            "reuse": 99997,
+            "service": 31.768,
+            "slower_20": 74
+          },
+          "round": {
+            "delta_pct": 0.508,
+            "faster_20": 39,
+            "mean": 1286.316,
+            "migrations": 0,
+            "p95": 2365.009,
+            "queue": 1206.374,
+            "reuse": 435723,
+            "service": 31.262,
+            "slower_20": 79
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1309.391,
+            "migrations": 0,
+            "p95": 2617.934,
+            "queue": 1229.376,
+            "reuse": 387096,
+            "service": 31.335,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.794,
+            "faster_20": 18,
+            "mean": 1299.001,
+            "migrations": 387,
+            "p95": 2429.157,
+            "queue": 1218.715,
+            "reuse": 207346,
+            "service": 31.606,
+            "slower_20": 65
+          },
+          "round": {
+            "delta_pct": -1.916,
+            "faster_20": 25,
+            "mean": 1284.306,
+            "migrations": 0,
+            "p95": 2400.36,
+            "queue": 1204.286,
+            "reuse": 383257,
+            "service": 31.341,
+            "slower_20": 62
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1282.241,
+            "migrations": 0,
+            "p95": 2792.649,
+            "queue": 1202.378,
+            "reuse": 487888,
+            "service": 31.183,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 1.145,
+            "faster_20": 40,
+            "mean": 1296.925,
+            "migrations": 409,
+            "p95": 2410.372,
+            "queue": 1216.702,
+            "reuse": 249355,
+            "service": 31.543,
+            "slower_20": 87
+          },
+          "round": {
+            "delta_pct": 0.245,
+            "faster_20": 58,
+            "mean": 1285.385,
+            "migrations": 0,
+            "p95": 2377.881,
+            "queue": 1205.456,
+            "reuse": 444210,
+            "service": 31.249,
+            "slower_20": 88
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1304.959,
+            "migrations": 0,
+            "p95": 2353.681,
+            "queue": 1224.95,
+            "reuse": 391087,
+            "service": 31.329,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.493,
+            "faster_20": 26,
+            "mean": 1272.428,
+            "migrations": 392,
+            "p95": 2373.199,
+            "queue": 1192.671,
+            "reuse": 558745,
+            "service": 31.077,
+            "slower_20": 41
+          },
+          "round": {
+            "delta_pct": -2.211,
+            "faster_20": 20,
+            "mean": 1276.101,
+            "migrations": 0,
+            "p95": 2373.672,
+            "queue": 1195.977,
+            "reuse": 315204,
+            "service": 31.443,
+            "slower_20": 50
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1343.864,
+            "migrations": 0,
+            "p95": 2709.26,
+            "queue": 1263.774,
+            "reuse": 337362,
+            "service": 31.41,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.579,
+            "faster_20": 34,
+            "mean": 1322.65,
+            "migrations": 378,
+            "p95": 2409.25,
+            "queue": 1242.376,
+            "reuse": 215258,
+            "service": 31.594,
+            "slower_20": 64
+          },
+          "round": {
+            "delta_pct": -1.356,
+            "faster_20": 30,
+            "mean": 1325.643,
+            "migrations": 0,
+            "p95": 2410.955,
+            "queue": 1245.6,
+            "reuse": 368472,
+            "service": 31.363,
+            "slower_20": 78
+          }
+        }
+      }
+    },
+    "tau2_retail": {
+      "calls": 3807,
+      "n": 432,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 491.882,
+            "migrations": 0,
+            "p95": 1187.229,
+            "queue": 400.35,
+            "reuse": 2951764,
+            "service": 6.236,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.73,
+            "faster_20": 15,
+            "mean": 488.292,
+            "migrations": 698,
+            "p95": 1180.938,
+            "queue": 396.761,
+            "reuse": 1222429,
+            "service": 6.236,
+            "slower_20": 15
+          },
+          "round": {
+            "delta_pct": -0.652,
+            "faster_20": 13,
+            "mean": 488.672,
+            "migrations": 0,
+            "p95": 1179.948,
+            "queue": 397.141,
+            "reuse": 1966467,
+            "service": 6.236,
+            "slower_20": 15
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4878.032,
+            "migrations": 0,
+            "p95": 8324.773,
+            "queue": 4755.137,
+            "reuse": 355183,
+            "service": 37.6,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.479,
+            "faster_20": 0,
+            "mean": 4854.669,
+            "migrations": 1434,
+            "p95": 7881.477,
+            "queue": 4731.625,
+            "reuse": 98313,
+            "service": 37.748,
+            "slower_20": 0
+          },
+          "round": {
+            "delta_pct": -0.508,
+            "faster_20": 0,
+            "mean": 4853.242,
+            "migrations": 0,
+            "p95": 7874.821,
+            "queue": 4730.292,
+            "reuse": 261091,
+            "service": 37.654,
+            "slower_20": 0
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4301.947,
+            "migrations": 0,
+            "p95": 7926.492,
+            "queue": 4178.947,
+            "reuse": 173297,
+            "service": 37.705,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.474,
+            "faster_20": 0,
+            "mean": 4281.54,
+            "migrations": 1511,
+            "p95": 7807.076,
+            "queue": 4158.501,
+            "reuse": 105940,
+            "service": 37.744,
+            "slower_20": 15
+          },
+          "round": {
+            "delta_pct": -0.585,
+            "faster_20": 0,
+            "mean": 4276.773,
+            "migrations": 0,
+            "p95": 7818.073,
+            "queue": 4153.807,
+            "reuse": 233388,
+            "service": 37.67,
+            "slower_20": 0
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4878.624,
+            "migrations": 0,
+            "p95": 8324.773,
+            "queue": 4755.523,
+            "reuse": 0,
+            "service": 37.805,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.489,
+            "faster_20": 0,
+            "mean": 4854.775,
+            "migrations": 1434,
+            "p95": 7881.477,
+            "queue": 4731.674,
+            "reuse": 0,
+            "service": 37.805,
+            "slower_20": 0
+          },
+          "round": {
+            "delta_pct": -0.513,
+            "faster_20": 0,
+            "mean": 4853.618,
+            "migrations": 0,
+            "p95": 7874.821,
+            "queue": 4730.517,
+            "reuse": 0,
+            "service": 37.805,
+            "slower_20": 0
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1573.181,
+            "migrations": 0,
+            "p95": 6332.196,
+            "queue": 1451.806,
+            "reuse": 2983152,
+            "service": 36.079,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.66,
+            "faster_20": 8,
+            "mean": 1547.072,
+            "migrations": 1137,
+            "p95": 6184.057,
+            "queue": 1425.547,
+            "reuse": 2723800,
+            "service": 36.229,
+            "slower_20": 25
+          },
+          "round": {
+            "delta_pct": -7.124,
+            "faster_20": 36,
+            "mean": 1461.108,
+            "migrations": 0,
+            "p95": 5952.152,
+            "queue": 1340.854,
+            "reuse": 4918093,
+            "service": 34.959,
+            "slower_20": 10
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4628.223,
+            "migrations": 0,
+            "p95": 7846.812,
+            "queue": 4505.445,
+            "reuse": 557248,
+            "service": 37.483,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.244,
+            "faster_20": 1,
+            "mean": 4616.927,
+            "migrations": 1582,
+            "p95": 7417.579,
+            "queue": 4494.084,
+            "reuse": 445729,
+            "service": 37.547,
+            "slower_20": 6
+          },
+          "round": {
+            "delta_pct": -0.449,
+            "faster_20": 3,
+            "mean": 4607.439,
+            "migrations": 0,
+            "p95": 7404.978,
+            "queue": 4484.672,
+            "reuse": 575540,
+            "service": 37.472,
+            "slower_20": 5
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4655.327,
+            "migrations": 0,
+            "p95": 7521.72,
+            "queue": 4532.508,
+            "reuse": 487205,
+            "service": 37.523,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.321,
+            "faster_20": 1,
+            "mean": 4640.387,
+            "migrations": 1610,
+            "p95": 7501.382,
+            "queue": 4517.376,
+            "reuse": 154628,
+            "service": 37.716,
+            "slower_20": 3
+          },
+          "round": {
+            "delta_pct": -0.263,
+            "faster_20": 2,
+            "mean": 4643.074,
+            "migrations": 0,
+            "p95": 7470.682,
+            "queue": 4520.196,
+            "reuse": 385306,
+            "service": 37.582,
+            "slower_20": 4
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4608.73,
+            "migrations": 0,
+            "p95": 7942.785,
+            "queue": 4485.897,
+            "reuse": 462217,
+            "service": 37.538,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.232,
+            "faster_20": 3,
+            "mean": 4598.044,
+            "migrations": 1559,
+            "p95": 7458.551,
+            "queue": 4475.079,
+            "reuse": 234171,
+            "service": 37.67,
+            "slower_20": 6
+          },
+          "round": {
+            "delta_pct": -0.259,
+            "faster_20": 3,
+            "mean": 4596.811,
+            "migrations": 0,
+            "p95": 7392.311,
+            "queue": 4474.064,
+            "reuse": 611351,
+            "service": 37.451,
+            "slower_20": 6
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4591.657,
+            "migrations": 0,
+            "p95": 7843.998,
+            "queue": 4468.798,
+            "reuse": 418575,
+            "service": 37.563,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.128,
+            "faster_20": 2,
+            "mean": 4585.768,
+            "migrations": 1567,
+            "p95": 7389.827,
+            "queue": 4462.873,
+            "reuse": 354306,
+            "service": 37.6,
+            "slower_20": 5
+          },
+          "round": {
+            "delta_pct": -0.17,
+            "faster_20": 4,
+            "mean": 4583.835,
+            "migrations": 0,
+            "p95": 7357.715,
+            "queue": 4461.094,
+            "reuse": 620980,
+            "service": 37.446,
+            "slower_20": 4
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 4684.268,
+            "migrations": 0,
+            "p95": 7922.189,
+            "queue": 4561.413,
+            "reuse": 422921,
+            "service": 37.56,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.766,
+            "faster_20": 0,
+            "mean": 4648.404,
+            "migrations": 1583,
+            "p95": 7513.886,
+            "queue": 4525.417,
+            "reuse": 196811,
+            "service": 37.691,
+            "slower_20": 2
+          },
+          "round": {
+            "delta_pct": -0.371,
+            "faster_20": 2,
+            "mean": 4666.889,
+            "migrations": 0,
+            "p95": 7505.519,
+            "queue": 4543.981,
+            "reuse": 331787,
+            "service": 37.613,
+            "slower_20": 3
+          }
+        }
+      }
+    },
+    "tau2_telecom": {
+      "calls": 692,
+      "n": 68,
+      "schedules": {
+        "fixed_wall": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 70.961,
+            "migrations": 0,
+            "p95": 179.704,
+            "queue": 1.172,
+            "reuse": 2711704,
+            "service": 0.765,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.192,
+            "faster_20": 0,
+            "mean": 70.825,
+            "migrations": 22,
+            "p95": 179.704,
+            "queue": 1.035,
+            "reuse": 1164076,
+            "service": 0.765,
+            "slower_20": 1
+          },
+          "round": {
+            "delta_pct": -1.05,
+            "faster_20": 1,
+            "mean": 70.216,
+            "migrations": 0,
+            "p95": 179.702,
+            "queue": 0.426,
+            "reuse": 2267246,
+            "service": 0.765,
+            "slower_20": 0
+          }
+        },
+        "high": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1189.26,
+            "migrations": 0,
+            "p95": 2422.311,
+            "queue": 1051.526,
+            "reuse": 529416,
+            "service": 68.71,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.017,
+            "faster_20": 1,
+            "mean": 1177.17,
+            "migrations": 299,
+            "p95": 2358.296,
+            "queue": 1039.102,
+            "reuse": 438635,
+            "service": 69.044,
+            "slower_20": 3
+          },
+          "round": {
+            "delta_pct": -0.979,
+            "faster_20": 0,
+            "mean": 1177.612,
+            "migrations": 0,
+            "p95": 2349.444,
+            "queue": 1039.161,
+            "reuse": 334662,
+            "service": 69.426,
+            "slower_20": 0
+          }
+        },
+        "low": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1139.568,
+            "migrations": 0,
+            "p95": 2464.228,
+            "queue": 1001.874,
+            "reuse": 540515,
+            "service": 68.669,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.506,
+            "faster_20": 11,
+            "mean": 1111.015,
+            "migrations": 288,
+            "p95": 2321.846,
+            "queue": 973.3,
+            "reuse": 534617,
+            "service": 68.691,
+            "slower_20": 10
+          },
+          "round": {
+            "delta_pct": -1.343,
+            "faster_20": 0,
+            "mean": 1124.26,
+            "migrations": 0,
+            "p95": 2349.44,
+            "queue": 985.81,
+            "reuse": 334662,
+            "service": 69.426,
+            "slower_20": 20
+          }
+        },
+        "no_cache": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1192.513,
+            "migrations": 0,
+            "p95": 2422.311,
+            "queue": 1052.832,
+            "reuse": 0,
+            "service": 70.656,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -1.03,
+            "faster_20": 1,
+            "mean": 1180.231,
+            "migrations": 293,
+            "p95": 2399.31,
+            "queue": 1040.55,
+            "reuse": 0,
+            "service": 70.656,
+            "slower_20": 3
+          },
+          "round": {
+            "delta_pct": -1.137,
+            "faster_20": 0,
+            "mean": 1178.954,
+            "migrations": 0,
+            "p95": 2357.618,
+            "queue": 1039.274,
+            "reuse": 0,
+            "service": 70.656,
+            "slower_20": 0
+          }
+        },
+        "observed": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 512.331,
+            "migrations": 0,
+            "p95": 2208.604,
+            "queue": 383.0,
+            "reuse": 2815210,
+            "service": 60.306,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.626,
+            "faster_20": 7,
+            "mean": 509.124,
+            "migrations": 254,
+            "p95": 1778.447,
+            "queue": 374.866,
+            "reuse": 1474962,
+            "service": 65.234,
+            "slower_20": 9
+          },
+          "round": {
+            "delta_pct": -4.017,
+            "faster_20": 10,
+            "mean": 491.751,
+            "migrations": 0,
+            "p95": 1815.541,
+            "queue": 359.173,
+            "reuse": 1931977,
+            "service": 63.553,
+            "slower_20": 9
+          }
+        },
+        "poisson0": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1102.756,
+            "migrations": 0,
+            "p95": 2270.443,
+            "queue": 966.604,
+            "reuse": 959878,
+            "service": 67.127,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -3.861,
+            "faster_20": 8,
+            "mean": 1060.179,
+            "migrations": 279,
+            "p95": 2193.816,
+            "queue": 923.533,
+            "reuse": 825371,
+            "service": 67.622,
+            "slower_20": 5
+          },
+          "round": {
+            "delta_pct": -3.86,
+            "faster_20": 7,
+            "mean": 1060.193,
+            "migrations": 0,
+            "p95": 2170.657,
+            "queue": 924.327,
+            "reuse": 1037516,
+            "service": 66.842,
+            "slower_20": 3
+          }
+        },
+        "poisson1": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1089.305,
+            "migrations": 0,
+            "p95": 2720.257,
+            "queue": 953.941,
+            "reuse": 1174142,
+            "service": 66.34,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -0.297,
+            "faster_20": 5,
+            "mean": 1086.068,
+            "migrations": 312,
+            "p95": 2199.505,
+            "queue": 948.874,
+            "reuse": 676357,
+            "service": 68.17,
+            "slower_20": 26
+          },
+          "round": {
+            "delta_pct": -5.499,
+            "faster_20": 9,
+            "mean": 1029.401,
+            "migrations": 0,
+            "p95": 2114.627,
+            "queue": 894.553,
+            "reuse": 1314582,
+            "service": 65.823,
+            "slower_20": 16
+          }
+        },
+        "poisson2": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1119.275,
+            "migrations": 0,
+            "p95": 2549.799,
+            "queue": 982.357,
+            "reuse": 751411,
+            "service": 67.894,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -3.133,
+            "faster_20": 4,
+            "mean": 1084.207,
+            "migrations": 284,
+            "p95": 2153.999,
+            "queue": 948.174,
+            "reuse": 992203,
+            "service": 67.008,
+            "slower_20": 9
+          },
+          "round": {
+            "delta_pct": -5.496,
+            "faster_20": 4,
+            "mean": 1057.759,
+            "migrations": 0,
+            "p95": 2144.723,
+            "queue": 922.276,
+            "reuse": 1141872,
+            "service": 66.458,
+            "slower_20": 4
+          }
+        },
+        "poisson3": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1089.196,
+            "migrations": 0,
+            "p95": 2596.846,
+            "queue": 954.648,
+            "reuse": 1396020,
+            "service": 65.524,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": 0.785,
+            "faster_20": 6,
+            "mean": 1097.749,
+            "migrations": 297,
+            "p95": 2244.029,
+            "queue": 960.872,
+            "reuse": 762658,
+            "service": 67.852,
+            "slower_20": 24
+          },
+          "round": {
+            "delta_pct": -1.444,
+            "faster_20": 4,
+            "mean": 1073.467,
+            "migrations": 0,
+            "p95": 2165.413,
+            "queue": 937.419,
+            "reuse": 987895,
+            "service": 67.024,
+            "slower_20": 19
+          }
+        },
+        "poisson4": {
+          "once": {
+            "delta_pct": 0.0,
+            "faster_20": 0,
+            "mean": 1128.464,
+            "migrations": 0,
+            "p95": 2592.358,
+            "queue": 992.163,
+            "reuse": 919363,
+            "service": 67.276,
+            "slower_20": 0
+          },
+          "refresh": {
+            "delta_pct": -2.994,
+            "faster_20": 6,
+            "mean": 1094.674,
+            "migrations": 316,
+            "p95": 2182.33,
+            "queue": 958.232,
+            "reuse": 880943,
+            "service": 67.417,
+            "slower_20": 22
+          },
+          "round": {
+            "delta_pct": -7.816,
+            "faster_20": 6,
+            "mean": 1040.268,
+            "migrations": 0,
+            "p95": 2112.731,
+            "queue": 906.314,
+            "reuse": 1557804,
+            "service": 64.929,
+            "slower_20": 13
+          }
+        }
+      }
+    }
+  },
+  "traces_sha256": "f329c5c05273a12765dc7b940b8f8729481b909383edd2ac5549d6972de3db3b"
+}

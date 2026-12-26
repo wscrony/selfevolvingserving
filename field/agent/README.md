@@ -1,0 +1,76 @@
+# AgentServeSim policy transfer on held-out programs
+
+Run `python field/agent/test_run.py` and `python field/agent/run.py` in the project root after preparing `field/traces.json`. Only the Python standard library is needed for this module. `runs.csv` holds each paired cell. `summary.json` also records the tuned parameters, paired queue diagnostics, and sensitivity to random arrival shapes.
+
+## Scope
+
+[Rajib et al., AgentServeSim, arXiv:2606.09613v3](https://arxiv.org/pdf/2606.09613v3) evaluate 50 mini-SWE-agent programs on SWE-bench and 100 BFCL v4 programs (Appendix A). The search target in §5.3 uses 30 SWE-bench programs. Their scheduling winner reduced mean job completion time by 2.8% there. They explicitly describe their learned rules as deployment-specific. The workloads selected in the [shared data preparation](../prepare.py) are absent from Appendix A.
+
+We implemented the published priority rules and causal replay interfaces independently. We found no corresponding author release in the v3 manuscript or a GitHub repository search by title. These tests concern the transfer of one learned scheduler under specified replay conditions. They cannot measure the accuracy of the original hardware simulator, the efficacy of an LLM search in a new deployment, or the success of a user task. There is no ASTRA-Sim backend, operator profile, original vLLM deployment, or fresh model generation in this experiment. The main paper's claimed error bounds do not transfer here.
+
+
+## Results on the final trace projection
+
+All ten cohorts are included without subsampling. The two FreeInference months and the two model sizes per AgentTrace task are repeated slices of those sources. Training uses 292 programs. The 10,740 remaining programs contain 154,359 model calls. Training and testing are split by start order within each cohort. Task identities and users may recur across this split.
+
+Each percentage is the change in **mean program completion time** of the published scheduler against PLAS in the same modeled system. Negative values are faster. The last two columns count individual holdout programs taking more than 1.2 times their PLAS time at high load, and Appendix A rate/seed combinations with a higher mean than PLAS (five rates × five seeds, using the values rounded to four decimals).
+
+| Cohort | Programs | Calls | Recorded starts | Low | High | >20% slower at high | Slower rate cells |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| FreeInference-07 | 3,170 | 51,857 | -9.35% | -9.62% | -11.20% | 526 | 0/25 |
+| FreeInference-08 | 5,329 | 87,242 | -11.76% | -10.40% | -11.40% | 839 | 0/25 |
+| appworld | 299 | 5,885 | +0.04% | -2.15% | -2.49% | 5 | 0/25 |
+| mbpp-0.6B | 470 | 833 | -1.09% | -1.11% | +0.85% | 70 | 1/25 |
+| mbpp-1.7B | 468 | 1,690 | -0.15% | -0.30% | +0.67% | 29 | 0/25 |
+| nl2bash-0.6B | 169 | 426 | +0.57% | +0.17% | +0.16% | 0 | 18/25 |
+| nl2bash-1.7B | 169 | 708 | -0.13% | -0.06% | +0.01% | 0 | 19/25 |
+| tau2_airline | 166 | 1,219 | -0.15% | -0.46% | +0.17% | 3 | 15/25 |
+| tau2_retail | 432 | 3,807 | -0.15% | -0.17% | +0.09% | 16 | 13/25 |
+| tau2_telecom | 68 | 692 | +0.21% | -0.96% | -2.98% | 6 | 3/25 |
+
+FreeInference shows how an improvement in the mean can coexist with individual delays. In July, a modeled 11.20% lower mean at high load coincided with 526 programs that took over 20% longer. Service calibration matters too. Forcing the original gateway durations instead of modeling cache savings at those same high-load start times changes the July delta to +42.20% and August to +23.09%. Those durations include effects of the upstream system. This sensitivity experiment cannot identify which predicted ranking would hold on hardware.
+
+The absolute modeled times for long programs can be very large because the entire cohort shares a one-slot system. Each workload is paired against itself. Cross-cohort latency rankings are not meaningful.
+
+## What runs
+
+* **Ordering.** A program arrives once. Its next request enters the queue only at completion of the preceding request plus the recorded gap (Eq. 2). A per-program state record accumulates time from admission to completion, excluding time in the queue and waiting for tools (Eq. 3). The scheduling function receives attained service, current prompt length and current KV flags. Neither future output lengths nor tool durations are passed to it. At a tie we order by release time then program index.
+* **PLAS and FCFS.** Listing 3 orders by rounded milliseconds of attained service. FCFS orders requests by release time.
+* **Eq8.** Listing 4 uses the rounded score `1000 sqrt(attained_seconds) + 0.03 prompt_tokens − 0.10 prompt_tokens × protected`. Smaller scores run first. The paper's equation uses “resident” while its listing reads the protection flag. We report the latter as the primary version and a separate **Resident** variant. Protection at release requires an extant, reusable context with an unexpired deadline. **NoBonus** removes only the 0.10 term. **NoSize** removes the 0.03 term and retains the credit. **Linear** uses untransformed attained seconds while retaining both token terms. There is no future knowledge in these scores.
+* **Retention.** The seed protects the completed state for 2 s. Expiry removes protection, preserving potential reuse. At the successor's release we score before removing protection, then recheck actual reuse at admission. Parked contexts take prompt plus output tokens. We reclaim the least recently used unprotected entry first, then the oldest protected entry (Eq. 5). Entries too large for this parked pool are never stored. **EMA** runs PLAS with Listing 2's estimate, context-length and pressure scaling. The normalized traces have no tool names, so this variant uses one gap estimate for the entire workload. It is updated on actual returns with weight 0.2 after the first sample.
+* **Tuned.** As an additional control we search 50 distinct coefficient triples on the earliest min(30, floor(N/4)) programs. The first two trials are PLAS and Eq8. Random single-coordinate mutations of the five best candidates use powers {0.25, 0.5, 0.75, 1}, size weights {0, 0.015, 0.03, 0.06, 0.12}, and protection credits {0, 0.025, 0.05, 0.1, 0.2}. After 150 proposals, sample unseen triples uniformly without replacement. Seed 42 is fixed. The smallest mean completion time on the high-load training prefix wins, with earlier trials winning ties. If all arrivals coincide we use the first randomized schedule. Training values in the summary are PLAS, Eq8 and the winner, in that order. This finite search is our control, independent of OpenEvolve or LLM-generated code. All reported comparisons use only the remaining programs, with an empty initial system and data from training excluded.
+* **Timing.** Our model uses a 20 ms launch, 4,000 uncached prompt tokens/s and 80 output tokens/s. A single slot runs a complete request without interruption. The parked pool of 128,000 tokens excludes active state. A model turn's output count is fixed at its trace value. The engine reuses at most the supplied prefix from that same program and never shares state across programs. Measured inter-call gaps can contain more than tool runtime. No attempt is made to redo the associated tool action.
+
+## How to read the results
+
+* **observed** keeps the original start gaps in the normalized sample. It still models a single server and must not be interpreted as production service times. **low** and **high** preserve arrival order and relative gaps, scaling the start span to the sum of isolated perfect-reuse service times (without tool gaps) divided by 0.65 and 1.20 respectively. These are offered loads, not measured utilization. The experiment controller uses the full trace to set a common rate offline. The policies cannot read that information. Tied starts remain tied. Scaled rows are omitted when the entire start span is zero.
+* **poisson0–4** use normalized exponential interarrival samples under five seeds at the same nominal 1.20 load. This varies the shape of the arrivals while keeping the job order and total span unchanged. The five outcomes are sensitivity tests on one cohort, not independent samples of users.
+* **four** uses exactly the high-load timestamps and four continuously admitted decode streams. New prefill work serially pauses all active decodes and each active stream otherwise runs at 80 tokens/s. The model has no chunking, contention during decode or preemptive eviction of active streams. **tight** and **wide** change only the parked pool to 32k and 512k tokens. **fixed_wall**, when all durations exist, replaces the service formula with the recorded call wall times at the same high-load starts. Those durations may include the original provider's queue and network time. Some Exgentic spans are only 1 ms. This deliberately removes causal prefill savings and tests ranking sensitivity. It is not an estimate of isolated GPU service.
+* **Mean JCT** is elapsed time from arrival to last completion, including every tool gap. Positive `delta_pct` means a longer mean JCT than PLAS in that same cell. The p95 uses the nearest rank. Slower and faster counts use strict changes greater than 20% versus each program's own PLAS runtime. `protected` counts reusable states protected at release. `stale` counts such states subsequently unavailable at admission. `hits` and `misses` count only turns with a positive reusable prefix.
+* **audits** checks each contested Eq8 decision against the PLAS preference in the very same queue after that action was chosen. It counts different choices, and cases where the chosen output later proves longer or at least twice as long. The first such doubling is retained as a numerical example, using zero-based indices within the holdout. A longer chosen turn alone does not prove a worse final outcome. A full paired replay and a one-term ablation are needed to measure downstream effects. The queue under a full PLAS run can differ.
+* **One-decision intervention.** A second audit, `blocked_terminal`, counts contested dispatches where Eq8 selects a nonfinal request that would take longer if served next than the terminal request PLAS prefers. Durations use the actual resident prefix at that instant. These are decision counts and one program can wait through many. For the first such event (`terminal`) and the first doubled-output event (`example`) we rerun the entire replay. We force only that one selection to the PLAS alternative and then resume Eq8. `jct_s_if_swapped` reports the resulting program completion time and `*_swap_mean_change_s` the change in the overall mean. Whether a request was terminal and how many tokens it generated are recorded only in the retrospective audit. This intervention diagnoses a mechanism and should not be interpreted as a deployable oracle.
+* **Checks.** The tests cover the two scores in the tutorial, a 2 s expiry boundary, eviction of idle entries, 216 three-job arrival cases under two rules, future-information isolation, overlapping decode and training ties. Datasets with fewer than eight valid programs are skipped and counted.
+
+## Policy transfer across workloads
+
+`transfer.csv` freezes the winner of the independent 50-candidate training run for each source and applies it to every held-out target under **high** timing. The diagonal is checked against the target's own `Tuned` result. Positive deltas indicate mean JCT regressions relative to PLAS. Off-diagonal rows measure the transfer of these sampled coefficient policies only. Traces from a shared benchmark or different model runs on the same tasks may overlap in task identity. They are not statistically independent replications.
+
+## Original arrival-rate sensitivity
+
+`rates.csv` reports the learned rule versus PLAS on held-out traces under the paper's five arrival rates (0.02, 0.04, 0.06, 0.08, 0.10 jobs/s). The first program arrives at zero and each subsequent delay is a fresh exponential sample, without span normalization. We reuse random seeds 0–4 across rates. The column `plas_mean` gives baseline mean seconds. The other latency columns refer to the learned rule. Arrival rates are matched, while traces, hardware timing, cache pool and batch policy differ from the original study.
+
+After inspecting the five-rate sweep, we reran its 0.02 jobs/s cells at 32k, 128k and 512k parked tokens (`pressure.csv`). This is an exploratory control chosen after observing a reversal. Requests, output lengths, tool gaps and arrival times are paired across the three capacities. With one slot, the difference in mean service time is exactly the tokens of reuse lost divided by 4,000 and by the program count. Subtracting this from the mean JCT change gives the difference in mean queueing time. A change in waiting time does not by itself establish its cause. Altering capacity tests whether the result persists when evictions are rare or near universal.
+
+## Does a reversal persist on fresh arrival schedules?
+
+Run `python field/agent/confirm.py` for this additional controlled experiment. The 432 held-out Exgentic retail trajectories contain 3,807 calls. We chose this workload and 0.02 jobs/s **after** seeing the largest slowdown in the four initial Exgentic cohorts at the paper's five rates. We then used 100 new random schedules (seeds 5 through 104), preserving trajectory order and using the same schedule for every paired comparison. The first test varies the parked KV pool, saving the individual runs in [confirmation.csv](confirmation.csv). It also reconstructs waiting time directly from the event log and verifies the arithmetic decomposition to within 0.0000001 seconds per program.
+
+| Parked KV tokens | Median change in mean JCT | 5th to 95th percentile | More than 10% slower | More than 10% faster |
+|---:|---:|---:|---:|---:|
+| 32,000 | −0.03% | −0.24% to +0.26% | 0/100 | 0/100 |
+| 128,000 | +0.02% | −13.85% to +17.30% | 10/100 | 9/100 |
+| 512,000 | −0.04% | −0.82% to +0.39% | 0/100 | 0/100 |
+
+In the original exploratory seed 4 run, Eq8 at 128k raised mean completion time from 647.721 s to 752.757 s. Compared with PLAS it evicted 42 more parked contexts, reused 1,165,476 fewer tokens, and increased service by 0.674 s and waiting by 104.361 s per program. At 512k both policies had zero evictions and the mean increase was 0.34%. At 32k both had over 2,000 evictions and the mean change was −0.03%. A small relative difference between policies can coexist with poor absolute performance at 32k. The 100 fresh schedules show that differences of this magnitude can occur in **both** directions at intermediate capacity.
+
+The [follow-up controls](sensitivity.csv) test two consequential modeling choices. The Exgentic projection infers possible reuse from model identity and prompt growth. It does not verify token identity. At 128k and 0.02 jobs/s, halving the reusable token count reduces the number of mean JCT regressions over 10% from 10/100 to **0/100**. Four concurrent decode streams at the original inferred reuse level reduce that count to **1/100**. Neither this result nor the original slowdown is a prevalence estimate for a production system. It is evidence of sensitivity to scheduling under a specific combination of cache reuse, pressure and concurrency. The 100 repetitions vary timings on the same 432 programs.
