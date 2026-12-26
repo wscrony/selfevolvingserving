@@ -1,5 +1,4 @@
-// Each trace takes the same raw inputs as its matching teaching experiment.
-// No observed result from the user's run enters any earlier decision.
+// Traces use the same inputs as the corresponding teaching simulations.
 Object.assign(TRACES, {
  'CARTA':function(v,r){
   const [p,n,k,essential]=v;
@@ -9,49 +8,49 @@ Object.assign(TRACES, {
   // Both idle sessions hold the same prefix. Only unshared cache units can be reclaimed.
   const idle=6000-delta, cap=2+(8800-idle)/1000;
   const shared=k*528, free=3000-shared, score=(free+delta*8)/(3000-delta), scoreB=free*0.85/3000;
-  const reason=plan?'절감량이 더 커서 편집을 예약합니다.':'재조회 비용이 절감량 이상이므로 원문을 유지합니다.';
+  const reason=plan?'The saving exceeds the cost, so CARTA proposes an edit.':'Recovery costs at least as much as the saving, so CARTA keeps the text.';
   return [
-   ['테스트 실패 기록을 다시 쓸까?',
-    [['사용자 요청','오류를 고치고 테스트하라'],['예전 출력','실패 위치를 담은 212토큰'],['현재 문맥','비용 환산 3,000토큰']],
-    '코딩 에이전트가 테스트 실패 위치를 읽고 다음 도구를 호출했습니다. 이 도구가 끝나기를 기다리면서, 이미 읽은 긴 실패 기록을 다음 요청에도 그대로 실을지 결정해 봅시다.','input'],
-   ['지울 수 있는 구간만 고른다',
-    [['그대로 유지','지시문·질문·응답·도구 호출'],['후보','세 번째 캐시 단위의 옛 기록'],['대체할 내용','생략을 알리는 12토큰'],['새 도구 결과','원문 유지']],
-    'CARTA는 과거 도구 출력의 경계를 알고 있습니다. 실패 기록을 짧은 표식으로 바꿀 위치만 지정하고, 사용자의 질문과 방금 실행한 도구가 돌려줄 내용은 그대로 둡니다.','compute'],
-   ['기록을 다시 찾을 확률을 추정한다',
-    [['관찰할 특징','출력의 나이·종류·반복 여부'],['재조회 확률',p+'%'],['남은 모델 호출',n+'회'],['재조회 간격','두 요청 뒤라고 가정']],
-    '논문에서는 같은 모델의 이전 실행 기록으로 재조회 확률을 학습합니다. 이 예시에서는 해당 기록의 재조회 확률 예측값을 '+p+'%로 두고 앞으로 '+n+'번 더 모델을 부른다고 가정합니다.','compute'],
-   ['반복해서 아낄 입력량을 계산한다',
-    [['한 번의 차이','212 − 12 = 200토큰'],['예상 호출 수',n+'회'],['누적 절감량','200 × '+n+' = '+fmt(saved)]],
-    '기록을 한 번 줄여도 이후 호출마다 같은 문맥을 보내므로 효과가 누적됩니다. 한 요청에서 줄인 200토큰에 남은 '+n+'회를 곱하면 총 '+fmt(saved)+'토큰을 아낄 수 있습니다.','compute'],
-   ['다시 가져오는 비용을 계산한다',
-    [['추가 요청','3,000토큰 상당'],['복구 후 반복','212 × '+(n-2)+' = '+fmt(212*(n-2))],['한 번의 부담',fmt(recover)+'토큰 상당'],['기대 비용',p+'% × '+fmt(recover)+' = '+fmt(expected)]],
-    '기록을 다시 읽으면 요청이 한 번 늘고, 되찾은 212토큰은 그 뒤 '+(n-2)+'번의 문맥에 들어갑니다. 이 두 비용의 합에 재조회 확률을 곱한 기대 부담은 '+fmt(expected)+'토큰입니다.','compute'],
-   ['원문과 편집 계획을 분리한다',
-    [['절감량',fmt(saved)],['기대 비용',fmt(expected)],['손익분기 확률','약 '+fmt(100*saved/recover,2)+'%'],['예약한 감소량',delta+'토큰']],
-    reason+' 이 시점에는 과거 도구 기록도 GPU 캐시의 실제 점유량도 바뀌지 않습니다. 예약한 '+delta+'토큰은 다음 요청의 크기와 세션 수를 추정할 때 먼저 반영합니다.','decision'],
-   ['새 세션이 들어올 수 있을까?',
-    [['가정한 용량','8,800토큰 · 활성 2개 각 1,000'],['유휴 A와 B',fmt(3000-delta)+' + 3,000 = '+fmt(idle)],['예상 세션 수','2 + '+fmt(8800-idle)+' / 1,000 = '+fmt(cap)],['정수 한도',Math.floor(cap)+'개 · '+(plan?'다섯째 입장':'다섯째 대기')]],
-    '유휴 두 세션의 예상 길이를 용량에서 빼고, 남은 양을 활성 세션의 평균 길이로 나눠 2를 더합니다. 식 3의 추정값 '+fmt(cap)+'을 내림하면 한도는 '+Math.floor(cap)+'개입니다. '+(plan?'다섯째를 받습니다.':'다섯째는 기다립니다.'),'decision'],
-   ['공간이 부족하면 무엇을 내보낼까?',
-    [['각자 단독 점유','3,000 − '+k+'×528 = '+fmt(free)],['A의 점수','('+free+'×1+'+delta+'×8)/'+(3000-delta)+' ≈ '+fmt(score,3)],['B의 점수',free+' × 0.85 / 3,000 ≈ '+fmt(scoreB,3)],['회수 대상','A 단독분 · '+fmt(free)+'토큰 상당']],
-    '이후 실제 공간이 부족하다고 가정합니다. A와 B가 공유하는 접두부를 빼고 남은 양에 각각 예상 대기 1초와 0.85초를 곱합니다. A의 편집 효과는 8초로 잡습니다. 점수가 높은 A부터 회수합니다.','decision'],
-   ['복귀한 요청의 접두부를 확인한다',
-    [['엔진에 전달','원문과 편집 계획'],['재사용 길이',k+' × 528 = '+fmt(shared)+'토큰'],['편집 시작','세 번째 단위'],['최종 선택',use?'표식으로 교체':'기존 기록 유지']],
-    !plan?'도구가 끝나면 새 결과를 원래 대화에 붙여 모델에 전달합니다. 편집을 예약하지 않았으므로 접두부가 얼마나 남아 있든 과거 실패 기록 212토큰은 그대로 보냅니다.':!k?'A가 보유했던 캐시가 전부 사라져 재사용할 접두부가 없습니다. 세 번째 단위부터 시작하는 편집을 적용해 실패 기록을 표식으로 바꾸고, 짧아진 입력을 처음부터 계산합니다.':k<3?'다른 세션과 공유해 남은 앞부분은 '+k+'단위입니다. 첫 편집 위치까지 캐시가 닿지 않았으므로 앞부분을 재사용하고, 짧은 표식을 넣은 뒤 부족한 부분만 계산합니다.':'다른 세션이 보존한 접두부가 세 번째 단위를 덮고 있습니다. 여기서 편집하면 재사용할 계산을 잃게 됩니다. 그래서 첫 할당 때 원문으로 바로 실행하며, 입장을 허용할 때 기대한 절감은 실현되지 않습니다.','decision'],
-   ['모델과 실행기의 기록을 맞춘다',
-    [['엔진의 회신',use?'편집 적용 · 길이와 해시 전달':'편집 미적용'],['실행기 기록',use?'길이·해시 일치 후 교체':'원래 기록 유지'],['이전 문맥 비용',fmt(3000-(use?200:0))+'토큰 상당'],['새 출력','새 도구 결과를 추가']],
-    use?'엔진은 어떤 입력으로 계산했는지 알립니다. 실행기는 직접 재구성한 문맥의 길이와 해시가 엔진의 값과 같을 때만 기록을 교체합니다. 그래야 다음 턴도 같은 내용에서 시작합니다.':'엔진이 원문으로 계산했다고 알립니다. 실행기도 저장한 과거 기록을 유지하고 새 도구 결과와 모델의 응답을 이어 붙입니다. 다음 요청이 끝나면 새 편집 계획을 만들 수 있습니다.','compute'],
-   ['다음 호출에 실제로 전달한 내용',
-    [['과거 기록',use?'12토큰 표식':'212토큰 원문'],['한 번의 절감',use?'200토큰':'0토큰'],['예상 순절감',use?fmt(saved-expected)+'토큰 상당':'이번 변경으로는 0토큰'],['실패 위치',use?(essential?'유일한 근거가 사라짐':'다른 근거가 남음'):'기존 기록에서 확인 가능']],
-    use?'다음 모델 호출은 짧아진 입력을 받습니다. 같은 편집이 유지된다고 보면 재조회 부담을 뺀 예상 순절감은 '+fmt(saved-expected)+'토큰입니다. 최종 코드가 맞는지는 테스트로 따로 확인해야 합니다.':'모델은 실패 위치가 담긴 원문 전체를 받습니다. '+(plan?'편집을 계획할 때 예상했던 절감량은 이번에는 실현되지 않았습니다.':'재조회 비용이 커서 입력을 줄이지 않는 쪽을 선택했습니다.')+' 이번 결정으로 절약한 입력은 0토큰입니다.','output'],
-   ['다시 묻지 않으면 안전할까?',
-    [['유일한 근거',essential?'예':'아니요'],['현재 상태',use&&essential?'오답 위험이 있음':'이 예에서는 근거가 남음'],['논문 표 12','도구 100회당 반복 4.7회 증가'],['별도 검증','패치 성공률과 재조회 횟수']],
-    (use&&essential?'모델이 사라진 실패 위치를 눈치채지 못하면 재조회 없이 잘못 고칠 수 있습니다.':'이 예에서는 실패 위치가 남습니다. 만약 유일한 근거를 지운 뒤 다시 묻지 않으면 답이 틀릴 수 있습니다.')+' 논문의 27B 실험에서 반복 호출이 늘었지만, 이 수치만으로 개별 패치의 성공 여부는 알 수 없습니다.','limit']
+   ['Keep the old test log?',
+    [['Task','Fix a bug and run the tests'],['Old tool output','212 tokens naming the failed line'],['Context cost','3,000 token equivalents']],
+    'A developer asks a coding agent to fix a failing test. The agent reads the error and calls another tool. Each model call carries the old log again. CARTA decides whether to replace it with a short marker.','input'],
+   ['Find the editable span',
+    [['Keep','Task, replies and tool calls'],['Edit starts','Cache unit 3 of the old input'],['Marker','12 tokens for omitted text'],['New tool result','Keep in full']],
+    'CARTA knows where each tool result starts and ends. In this example it marks the old failure log as a candidate. It keeps the task, the tool calls and the new result that will arrive next.','compute'],
+   ['Predict a second lookup',
+    [['Clues','Age, tool type and prior repeats'],['Fetch again',p+'% probability'],['Remaining calls',n+' model calls'],['Delay assumed','Two calls before recovery']],
+    'The paper trains a predictor on past runs of the same model. We set its output to '+p+'%, the chance that the agent will fetch the log again if we hide it. We assume '+n+' more model calls.','compute'],
+   ['Count the repeated savings',
+    [['Per call','212 − 12 = 200 tokens'],['Calls left',n+' calls'],['Potential saving','200 × '+n+' = '+fmt(saved)+' tokens']],
+    'Replacing the log with the marker shortens one input by 200 tokens. Our estimate counts how often that shorter input would recur. Over '+n+' calls, the potential saving grows to '+fmt(saved)+' tokens.','compute'],
+   ['Price a second lookup',
+    [['Extra call','3,000 token equivalents'],['Log after return','212 × '+(n-2)+' = '+fmt(212*(n-2))],['Recovery cost',fmt(recover)+' token equivalents'],['Expected cost',p+'% × '+fmt(recover)+' = '+fmt(expected)]],
+    'In our example a second lookup adds a full call. After two calls, the recovered log also adds 212 tokens to each remaining input. Weight this total by the lookup probability to get an expected cost of '+fmt(expected)+' tokens.','compute'],
+   ['Decide whether to plan an edit',
+    [['Potential saving',fmt(saved)+' tokens'],['Expected cost',fmt(expected)+' token equivalents'],['Break-even risk','About '+fmt(100*saved/recover,2)+'%'],['Planned cut',delta+' tokens per input']],
+    reason+' CARTA uses this planned cut of '+delta+' tokens to estimate how many sessions will fit. For now, the stored history and the GPU cache stay intact.','decision'],
+   ['Can a fifth session enter?',
+    [['Budget','8,800 units · 2 active at 1,000 each'],['Idle A and B',fmt(3000-delta)+' + 3,000 = '+fmt(idle)],['Capacity','2 + '+fmt(8800-idle)+' / 1,000 = '+fmt(cap)],['Whole sessions',Math.floor(cap)+' · '+(plan?'admit the fifth':'fifth waits')]],
+    'We subtract the planned sizes of the two waiting sessions from the pool. Divide the rest by the average active size and add the two waiting sessions back. Equation 3 gives '+fmt(cap)+', so '+(plan?'a fifth session may enter.':'the fifth session waits.'),'decision'],
+   ['Choose a cache to evict',
+    [['Private units','3,000 − '+k+'×528 = '+fmt(free)],['Score A','('+free+'×1+'+delta+'×8)/'+(3000-delta)+' ≈ '+fmt(score,3)],['Score B',free+' × 0.85 / 3,000 ≈ '+fmt(scoreB,3)],['Free first','A · '+fmt(free)+' private units']],
+    'Assume we later need space. Count only private units, times the wait of 1 s for A or 0.85 s for B. Add eight seconds of planned savings for A. Divide by the work to rebuild each input. A scores higher and goes first.','decision'],
+   ['Check the prefix on return',
+    [['Engine receives','Full input and any proposed edit'],['Reusable start',k+' × 528 = '+fmt(shared)+' tokens'],['First edit','Would start in unit 3'],['Engine choice',use?'Use the marker':'Keep the log']],
+    !plan?'The tool returns. The engine adds the new result to the original conversation. Our example has no pending edit, so the old 212-token failure log stays visible regardless of how much of the input is cached.':!k?'No part of the old input remains in the cache in this example. CARTA can safely apply the proposed change in unit 3. The engine replaces the log with the marker and processes the shorter input from the beginning.':k<3?'The first '+k+' cache '+(k===1?'unit remains':'units remain')+' available through sharing. This reusable prefix ends before the planned change in unit 3. The engine keeps that prefix, inserts the marker and processes only the missing part.':'Another session still holds unit 3. Editing it would waste reusable work, so CARTA runs the original input as soon as memory is allocated. The saving we counted when admitting a session never materializes here.','decision'],
+   ['Make the two histories agree',
+    [['Engine reply',use?'Edit applied · length and hash':'No edit applied'],['Agent history',use?'Update if length and hash match':'Keep the original log'],['Old input cost',fmt(3000-(use?200:0))+' token equivalents'],['Next addition','Append the new tool result']],
+    use?'CARTA reports the length and a fingerprint of the edited input. The agent reconstructs that input and checks both values before updating its history. This keeps the agent and the engine in sync for the next turn.':'The engine reports that it used the full input. CARTA keeps the original log in the agent history and appends the new tool result and model reply. Once the request ends, the agent can prepare a fresh plan.','compute'],
+   ['Read the next model input',
+    [['Old log',use?'12-token marker':'Original 212 tokens'],['Saved this call',use?'200 tokens':'0 tokens'],['Expected net',use?fmt(saved-expected)+' token equivalents':'0 tokens from this edit'],['Failed line',use?(essential?'Only evidence lost':'Other evidence remains'):'Still visible in the log']],
+    use?'In this run the next call receives the shorter input. If the edit persists, the expected net saving after recovery costs is '+fmt(saved-expected)+' tokens. We still need to run the tests to know whether the patch works.':'In this run the model can still read the failed line. '+(plan?'The cached prefix blocked the proposed edit.':'The expected cost of a second lookup ruled out an edit.')+' The current call saves zero tokens, even if a shorter input looked appealing at first.','output'],
+   ['Can a missing clue go unnoticed?',
+    [['Only evidence',essential?'Yes':'No'],['In this example',use&&essential?'An incorrect fix is possible':'The clue remains available'],['Paper, Table 12','4.7 more repeats per 100 tool calls'],['Check next','Patch success and repeated calls']],
+    (use&&essential?'Here the only clue is gone. The agent may attempt the wrong fix without ever asking for the log.':'The clue survives here. If the agent lost its only clue, it could fail without ever asking for it again.')+' The paper saw more repeated calls with its 27B model. That count alone cannot tell us whether a patch works.','limit']
   ];
  },
  'Murakkab':function(v,r){
   const [d,w,o,g]=v;
-  const names=['모두 GPU','음성만 CPU','검출만 CPU','모두 CPU'];
+  const names=['Both on GPU','Speech on CPU','Detector on CPU','Both on CPU'];
   const choices=[[5,4,6],[5,w,5],[o,4,5],[o,w,4]].map(([detect,voice,gpu],j)=>{
    const path=detect+voice,elapsed=Math.max(20,path)+3;
    return {j,detect,voice,gpu,path,elapsed,ok:gpu<=g&&elapsed<=d};
@@ -59,93 +58,93 @@ Object.assign(TRACES, {
   const good=choices.filter(c=>c.ok).sort((a,b)=>a.gpu-b.gpu||a.elapsed-b.elapsed);
   const best=good[0],fastest=Math.min(...choices.filter(c=>c.gpu<=g).map(c=>c.elapsed));
   const [,b,c,h]=choices;
-  const status=x=>x.ok?'통과':(x.gpu>g?(x.elapsed>d?'장치·시간 초과':'장치 초과'):'시간 초과');
-  const row=x=>[names[x.j],x.gpu+'장 · '+x.elapsed+'초 · '+status(x)];
+  const status=x=>x.ok?'fits':(x.gpu>g?(x.elapsed>d?'both exceeded':'too many GPUs'):'late');
+  const row=x=>[names[x.j],x.gpu+' GPUs · '+x.elapsed+' s · '+status(x)];
   return [
-   ['학생의 영상 풀이를 검증한다',
-    [['입력 1','문제와 학생의 설명 영상'],['입력 2','응답 마감 '+d+'초'],['장비','GPU 최대 '+g+'장과 CPU'],['원하는 결과','모범 코드와 학생 풀이의 비교']],
-    '한 학생이 코딩 문제를 푸는 모습을 촬영했습니다. 영상에서 학생의 답을 읽고, 별도로 만든 모범 코드와 비교해 달라는 요청입니다. 사용할 수 있는 GPU는 최대 '+g+'장이고 마감은 '+d+'초입니다.','input'],
-   ['독립적인 두 경로를 동시에 시작한다',
-    [['코드 경로','문제 → Gemma → 모범 코드'],['영상 경로','영상 → OmDet·Whisper → 풀이'],['두 경로 합류','모범 코드와 풀이를 대조']],
-    '코드를 만들기 위해 학생의 영상 분석이 끝날 때까지 기다릴 필요가 없습니다. 두 경로를 동시에 시작하고 둘 다 끝나면 결과를 모아 학생이 어느 부분에서 다르게 풀었는지 검사합니다.','compute'],
-   ['장치별 처리 시간을 읽는다',
-    [['코드 생성','GPU 4장 · 20초'],['OmDet 검출','GPU 5초 · CPU '+o+'초'],['Whisper 음성','GPU 4초 · CPU '+w+'초'],['최종 검증','두 경로 합류 후 3초']],
-    '실제 시스템은 장치와 부하별 성능을 미리 측정합니다. 여기서는 시간을 가정하고, 영상에서 물체를 찾는 OmDet과 음성을 글로 바꾸는 Whisper를 차례로 실행한다고 두겠습니다.','compute'],
-   ['두 도구가 GPU를 쓰면 얼마나 걸릴까?',
-    [['사용 GPU','코드 4장 + 두 도구 각 1장'],['영상 경로','5 + 4 = 9초'],['합류 시각','더 늦은 코드가 끝나는 20초'],['완료 시각','20 + 3 = 23초']],
-    '영상 경로는 9초 만에 끝나지만 코드가 20초까지 걸립니다. 11초 동안 영상 결과가 기다린 뒤 마지막 검증을 마치면 23초입니다. 이 후보는 도구마다 GPU를 한 장씩 예약하므로 여섯 장을 요구합니다.','compute'],
-   ['음성 인식만 CPU로 옮긴다',
-    [['사용 GPU','코드 4장 + 검출 1장'],['영상 경로','5 + '+w+' = '+b.path+'초'],['합류 시각','max(20, '+b.path+') = '+(b.elapsed-3)+'초'],['완료 시각',b.elapsed+'초']],
-    'Whisper를 CPU에 맡기면 영상 경로가 '+b.path+'초 걸립니다. '+(b.path<=20?'코드가 끝날 때까지 음성 처리도 끝나므로 GPU를 한 장 덜 쓰고도 완료 시간은 23초입니다.':'영상 경로가 코드보다 '+(b.path-20)+'초 더 걸려 최종 검증까지 '+b.elapsed+'초가 필요합니다.')+' 두 경로의 길이를 비교해 보세요.','compute'],
-   ['검출만 CPU로 옮기면 다를까?',
-    [['사용 GPU','코드 4장 + 음성 1장'],['영상 경로',o+' + 4 = '+c.path+'초'],['합류 시각','max(20, '+c.path+') = '+(c.elapsed-3)+'초'],['완료 시각',c.elapsed+'초']],
-    '이번에는 Whisper를 GPU에 두고 OmDet을 CPU에서 실행합니다. 앞 후보와 같은 다섯 장을 쓰며 완료 시간은 '+c.elapsed+'초입니다. '+(c.elapsed===b.elapsed?'지금은 두 배치의 완료 시간이 같습니다.':'앞의 '+b.elapsed+'초와 비교하면 어떤 경로가 더 오래 걸리는지 알 수 있습니다.'),'compute'],
-   ['모든 영상 처리를 CPU에 맡긴다',
-    [['사용 GPU','코드 생성용 4장'],['영상 경로',o+' + '+w+' = '+h.path+'초'],['합류 시각','max(20, '+h.path+') = '+(h.elapsed-3)+'초'],['검증 포함',h.elapsed+'초 · '+status(h)]],
-    'GPU를 한 장 더 아끼려면 검출과 음성 인식을 모두 CPU로 보내야 합니다. 두 경로가 모두 '+(d-3)+'초 안에 끝나야 검증할 3초가 남습니다. 이 후보는 '+(h.ok?'마감을 지킵니다.':'마감보다 '+(h.elapsed-d)+'초 늦습니다.'),'compute'],
-   ['장치 한도와 마감을 함께 검사한다',
+   ['Check a student’s solution',
+    [['Input','Problem and a video explanation'],['Deadline',d+' seconds'],['Hardware','Up to '+g+' GPUs and a CPU'],['Output','Compare student and reference code']],
+    'A teacher wants to check a student’s video against reference code. In this example Murakkab decides which video tools can run on the CPU while the service checks the answer within '+d+' seconds on at most '+g+' GPUs.','input'],
+   ['Start two independent branches',
+    [['Code path','Problem → Gemma → reference code'],['Video path','Video → detection and speech → text'],['Join','Compare both solutions']],
+    'The paper runs code generation and video analysis in parallel. The model can start writing the reference before the student’s words are available. The final check has to wait for both branches.','compute'],
+   ['Look up the cost of each task',
+    [['Reference code','4 GPUs · 20 s'],['Object detection','GPU 5 s · CPU '+o+' s'],['Speech to text','GPU 4 s · CPU '+w+' s'],['Final check','3 s after both paths finish']],
+    'Murakkab profiles each model on different devices. We use assumed times and run two video tools in sequence. OmDet finds objects and Whisper transcribes speech. The code path takes 20 seconds in all four trials.','compute'],
+   ['Give both tools a GPU',
+    [['GPUs needed','4 for code + 1 for each tool'],['Video path','5 + 4 = 9 s'],['Both ready','Code finishes last at 20 s'],['Total time','20 + 3 = 23 s']],
+    'With our timings, the video is ready after nine seconds. Its output waits another eleven seconds for the reference code. Adding three seconds for the comparison gives 23 seconds and uses six GPUs.','compute'],
+   ['Move only speech to the CPU',
+    [['GPUs needed','4 for code + 1 for detection'],['Video path','5 + '+w+' = '+b.path+' s'],['Both ready','max(20, '+b.path+') = '+(b.elapsed-3)+' s'],['Total time',b.elapsed+' s']],
+    'In our second trial, running Whisper on the CPU makes the video path take '+b.path+' seconds. '+(b.path<=20?'It still finishes by the time the code is ready. We save one GPU and the total stays at 23 seconds.':'It now finishes '+(b.path-20)+' seconds after the code. The check must wait, so the full request takes '+b.elapsed+' seconds.'),'compute'],
+   ['Move only detection to the CPU',
+    [['GPUs needed','4 for code + 1 for speech'],['Video path',o+' + 4 = '+c.path+' s'],['Both ready','max(20, '+c.path+') = '+(c.elapsed-3)+' s'],['Total time',c.elapsed+' s']],
+    'Our third trial keeps Whisper on its GPU and moves OmDet to the CPU. This also uses five GPUs. The total is '+c.elapsed+' seconds. Which tool moves matters because their CPU processing times can differ.','compute'],
+   ['Run both tools on the CPU',
+    [['GPUs needed','Only the 4 used for code'],['Video path',o+' + '+w+' = '+h.path+' s'],['Both ready','max(20, '+h.path+') = '+(h.elapsed-3)+' s'],['With final check',h.elapsed+' s · '+status(h)]],
+    'The fourth trial leaves all four GPUs for code. To reserve three seconds for the final check, both branches must finish by '+(d-3)+' seconds. With the current timings, this plan '+(h.ok?'meets the deadline.':'misses it by '+(h.elapsed-d)+' seconds.'),'compute'],
+   ['Apply both constraints',
     choices.map(row),
-    'GPU가 '+g+'장 이하이고 완료 시간이 '+d+'초 이하여야 합니다. 두 기준을 함께 통과한 후보는 '+good.length+'개입니다. 장치만 적게 쓰거나 가장 빨리 끝난다는 이유로는 선택할 수 없습니다.','decision'],
-   ['실행할 배치 한 가지를 고른다',
-    [['비교 순서','GPU 수가 적은 순'],['GPU 수 동률','더 빨리 끝나는 순'],['배치',best?names[best.j]:'실행 가능한 후보 없음'],['장치 내 최단',fastest+'초']],
-    best?'이 예제는 통과한 후보 중 GPU를 가장 적게 쓰는 배치를 고릅니다. GPU 수가 같으면 먼저 끝나는 쪽을 택합니다. '+(good[1]?.gpu===best.gpu&&good[1]?.elapsed===best.elapsed?'시간까지 같아 표에서 먼저 나온 후보를 고릅니다.':'최종 선택은 '+names[best.j]+' 배치로 GPU '+best.gpu+'장입니다.'):'장치 한도를 지키는 후보 중 가장 빨리 끝나는 것도 '+fastest+'초가 필요합니다. 현재 마감보다 '+(fastest-d)+'초 길어서, 네 후보 중 어느 것을 골라도 두 제약을 함께 만족시킬 수 없습니다.','decision'],
-   ['실제 서비스에서는 자원도 함께 정한다',
-    [['논문의 입력','정확도·요청량·장치별 성능'],['공동 결정','워크플로·모델·복제본 수'],['요청 분배','복제본별 전송 비율'],['부하가 급증하면','자동 증설과 조기 재계획']],
-    '논문의 최적화기는 여러 요청을 모아 품질과 지연을 지키는 배치와 자원 비용을 함께 고려합니다. 여기서 네 후보의 GPU 수를 비교한 것은 그중 장치 배정이 미치는 효과만 분리한 계산입니다.','decision'],
-   ['실행 계획과 예상 완료 시각을 읽는다',
-    best?[['OmDet',[0,1].includes(best.j)?'GPU':'CPU'],['Whisper',[0,2].includes(best.j)?'GPU':'CPU'],['두 경로 합류',(best.elapsed-3)+'초에 검증 시작'],['비교 결과',best.elapsed+'초에 준비 · 여유 '+(d-best.elapsed)+'초']]:
-     [['선택 결과','네 후보 모두 탈락'],['현 장치 최단',fastest+'초'],['최소 초과량',(fastest-d)+'초'],['다음 조치','기한 또는 작업 구성을 재검토']],
-    best?'계획을 실행하면 영상에서 읽은 풀이와 모범 코드가 '+(best.elapsed-3)+'초에 모두 준비됩니다. 검증까지 끝나면 마감까지 '+(d-best.elapsed)+'초가 남습니다. 시뮬레이터는 배치와 시간만 계산하며 실제 영상은 채점하지 않습니다.':'현재 후보 안에서 마감과 장비를 모두 지키는 계획을 만들 수 없습니다. 같은 장비를 유지하려면 기한을 적어도 '+fastest+'초로 늘리거나 더 짧은 워크플로를 다시 찾아야 합니다.','output'],
-   ['한 장을 줄여도 되는 조건은 무엇일까?',
-    [['논문 그림 12','마감 30초 · 원래 6장'],['실측 성공','음성만 CPU로 옮겨 5장'],['실측 실패','두 도구 모두 CPU로 옮겨 4장'],['추가 시험','도구 시간이 달라질 때의 마감']],
-    '논문에서는 두 도구를 CPU로 옮기자 OmDet이 모든 코어를 써서 마감을 놓쳤습니다. 기본 사례에서 음성 인식만 14초에서 26초로 늘려 보세요. 이번에는 다섯 장으로도 30초 마감을 넘깁니다.','limit']
+    'In this exercise, a plan needs at most '+g+' GPUs and must finish within '+d+' seconds. Apply both tests to each row. We have '+good.length+' feasible '+(good.length===1?'option':'options')+'. The fastest plan may ask for hardware we do not have.','decision'],
+   ['Pick a feasible placement',
+    [['First priority','Fewer GPUs'],['Break ties','Earlier completion'],['Placement',best?names[best.j]:'No feasible placement'],['Fastest allowed',fastest+' s within the GPU budget']],
+    best?'Our exercise chooses the feasible plan that uses the fewest GPUs. If two use the same number, we pick the faster one. The selected placement is “'+names[best.j]+'” and requires '+best.gpu+' GPUs.':'The fastest option within our GPU budget still needs '+fastest+' seconds. That exceeds the deadline by '+(fastest-d)+' seconds. None of these four ways of assigning the two tools can meet both requirements.','decision'],
+   ['What does the full planner add?',
+    [['Paper inputs','Quality, demand and device profiles'],['Joint choices','Workflow, models and replica counts'],['Routing','Traffic fraction per replica'],['During bursts','Scale out or replan earlier']],
+    'The paper’s planner considers many requests together. It chooses model copies and a traffic split while balancing cost, quality and delay. Our four-way calculation isolates how moving one tool changes the completion time.','decision'],
+   ['Read the plan and the finish time',
+    best?[['OmDet',[0,1].includes(best.j)?'GPU':'CPU'],['Whisper',[0,2].includes(best.j)?'GPU':'CPU'],['Both ready','Start checking at '+(best.elapsed-3)+' s'],['Result',best.elapsed+' s · '+(d-best.elapsed)+' s to spare']]:
+     [['Result','All four placements fail'],['Fastest allowed',fastest+' s'],['Minimum delay',(fastest-d)+' s past the deadline'],['Next action','Revisit the workflow or deadline']],
+    best?'Using this placement, both solutions are ready at '+(best.elapsed-3)+' seconds. The check finishes with '+(d-best.elapsed)+' seconds to spare. This simulation computes the plan and timing. Grading an actual video would require running the models.':'Under these assumptions, the scheduler has no valid assignment. Keeping the same hardware and task structure requires a deadline of at least '+fastest+' seconds. Another option is to search for a shorter workflow.','output'],
+   ['When does one fewer GPU hurt?',
+    [['Paper, Fig. 12','30 s target · 6 GPUs initially'],['Met target','Speech on CPU · 5 GPUs'],['Missed target','Both tools on CPU · 4 GPUs'],['Try next','Change CPU speech from 14 to 26 s']],
+    'In the paper, OmDet occupied all CPU cores when both tools moved, and the plan ran late. In the default example, raise speech time from 14 to 26 seconds. Even the five-GPU plan now misses the 30-second deadline.','limit']
   ];
  },
  'SymbioSys':function(v,r){
   const [q,loss,delay]=v;
-  const names=['대형 모델만','답변만 중형','중형과 조기 종료'];
+  const names=['All large','Medium answer','Early exit'];
   const score=[39,40,42-loss], seconds=[109,22.8+delay,16+delay];
   const good=[0,1,2].filter(j=>score[j]>=q).sort((a,b)=>seconds[a]-seconds[b]);
   const pick=good[0], feasible=pick!==undefined;
-  const rows=score.map((x,j)=>[names[j],x+'점 · '+fmt(seconds[j])+'초 · '+(x>=q?'통과':'탈락')]);
-  const why=!feasible?'이번 조건에서는 세 후보 모두 점수 기준에 미달합니다.':pick===2?'기존의 조기 종료 계획이 여전히 가장 빠른 통과 후보입니다.':score[2]<q?'조기 종료 계획이 품질 기준을 놓쳐 다른 계획이 필요합니다.':seconds[2]===109?'대형 모델만 쓰는 계획과 조기 종료 계획의 시간이 같아 앞 후보를 고릅니다.':'중형 모델 대기가 길어져 대형 모델만 쓰는 편이 더 빠릅니다.';
+  const rows=score.map((x,j)=>[names[j],x+' pts · '+fmt(seconds[j])+' s · '+(x>=q?'pass':'fail')]);
+  const why=!feasible?'All three fall below the quality target.':pick===2?'Early exit is still the fastest qualifying option.':score[2]<q?'Early exit misses the quality target.':seconds[2]===109?'The large and early exit plans tie, so we keep the first.':'The queue makes the large model faster.';
   return [
-   ['어느 연구소가 먼저 문을 열었을까?',
-    [['예시 질문','두 연구소의 개원 순서는?'],['자료 A','가상 연구소 가 · 1978년'],['자료 B','가상 연구소 나 · 1983년'],['사용자 요구','정확한 답을 빠르게 받기']],
-    '두 연구소의 개원 연도를 비교하는 가상의 질문입니다. 정답을 알려면 두 출처에서 연도를 각각 찾아야 합니다. 충분한 증거를 모으기 전에 검색을 멈추면 어떤 일이 생길지 살펴보겠습니다.','input'],
-   ['먼저 좋은 풀이 절차를 학습한다',
-    [['오프라인 입력','앱별 학습 문제 20개'],['초기 절차','검색 → 문서 읽기 → 답변'],['교사 모델','정답과 실행 중간 결과 비교'],['수정 예','한쪽 근거가 없으면 추가 검색']],
-    '먼저 학습 문제를 풀고 오답을 낸 실행 기록을 살펴봅니다. 교사 모델은 두 번째 연도를 못 찾은 이유를 추적하고, 같은 유형의 질문에도 쓸 수 있도록 검색 조건을 고칩니다.','compute'],
-   ['바꾼 절차를 여러 갈래로 비교한다',
-    [['탐색 트리','기존 절차에서 수정안 분기'],['후보 평가','평균 품질 상위 3개'],['반복 확인','후보별 2회 추가 실행'],['첫 단계 출력','3회 평균이 높은 절차와 지침']],
-    '한 수정안이 실패해도 다른 후보에서 검색을 이어 갈 수 있도록 편집 이력을 트리로 남깁니다. 상위 세 후보를 두 번씩 더 실행해 처음까지 세 번의 평균 점수가 가장 높은 절차를 남깁니다.','compute'],
-   ['모델이 붐비는 상황을 재현한다',
-    [['두 번째 학습','실제 배경 요청 추가'],['목표 지연 배율','평시 · 약 2배 · 약 4배'],['편집 대상','절차·추론 강도·단계별 모델'],['관찰 결과','중간 답·품질·시간·비용']],
-    '이제 자주 쓰는 모델에 배경 요청을 넣어 혼잡을 만듭니다. 검색을 덜 하는 방법과 답변만 작은 모델로 옮기는 방법을 각각 시험하면서, 어느 변경에서 답의 근거가 사라지는지 기록합니다.','compute'],
-   ['같은 부하에서 세 후보를 평가한다',
-    [['대형 모델만','39점 · 109초'],['답변만 중형','40점 · 22.8초'],['중형과 조기 종료','42점 · 16초'],['비교 단위','학습 문제 집합의 평균']],
-    '논문 그림 8에서 대형 모델이 혼잡할 때 얻은 세 후보의 평균값입니다. 충분한 근거가 있으면 중형 모델도 답변할 수 있습니다. 한 질문에서 세 시간을 차례로 더하는 계산은 하지 않습니다.','compute'],
-   ['결과를 다음 질문에 쓸 지침으로 바꾼다',
-    [['논문 품질 기준','기준 평균에서 최대 0.05 하락'],['통과 후보','사용자 효용으로 평가'],['모델별 역량','답변 가능 여부와 검증 필요성'],['적응 지침','근거를 확보하면 중형으로 답변']],
-    '실제 학습에서는 먼저 허용한 품질 하락 폭 안에 드는 후보를 찾고, 사용자의 선호를 반영해 비교합니다. 여러 부하에서 얻은 결과를 묶어 어떤 단계에 어떤 모델을 쓸 수 있는지 기억합니다.','decision'],
-   ['새 요청마다 실행 계획 하나를 만든다',
-    [['현재 입력','두 연구소의 개원 연도 비교'],['게이트웨이','모델별 부하와 지연 정보'],['예시 계획','검색 → 읽기 → 조건부 종료'],['계획 출력','단계·의존성·모델을 담은 JSON']],
-    '여기서부터 실제 요청을 처리합니다. 계획을 만드는 모델은 질문과 학습한 지침, 현재 부하를 읽습니다. 세 후보를 모두 시험할 시간이 없으므로 이 요청에서 실행할 계획 한 개만 작성합니다.','decision'],
-   ['검색 결과를 다음 단계에 넘긴다',
-    [['첫 문서','가의 개원은 1978년'],['둘째 문서','나의 개원은 1983년'],['두 근거 확보','1978 < 1983'],['정상 답변','가가 5년 먼저 개원']],
-    '실행기는 검색 결과를 읽기 단계로 넘기고, 모은 연도를 답변 모델에 보냅니다. 두 문서를 다 읽은 정상 경로에서는 1978년과 1983년을 비교해 가 연구소가 5년 먼저 열었다고 답합니다.','compute'],
-   ['두 번째 근거를 놓친다면?',
-    [['실패 경로','첫 문서만 읽고 검색 종료'],['누락된 값','나의 개원 연도'],['가정한 손실',loss+'점'],['조기 종료 평균','42 − '+loss+' = '+score[2]+'점']],
-    '첫 연도만 보고 멈췄다면 두 기관의 개원 순서를 정할 수 없습니다. 이제 조기 종료의 영향을 가정해 여러 문제의 평균에서 '+loss+'점을 뺍니다. 개별 질문의 정답 여부를 점수로 환산한 값은 아닙니다.','compute'],
-   ['중형 모델의 대기까지 바꿔 본다',
-    [['추가 대기',delay+'초'],['대형 모델만','109초 유지'],['답변만 중형','22.8 + '+delay+' = '+fmt(seconds[1])+'초'],['중형과 조기 종료','16 + '+delay+' = '+fmt(seconds[2])+'초']],
-    '계획을 만든 직후 중형 모델의 대기 시간을 바꿀 수 있습니다. 현재 설정에서는 두 중형 후보의 전체 시간에 각각 '+delay+'초를 더합니다. 이 모의실험에서는 대형 모델만 쓰는 후보의 시간을 고정합니다.','compute'],
-   ['뒤늦게 알게 된 최선의 계획은?',
-    [...rows,['사후 선택',feasible?names[pick]:'기준을 만족한 후보 없음']],
-    '실험을 마친 뒤 평균 '+q+'점 이상인 후보 중 가장 빠른 것을 찾습니다. '+why+' 이 사후 비교에 쓴 실제 점수를 계획을 고를 때 미리 볼 수는 없습니다.','output'],
-   ['평균을 지켜도 누가 틀렸을까?',
-    [['논문 중부하','모델·강도만 조정 · 63%와 33초'],['전체 조정','평균 66%와 34초'],['남은 문제','근거가 적은 질문의 오답 위험'],['추가 검증','같은 문제별 근거와 마감 대조']],
-    '중부하 실험의 평균은 여기서 가정한 세 후보의 점수와 별개입니다. 어떤 질문이 피해를 봤는지 확인하려면 같은 질문을 두 계획으로 다시 풀어 누락된 근거와 마감 안에 맞힌 답을 비교해야 합니다.','limit']
+   ['Which research lab opened first?',
+    [['Question','Which of two labs opened first?'],['Document A','Fictional lab A opened in 1978'],['Document B','Fictional lab B opened in 1983'],['User preference','A quick answer backed by evidence']],
+    'Imagine a reporter who needs two opening dates before a deadline. The largest model has a long queue. SymbioSys must decide how much to search and which model can answer quickly without losing either source.','input'],
+   ['Learn a reliable procedure first',
+    [['Offline input','20 training tasks per application'],['Initial workflow','Search → read → answer'],['Teacher model','Compare the trace with the answer'],['Example edit','Search again if one date is missing']],
+    'SymbioSys first studies past attempts on training tasks. A teacher model inspects intermediate results and compares the answer with a reference. In our example it could add a search when one date is missing.','compute'],
+   ['Keep alternatives worth testing',
+    [['Search tree','Each edit creates a branch'],['First evaluation','Keep the top three by quality'],['Repeat','Two more runs per finalist'],['Stage 1 output','Best mean across three runs']],
+    'In the paper, each revised procedure becomes a branch in a search tree. The teacher can revisit other branches after a bad edit. It reruns the top three twice each and keeps the one with the highest three-run mean.','compute'],
+   ['Recreate model congestion',
+    [['Stage 2','Send real background requests'],['Target slowdown','Idle, about 2× and about 4×'],['Possible edits','Steps, effort and model per step'],['Record','Outputs, scores, time and cost']],
+    'The researchers add traffic to busy models. The teacher tests changes to search depth, reasoning effort and model choice. The trace lets it see which changes delay an answer and which ones remove useful evidence.','compute'],
+   ['Compare three offline candidates',
+    [['All large','39 points · 109 s'],['Medium answer','40 points · 22.8 s'],['Medium and stop','42 points · 16 s'],['Reported unit','Means across training tasks']],
+    'Figure 8 reports three alternatives under heavy load on the large model. A medium model can write the answer once evidence is available. These are separate candidate means, so we do not add the three times together.','compute'],
+   ['Turn past runs into advice',
+    [['Paper threshold','Mean score loss at most 0.05'],['Among survivors','Compare utility for the user'],['Model abilities','Which steps need a check?'],['Learned advice','Use medium after gathering evidence']],
+    'The paper keeps plans whose mean quality is close enough to the reference, then compares value to the user. From multiple load conditions the teacher learns when a smaller model is suitable and when to check its work.','decision'],
+   ['Write one plan for the live task',
+    [['Task','Compare two opening dates'],['Gateway reports','Model load and slowdown'],['Example plan','Search → read → stop if ready'],['Output format','JSON lists steps, inputs and models']],
+    'For each new task, a planning model reads the question, the learned advice and current load. It writes one plan in JSON, a structured list of actions and dependencies. It skips the expensive offline search.','decision'],
+   ['Follow the evidence to the answer',
+    [['Read A','Lab A opened in 1978'],['Read B','Lab B opened in 1983'],['Compare','1978 comes before 1983'],['Answer','Lab A opened five years earlier']],
+    'In our successful example the executor passes search results to the reading step and then supplies both dates to the answer model. With both documents available, the model can subtract 1978 from 1983 and explain the five-year gap.','compute'],
+   ['What if the second source is lost?',
+    [['Failure example','Stop after reading document A'],['Missing fact','Opening year of lab B'],['Assumed loss',loss+' points'],['Early exit mean','42 − '+loss+' = '+score[2]+' points']],
+    'One date alone cannot establish which lab opened first. To explore this failure, we subtract '+loss+' points from the average early exit score. The slider sets a hypothetical loss across tasks, separate from the outcome of this one question.','compute'],
+   ['Change the medium model’s queue',
+    [['Extra wait',delay+' s per affected plan'],['All large','109 s, unchanged'],['Medium answer','22.8 + '+delay+' = '+fmt(seconds[1])+' s'],['Early exit','16 + '+delay+' = '+fmt(seconds[2])+' s']],
+    'Suppose new traffic arrives after the plan is written. Our exercise adds '+delay+' seconds to each option using the medium model. We hold the large-only plan at 109 seconds to isolate the effect of this queue.','compute'],
+   ['Which plan wins in hindsight?',
+    [...rows,['Best afterwards',feasible?names[pick]:'No plan meets the target']],
+    'For this exercise, filter by a mean score of at least '+q+' and pick the fastest survivor. '+why+' The live planner cannot see these future scores when it chooses the plan.','output'],
+   ['Who loses when the mean improves?',
+    [['Paper, mid load','Model and effort only · 63%, 33 s'],['Full adaptation','Mean quality 66%, time 34 s'],['Open question','Who lost essential evidence?'],['Next experiment','Check timely answers on paired tasks']],
+    'These are the paper’s separate medium-load results. To see who suffered under early exit, run both plans on the same tasks. Compare missing evidence and count correct answers delivered before each deadline.','limit']
   ];
  }
 });

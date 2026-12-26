@@ -1,98 +1,57 @@
-# 세미나 초안 검토와 수정 기록
+# Review of the agent serving seminar
 
-서로 다른 다섯 AI 검토자가 56장 초안을 독립적으로 읽고 각자 다섯 가지를 지적했다. 실제 외부 연구자가 작성하거나 승인한 심사평은 아니다. 개별 의견은 초안을 대상으로 한 제안이며, 해석이 갈릴 때는 최종 슬라이드의 원문 인용과 대조 실험을 우선한다.
+Five AI reviewers independently assessed the original 56-slide draft. Each took a different technical perspective and raised five concerns. No external human expert reviewed or endorsed this material. The 25 entries below retain overlapping findings so readers can see where reviewers independently flagged the same problem.
 
-## 수정 후 달라진 점
+The current edition has 63 slides. It adds three maps of the research area on slides 6–8 and four explanations on slides 12, 18, 25 and 42. All references below use **current slide numbers**. The review covered the original draft. The new maps, English narration and additional simulations came later.
 
-| 검토 관점 | 지적한 문제 | 최종본에서 확인할 곳 |
-| --- | --- | --- |
-| 워크플로 계획 | 압축, 입장, 축출 효과가 섞여 있었고 계획과 실행의 경계가 불분명했다. | 7–10쪽에서 할당 시점과 축출 점수를, 11–17쪽에서 병렬 경로와 오프라인·온라인 결정을 분리했다. |
-| 시뮬레이션과 정책 갱신 | 서로 다른 보호 규칙과 검증 대상이 같은 것처럼 보였다. | 18–22쪽에서 규칙의 출처, 큐 진입 시점, 재계산 대상을 밝혔다. 23–29쪽은 실배포와 후보 비교, 갱신 효과를 구분했다. |
-| KV와 희소 어텐션 | 블록 유지량과 교체량, 전환 시 지연과 전체 시간, 라우팅과 순서 결정이 혼동됐다. | 33–39쪽에서 비교 기준과 지표를 고쳤다. Tandem에는 동점과 등급 간 손실을 추가했다. |
-| 실험 설계와 인과 추론 | 비교 대상과 분모가 맞지 않아 부분 지표가 전체 이득으로 읽혔다. | 29쪽에 동일 게이트웨이 비교를 넣고 41–45쪽은 기존 증거와 검증할 질문을 나눴다. 46–49쪽에 성공 기준과 비교 집단을 명시했다. |
-| 발표와 애니메이션 | 시간축 글자와 캐시 블록이 겹쳤고, 한 가지 축출 사례가 유일한 선택처럼 보였다. | 2·7·18·38·46쪽의 축, 분기, 계산, 잔여 블록을 고쳤다. HTML에서는 같은 조건에서 입력 하나를 바꿔 비교할 수 있다. |
+## 1. Workflow planning and optimization
 
-추가한 네 장은 9쪽의 축출 점수, 15쪽의 계획 재사용, 22쪽의 시뮬레이터 갱신, 39쪽의 우선순위 실험이다. 초안 쪽수는 아래처럼 대응한다.
-
-| 초안 | 최종본 |
+| Concern | Revision and remaining question |
 | --- | --- |
-| 1–8 | 1–8 |
-| 9–13 | 10–14 |
-| 14–19 | 16–21 |
-| 20–35 | 23–38 |
-| 36–56 | 40–60 |
+| 1. CARTA appeared to wait for cache loss. | Slide 10 shows two alternatives at first allocation. Three cached units preserve the original input. Two allow the edit. A queue delay can change the lookup result. |
+| 2. The throughput gain looked attributable to eviction order alone. | Slides 11–13 separate admission, eviction scoring and full-system replay. The eviction-only timing model estimated a 1.6% gain over least-recently-used eviction. Estimating future waits from past data alone still needs testing. |
+| 3. Murakkab appeared to save a GPU by adding parallelism. | Slides 14–16 show the existing parallel paths and how moving speech recognition overlaps its extra time with code generation. The 1,164 to 912 GPU estimate combines joint planning and sharing. Their individual contributions remain unresolved. |
+| 4. SymbioSys looked like it replanned one task three times. | Slides 17–20 distinguish offline alternatives from one live plan informed by recent load. Removing serving state gives 64% in 43 seconds, compared with 66% in 34 seconds for full adaptation. |
+| 5. Different evaluation budgets and quality metrics invited a ranking. | Slides 19–20 and 46 identify the capped Murakkab search and the six-benchmark mean. The 63% in 33 seconds and 66% in 34 seconds are rounded group means. They leave individual task outcomes open. |
 
-## 독립 검토 의견
+## 2. Simulation and live policy updates
 
-개인 자료 링크만 걷어 냈다. 아래 쪽수는 모두 초안 기준이다.
+| Concern | Revision and remaining question |
+| --- | --- |
+| 1. Three cache protection rules were easy to confuse. | Slides 21 and 23–24 distinguish a learned protection interval, a handwritten pressure rule and a fixed interval. The same pressure rule has different effects under different queue orders. |
+| 2. Priority appeared to change while a request was already queued. | Slides 22–25 compare states at queue entry. The 2.8% improvement belongs to a combined priority rule. A paired GPU test of the policy ranking remains open. |
+| 3. ShadowSched’s model validation and live trial blurred together. | Slides 26–27 and 45 separate a 12-hour shadow test, a 24-hour live trial of tuned weights and a simulation of generated code. The live 90th-percentile gain and simulated 95th-percentile gain have different baselines. |
+| 4. A high RSI-Scale search score seemed sufficient for deployment. | Slides 29–30 add checks on held-out arrival orders, replay of actual placements, discarded shadow decisions and rollback. They illustrate how memory pressure can reverse the preferred input length. |
+| 5. A comparison with another system was used to estimate the value of live updates. | Slide 32 compares frozen and updated policies in the same gateway. Slide 46 keeps the separate 31.5% comparison with llm-d. Neither comparison measures answer quality. |
 
+## 3. Cache management and sparse attention
 
-## 모의 전문가 검토 1 · 워크플로 계획과 최적화
+| Concern | Revision and remaining question |
+| --- | --- |
+| 1. SHADOWPREFILL’s switch latency could be mistaken for whole-task speedup. | Slide 40 uses one model pair. Time to the first token after switching fell 65.9%, while total model time per task barely changed. |
+| 2. Tandem’s queue order and choice of server were conflated. | Slides 41–42 separate the weighted queue example from the measured class tradeoff. Raising premium priority reduced the longest completed premium time by 13% and raised the standard maximum by 21%. Unfinished jobs require separate accounting. |
+| 3. Mosaic’s memory placement and comparison baseline were unclear. | Slide 36 identifies the first 64 and latest 256 tokens kept on the GPU and the groups needing older data. It pairs the 128K speed result with the specific Quest configuration and both RULER scores. |
+| 4. OasisKV’s retained block count looked like its transfer count. | Slides 37–38 distinguish missing remote blocks from selected slices copied to the GPU. Reducing retained blocks per head from 192 to 64 increased throughput by about 50% and reduced the score by five points. |
+| 5. CARTA mixed arriving sessions, completed requests and quality baselines. | Slides 11–13 distinguish planned memory from available memory. Replay compares requests per second with Concur. Quality uses the unmasked baseline. A cold return means less than 5% of the prompt was cached. |
 
-검토 기준은 청중이 각 시스템의 의사결정 시점, 최적화 대상, 대조 실험에서 실제로 달라진 조건을 구분할 수 있는가이다. 세 논문의 주요 표 수치는 원문과 일치한다. 다음 다섯 곳은 해석을 수정하거나 실험 근거를 본문에 올릴 가치가 있다.
+## 4. Experimental design and causal interpretation
 
-1. **7쪽 · CARTA가 캐시를 잃을 때까지 요청을 미룬다는 오해를 막아야 한다.** 세 단위가 남은 행의 “Wait”는 마스킹을 위해 실행을 지연한다고 읽힌다. 첫 메모리 할당 시점의 두 경우를 나란히 제시하자. 세 단위가 남았으면 원문으로 실행하고, 두 단위만 남았으면 마스킹한 뒤 나머지를 계산한다. 대기열에서 다른 이유로 기다리는 동안에만 다시 검사한다. 같은 세션의 캐시 항목은 통째로 회수하므로, 앞의 두 단위가 다른 요청과 공유된다는 가정을 덧붙이면 예시가 구체적이다. [CARTA §§3.1–3.2, §4](https://arxiv.org/html/2612.14381v1)
+| Concern | Revision and remaining question |
+| --- | --- |
+| 1. Completed agents might be counted as solved problems. | Slide 32 reports output tokens per second and explains the 24 rollouts per task. It omits the ambiguous completion counts. Accuracy and the isolated effect of code rewriting remain open for this comparison. |
+| 2. Different cache estimates need not reverse Tandem’s ranking. | Slide 41 gives the actual boundary. At weight two, A moves ahead below 600 uncached tokens. At 600, the scores tie and arrival order decides. |
+| 3. Replay error and a real policy change needed different controls. | Slides 43–47 recognize prior joint routing work and propose matched live runs against predicted differences. A separate test varies retention at fixed capacity. These are proposed experiments. |
+| 4. The synthesis lost the evidence type and denominator. | Slides 46–47 label estimates, replays, simulations and live measurements. The proposed outcome counts correct answers by deadline across all arrivals, including those that never finish. |
+| 5. Our R6 appendix needed the time origin, comparison groups and learning control. | Slides 49–52 measure deadlines from dispatch and identify the 12 matched groups in the capacity test. Neutral and Relay each achieved 97 timely answers out of 180, with different routing decisions. Equal totals leave equivalence unproven. |
 
-2. **8–9쪽 · 압축·입장 제어의 효과와 축출 순서의 효과를 분리하자.** 8쪽에서 설명한 축출 순서가 9쪽의 4.51→5.78요청/초를 만들었다고 오해하기 쉽다. 9쪽의 두 기준을 각각 ‘동일 엔진 Concur’와 ‘무압축’으로 표기하고, 8쪽에 ‘축출 순서만 바꾼 시간 모형 실험에서는 기본 조건에서 LRU 대비 처리량이 1.6% 증가했다’고 덧붙이자. 이 실험은 9B, 10.9 GiB, 시드 6개 조건이며, 남은 도구 시간 추정에 재생 기록 전체를 썼다. 과거 구간만으로 추정해도 순위가 유지되는지는 검증 과제로 남는다. [CARTA 표 2, §5.4, 부록 E.3](https://arxiv.org/html/2612.14381v1)
+## 5. Exposition and animation
 
-3. **10–12쪽 · Murakkab의 최적화 단위와 비용 절감 원인을 정확히 짚자.** 10쪽의 세 배치 모두 두 작업을 병렬로 실행한다. GPU 한 장을 아끼는 결정은 Whisper만 CPU로 옮겨 늘어난 시간을 코드 생성과 겹치는 것이다. 11쪽에는 ‘60분마다 하나의 혼합정수 선형계획으로 구성·모델·복제 수·배분 비율을 함께 정한다. 초~분 단위 자동 증설이 급증을 흡수한다’고 표시하자. 12쪽의 “isolate sharing”은 ‘개별 최적화와 공동 최적화·인스턴스 공유를 비교한다’로 바꾼다. 1,164→912장은 공동 계획과 공유를 함께 허용한 결과다. 동일 배치에서 공유만 켜고 끈 실험으로 해석하면 인과관계를 과장한다. [Murakkab §§3.3–3.4, §4.3 표 2, §4.6 그림 12](https://www.usenix.org/system/files/osdi26-chaudhry.pdf)
+| Concern | Revision and remaining question |
+| --- | --- |
+| 1. The answer to the live-update question was buried in notes. | Slide 32 displays 12,437 and 18,170 output tokens per second side by side. The same-gateway improvement is 46.1%. |
+| 2. The arriving job obscured the cache label and the 9-second return was unexplained. | Slide 2 separates the occupied spans and shows both sums. An unchanged two-second tool call returns at six or nine seconds depending on when it starts. |
+| 3. The CARTA drawing and text implied conflicting actions. | Slide 10 labels two alternative allocation states. The second state illustrates a different cache lookup before execution. |
+| 4. The Tandem animation needed a numerical reason for the reversal. | Slide 41 shows A moving from 800 ÷ 2 = 400 to 400 ÷ 2 = 200 while B stays at 300. The smaller score runs first. |
+| 5. Our R6 illustration made one eviction look inevitable. | Slide 49 separates the required 86-block shortfall from one possible allocation. The diagram labels the eight blocks B keeps. Slide 50 then counts outcomes across all five users. |
 
-4. **13·15쪽 · SymbioSys의 오프라인 탐색 결과가 온라인 결정으로 이어지는 과정을 보여 주자.** 13쪽의 109.0→22.8→16.0초는 서로 다른 후보의 평가값이다. 같은 요청이 실행 도중 세 번 재계획된 것처럼 들릴 수 있다. ‘검색 모델을 너무 줄이면 근거가 약해진다 → 근거가 충분하면 답변 단계부터 줄인다’는 학습 지침을 넣고, 새 작업이 도착하면 입력·사용자 선호·최근 60초의 모델 상태를 읽어 계획을 한 번 작성한다고 연결하자. 15쪽에는 ‘상태 정보 제외’ 실험의 품질 64%·43초와 전체 66%·34초를 함께 제시하면 상태 관측의 기여도 보인다. 이 43초는 표 3에서 가져와야 한다. 표 4의 ‘구조만 변경’도 우연히 같은 값이다. [SymbioSys §§3.4–3.5, 그림 8, 표 3–4, 부록 F](https://arxiv.org/pdf/2612.32668v2)
-
-5. **14·39쪽 · 연구 간 순위보다 각 실험이 답한 질문을 내세우자.** 14쪽의 Murakkab은 벤치마크당 20개 학습 과제에서 프로파일링을 최대 600회로 제한한 SymbioSys 연구진의 비교 설정이다. 행 이름에 예산 제한을 표시해 12쪽의 Azure 실험과 구분하자. ‘품질’도 여섯 과제의 성공률·F1 등을 평균한 점수라고 제목 행에 밝혀야 한다. 39쪽의 “3 quality points cost 1 s more”는 점수당 비용을 일반화하는 인상을 준다. ‘모델·추론 강도·프롬프트 조정 시 63%·33초, 구조 변경까지 허용하면 66%·34초’로 쓰고, 어떤 과제에서 품질이 떨어졌는지는 열린 질문으로 두자. [SymbioSys 표 4·A9, 부록 A.3·D](https://arxiv.org/pdf/2612.32668v2)
-
-
-## 독립 모의 심사 2 — LLM 서빙 시뮬레이션과 온라인 정책 갱신
-
-1. **16·18·19·39쪽 — 서로 다른 KV 보호 규칙을 하나로 읽을 수 있다.** 16쪽은 탐색으로 얻은 식 (7)이고, 18쪽의 압력 기반 TTL은 부록 E 식 (9)의 수작업 규칙이다. 사용률 80%에서 후자는 기본 보호 시간의 75%를 준다. 기본값을 2초로 놓으면 1.5초로, 16쪽 예시의 1.2초와 다르다. 18쪽 제목은 “Does cache protection help under both queue orders?”로 바꾸고, 두 규칙을 각각 “Evolved tool-aware TTL”과 “Handwritten pressure-aware TTL”로 구분한다. 39쪽에도 ‘압력 기반 TTL 대 LRU’라고 쓴다. 표 1에서 PLAS와 결합한 고정 TTL은 −3.0%로 LRU의 −3.9%보다 오히려 느리다. 따라서 모든 TTL 정책으로 일반화할 수 없다. [AgentServeSim §5.2 표 1, §5.3 표 2, 부록 E·F](https://arxiv.org/html/2606.09613v3)
-
-2. **17·19쪽 — 우선순위를 계산하는 시점과 검증 대상이 빠졌다.** 17쪽 순차 도식은 대기 중에 보호가 만료되면 이미 매긴 점수를 갱신하는 것처럼 보인다. 식 (1)은 호출이 준비될 때 서버와 우선순위를 정한다. ‘같은 서버에 진입하는 순간 A의 보호 여부만 다른 두 경우’로 제시하고, 보호가 풀려도 KV는 남아 있을 수 있다고 명시한다. 19쪽의 ‘Cache bonus’는 서비스 시간의 제곱근과 문맥 길이 항도 바꾼 규칙이다. ‘Combined priority rule’로 바꿔 −2.8%를 캐시 보너스 단독 효과로 해석하지 않게 한다. 20개 GPU 대조 조건은 단일 인스턴스에서 고정 TTL 2초와 PLAS를 썼다. 새 후보의 순위는 별도 실측이 필요하다. [AgentServeSim §§3.1·3.3·5.1, 식 (8), 부록 F Listing 4](https://arxiv.org/html/2606.09613v3)
-
-3. **20·21·38쪽 — 현행 정책의 모형 검증과 후보의 실측 검증을 연결해야 한다.** 38쪽 반례만 기억하면 실제 후보는 검증하지 않았다고 오해할 수 있다. 20쪽에서 12시간 동안 현행 정책의 평균 TTFT 예측 오차가 3% 미만이었고, 이어 24시간 카나리에서 새 가중치의 오차도 3% 미만이었다고 밝힌다. 전자는 후보 순위를 보장하지 않고, 후자는 선택한 한 후보에 대한 근거다. 21쪽 결론에는 “The generated code had only been tested in simulation.”을 넣는다. 20쪽의 실측 p90 27% 감소와 21쪽의 조정된 가중치 대비 모의 p95 13% 감소는 합산할 수 없다. [ShadowSched §6.2 그림 17·20](https://arxiv.org/abs/2612.14428)
-
-4. **23·24쪽 — 탐색 점수만으로는 어떤 코드가 왜 채택되는지 알기 어렵다.** 23쪽은 유효한 후보 중 B의 점수가 높다는 산술 예제다. 실제로는 모든 입력 순서에서 정상 상태 구간 내내 실행 가능한 대기 호출이 복제본 수 이상이어야 점수를 받는다. 탐색에서 제외한 순서별로 고정 기준 대비 비율이 1 이상이고 종합 점수도 초기 최선 정책을 넘어야 교체한다. 24쪽에 ‘KV 여유가 크면 긴 입력을 먼저 받고, 압박이 커지면 짧은 입력을 먼저 받는다’는 그림 11의 코드 변경 예를 넣는다. 실제 배치 이력을 재생할 때와 실시간 검증 때 모두 후보의 결정을 버린다는 점도 밝혀 성능 비교를 하는 ShadowSched와 구분한다. [RSI-Scale §§4.3·5.2, 그림 7·11](https://arxiv.org/pdf/2612.40527)
-
-5. **26·39쪽 — 온라인 갱신의 기여도와 시스템 간 성능 차이를 분리해야 한다.** 26쪽 제목은 갱신의 효과를 묻지만 화면의 31.5%는 llm-d와 전체 시스템을 비교한 값이다. 질문을 유지하려면 동일 게이트웨이에서 초기 정책을 고정한 Frozen 12,437 tok/s와 갱신한 18,170 tok/s를 먼저 제시하고 +46.1%를 답으로 쓴다. llm-d 대비 +31.5%는 39쪽에 남긴다. 26쪽의 ‘SWE tasks finished’는 ‘SWE agents completed’로 고친다. 한 입력에서 24개 궤적이 갈라지므로 2,938은 완료된 에이전트 수이며 고유 문제 수나 정답 수를 뜻하지 않는다. 코드 재작성만의 기여를 분리한 +11%는 8노드, KV 여유, BoN 8 조건에서 얻었다. [RSI-Scale §6.6 표 4, 부록 A 표 5·그림 19a](https://arxiv.org/pdf/2612.40527)
-
-
-## 독립 검토 3 · KV 캐시와 희소 어텐션
-
-**판정** 34·35쪽은 실험 해석에 영향을 주므로 먼저 고친다. 30~32쪽은 논문의 성능과 품질을 화면에서 함께 비교할 수 있도록 다듬는다. Relay는 현행 42~45쪽 부록에만 둔다.
-
-1. **34쪽 SHADOWPREFILL — 전환 직후 첫 토큰과 작업 전체를 구분한다.** 초록의 24쌍과 8.5~21.4%를 묶으면 단일 실측 범위처럼 읽힌다. §5는 22쌍을 모의 실행했고 §6은 16개 H100에서 FusionBench 2쌍과 SWE-bench 2쌍으로 기록한 경로를 재생했다. 결론을 “On SWE-agent-LM-7B / Qwen2.5-72B, switch TTFT fell 65.9%, yet total LLM time per task barely changed.”로 바꾼다. 같은 실험에서 전환은 호출의 13%였고 디코딩이 대부분의 시간을 차지했다. 노트에 Harvest와 No Shadow를 비교한 값임을 밝힌다. [§§5–6, 그림 10·11, 표 5](https://arxiv.org/pdf/2611.13176#page=10)
-
-2. **35쪽 Tandem — 요청 우선순위와 인스턴스 선택을 나눈다.** 현재 결론인 ‘같은 접두부를 볼 때만 순서가 같다’는 필요조건이 성립하지 않는다. 캐시가 달라져도 순위는 같을 수 있다. 가중치로 나눈 길이는 순서를 정하고, 라우터는 앞선 요청의 작업량과 뒤쪽 요청의 최대 한 배치 분량에 새 요청의 작업량을 더해 인스턴스를 고른다. 현행 산술 예제를 유지한다면 결과 줄을 “Moving from 1:1 to 4:1 cut the Premium maximum by 13% and raised the Standard maximum by 21%.”로 교체한다. Llama-3.1-8B, SWE-bench Pro, 동시 프로그램 80개, 180분간 완료된 집단의 최댓값이다. 기존 1.8~4.9배는 동일 가중치로 360분간 다른 시스템과 비교한 별도 결과다. [§§3–4, 6.1–6.3, 그림 8·9](https://arxiv.org/pdf/2612.14344#page=9)
-
-3. **30쪽 Mosaic — CPU 배치 조건과 기준선을 결과에 연결한다.** 첫 64개 및 최근 256개 토큰의 KV는 GPU, 그 밖의 과거 KV는 CPU에 둔다. ‘전체 KV를 CPU에 둔다’는 노트를 수정한다. 검색이 필요한 헤드가 하나 이상인 GQA 그룹만 CPU와 GPU가 공유하는 큐에 넣는다. 제목은 “Which head groups need older KV?”가 정확하다. 예측한 CPU 경합은 노트로 옮기고 화면에 “At 128K, Mosaic decoded 3.4× faster than Quest (16, 0.05). RULER scores were 24.94 and 24.63.”를 넣는다. Qwen2.5-7B-Instruct, 배치 4의 TPOT 비율이며 A100 한 장과 물리 코어 24개 중 20개를 희소 계산에 썼다. 72.53은 다섯 길이의 평균이다. [§6.2, §8, 표 5, 그림 8](https://arxiv.org/pdf/2605.07719#page=10)
-
-4. **31~32쪽 OasisKV — K는 유지하는 블록 수다.** 31쪽 그림은 프리필과 디코드를 다른 노드에서 실행할 때의 사례다. 먼저 호스트에 없는 블록만 원격에서 통째로 가져온다. 단일 노드에서는 이 단계가 없다. 초기 적재 후에는 기본값으로 매 단계 헤드당 K의 최대 5%만 교체하므로 예측한 상위 K가 모두 들어온다고 단정할 수 없다. 32쪽 표는 중복된 블록 수 행과 차이 열 대신 Dense vLLM, K=192, 128, 64를 열로 쓰고, 처리량 배율을 1.00·1.51·1.86·2.26, avg@32를 76.04·76.67·75.52·71.67로 표시한다. K를 192에서 64로 줄이면 처리량은 약 1.50배, 점수는 5.00점 하락한다. 이 비교는 Qwen3-8B의 AIME24이며 추가 추측 디코딩을 사용한 행과 구분한다. [v2 §§3.2–3.3, 그림 11, 표 2](https://arxiv.org/pdf/2608.08097v2#page=11)
-
-5. **8~9쪽 CARTA — 세션 도착률과 요청 처리율을 나눈다.** 8쪽의 planned use는 단위가 회수될 것으로 예상한 예산이다. §3.3의 재생에서는 세션별 합성 토큰을 써서 분기 간 도구 결과 공유를 시험하지 않았다. 이 범위를 노트에 명시한다. 9쪽 위 두 행은 0.40세션/초, 두 시드에서 동일 엔진 Concur 대비 4.51→5.78요청/초(약 +28%)다. §5.2의 +24%는 다섯 시드 평균이다. 아래 두 행의 대조군은 무압축이다. 표에 “vs. Concur”와 “vs. unmasked”를 행별로 표시하고 위험 목록의 ‘캐시 없이 복귀’는 ‘프롬프트 적중률 5% 미만으로 복귀’로 고친다. [§§3.3, 5.1–5.2, 5.5, 표 2](https://arxiv.org/pdf/2612.14381v1#page=10)
-
-
-## 모의 심사 4 · 실험 설계와 인과 추론
-
-1. **26·39쪽 — 온라인 갱신의 효과를 묻는다면 같은 게이트웨이에서 비교해야 한다.** 31.5%는 llm-d와의 시스템 간 처리량 차이다. RSI-Scale 부록 A 표 5의 고정 정책 12,437과 갱신 정책 18,170토큰/초를 26쪽 표에 함께 싣고, 제목에 직접 답하는 수치는 +46.1%로 제시한다. 표 4의 341·608·2,938은 완료한 SWE 에이전트 수이므로 열 이름을 ‘Completed SWE agents’로 바꾼다. 정답률과 코드 재작성만의 추가 효과는 여전히 모른다.
-
-2. **35쪽 — 같은 접두부를 보아야만 순서가 일치한다는 결론은 너무 강하다.** A의 미처리 토큰을 라우터는 800개, 워커는 700개로 보더라도 가중치 2로 나누면 각각 400과 350이다. 두 곳 모두 점수가 300인 B를 먼저 고른다. 화면의 결론을 ‘Different cache estimates can reverse the order. Here A moves ahead when fewer than 600 tokens remain.’으로 교체한다. 600개에서는 동점이다.
-
-3. **36·37·40쪽 — 정책 변경과 재생 오차를 각각 식별할 대조군이 필요하다.** 모델과 KV의 공동 선택은 36쪽 선행연구에 이미 있다. 핵심 질문을 ‘공동 선택이 다른 사용자의 마감 내 정답까지 늘리는 조건을 재생으로 찾아낼 수 있는가’로 좁힌다. 40쪽 첫 행에서는 두 정책을 같은 초기 상태에서 실제로 실행해 재시도 수와 정답 차이를 잰 뒤, 재생이 그 차이를 얼마나 잘 예측했는지 비교한다. 둘째 행은 모델과 용량을 고정하고 보존 규칙만 바꾼다. 용량은 별도 실험 축으로 둔다. 같은 GPU를 공유하는 동시 도착 집단을 통째로 짝지어 차이와 신뢰구간을 보고한다.
-
-4. **39·40쪽 — 요약에서 근거 유형과 분모가 사라진다.** 39쪽은 각 연구명 옆에 재생·자원 추정·GPU 실측·모의실험·운영 실측을 표시한다. SymbioSys의 ‘3 quality points cost 1 s more’는 ‘Mean score 63→66, mean time 33→34 s’로 바꾼다. 반올림한 두 평균으로 추가 1초의 인과효과를 정할 수 없다. 40쪽에서는 같은 도착 집단 전체를 분모로 두고 최초 도착부터 잰 마감 내 검증 성공률을 주지표로 쓴다. 시간당 성공 건수와 탐색에 쓴 GPU 시간은 각각 보고한다.
-
-5. **부록 42–45쪽 — 정시 정답의 판정 기준과 학습 대조군을 앞에 둔다.** Relay는 부록에만 있다. R6의 43쪽 신규 +11건, 기존 −31건, 전체 −20건은 일치한다. 42쪽에 첫 도구 인자와 최종 답을 모두 맞혀야 하며 마감은 신규 배정부터 잰다고 명시한다. 44쪽은 별도 시점에 실행한 12개 공통 묶음에서만 총점 차이가 0건에서 +6건으로 변했다. 용량만의 효과로 단정할 수 없다. 45쪽의 학습 대조군인 Neutral은 두 복귀 순서를 각각 50%로 본다. 두 정책은 97/180으로 동점이지만 큰 모델을 고른 횟수는 15회와 13회로 달랐다. p99 열을 ‘7B routes / 36’으로 바꾸고 Route first 36, Neutral 15, Relay 13, Last order 8을 적는다. 마지막 행 대신 Relay와 Neutral을 함께 강조한다. 동점은 두 규칙의 동등성을 입증하지 않는다.
-
-대조 자료 · [RSI-Scale 표 4·5](https://arxiv.org/pdf/2612.40527), Relay R6 한국어 요약 01–03절. R6 한국어 요약으로는 44쪽 신규 건수와 45쪽 p99를 직접 대조할 수 없었다.
-
-
-## 시스템 학회 발표 관점에서 본 기술 설명과 애니메이션
-
-1. **26장. 실시간 갱신의 효과를 묻고 서로 다른 시스템을 비교한다.** 표의 31.5%는 llm-d와 RSI-Scale의 차이다. 제목만 들으면 정책을 갱신해서 얻은 효과로 받아들이기 쉽다. 같은 게이트웨이에서 정책을 고정한 경우를 발표자 노트에서 화면으로 옮긴다. 고정 시 12,437 tokens/s, 갱신 시 18,170 tokens/s를 나란히 보여 주고 두 값의 차이인 46.1%를 강조한다. llm-d 대비 31.5%는 39장의 시스템 간 비교에 남기면 두 질문을 구별할 수 있다.
-
-2. **2장. 새 작업이 캐시 이름을 덮고, 결론에만 9초가 등장한다.** 두 번째 클릭부터 붉은 막대가 ‘Cached prefix’의 뒷부분을 가린다. 청록색 막대를 실제 점유 구간까지만 그린 뒤 그 안에 이름을 가운데 정렬한다. 16장에서 쓸 5.2초와 5.5초 눈금은 여기서 빼고, 마지막 클릭에 ‘4 + 2 = 6 s’와 ‘7 + 2 = 9 s’를 함께 보여 준다. 도구 실행 시간은 같아도 복귀 시각이 밀리는 이유가 첫 사례에서 드러난다.
-
-3. **7장. 캐시를 확인하는 시점이 서로 다르게 읽힌다.** 2단계 왼쪽은 ‘Run with the original result’, 오른쪽은 ‘Wait’라고 지시한다. 원본으로 이미 실행한 요청을 다음 클릭에서 다시 수정하는 것처럼 보인다. 대기 중에는 ‘Still queued · 3 cached units’, 할당 직전에는 ‘At allocation · 2 cached units’로 표시한다. 세 번째 단위의 캐시 적중이 사라진 뒤에만 편집이 허용되는 모습을 보여 주고, 할당 때까지 세 단위가 남은 경우에 원본을 쓴다는 설명은 별도 조건으로 붙인다.
-
-4. **35장. 캐시 정보가 달라도 라우터와 워커가 같은 순서를 택할 수 있다.** 결론의 ‘only if’가 예시에서 보인 범위를 넘어선다. B의 점수가 300이고 A의 가중치가 2라면 A의 미캐시 길이를 각각 700과 800으로 봐도 둘 다 B를 먼저 택한다. 마지막 클릭에서 라우터가 보는 800/2와 워커가 보는 400/2를 동시에 남겨 둔다. ‘The router picks B at 400 vs. 300. The worker picks A at 200 vs. 300.’처럼 실제 순서가 뒤집히는 조건을 읽어 주면 된다.
-
-5. **42장. 86블록 부족과 특정 사용자의 축출을 구분해야 한다.** 마지막 행에서 B는 이름 없는 검은 조각만 남는다. 숫자로 정해지는 것은 총 부족량이며, B에게서 86블록 전부를 회수하는 상황은 가능한 배치 하나다. 세 번째 행을 ‘One possible eviction’으로 표시하고 가는 선으로 조각에 ‘B keeps 8’이라고 붙인다. 43장으로 넘어갈 때 ‘Which users miss their deadlines?’라고 물으면 한 GPU의 공간 계산에서 48개 집단의 마감 내 정답 수로 자연스럽게 이어진다.
+[Experimental evidence and sources](evidence.md) · [Limitations and proposed tests](limitations.md)

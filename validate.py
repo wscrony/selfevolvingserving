@@ -1,7 +1,7 @@
 """Test the offline seminar and optionally export its final frames as a PDF.
 Requires Python Playwright with Chromium. Example: python validate.py --pdf
 """
-import os,json,sys
+import os,sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 os.chdir(Path(__file__).resolve().parent)
@@ -29,15 +29,24 @@ with sync_playwright() as p:
  let f=m.fields[j];for(let a of new Set([f[2],f[3],...m.v.map(z=>z[j])])){v[j]=a;test(j+1)}}
  test(0);ret[k]={cases:cases.map(x=>x.out),checks:tests}
  }
- if(!L.CARTA.run([10,4,2,0]).out.includes('457.6')||!L.CARTA.run([35,4,2,0]).out.includes('원문'))throw Error('CARTA');
- if(!L.Murakkab.run([30,14,32,6]).out.includes('5장')||!L.Murakkab.run([30,26,32,6]).out.includes('6장'))throw Error('Murakkab');
+ if(!L.CARTA.run([10,4,2,0]).out.includes('457.6')||!L.CARTA.run([35,4,2,0]).out.includes('Keep the original'))throw Error('CARTA');
+ if(!L.Murakkab.run([30,14,32,6]).out.includes('5 GPUs')||!L.Murakkab.run([30,26,32,6]).out.includes('6 GPUs'))throw Error('Murakkab');
  if(!L.AgentServeSim.run([80,2,2,1]).bad||L.AgentServeSim.run([80,2,2,0]).bad)throw Error('TTL');
  if(L.SymbioSys.run([39,0,0]).bad||!L.SymbioSys.run([39,5,0]).bad)throw Error('SymbioSys');
  if(!L.ShadowSched.run([0,10]).bad||L.ShadowSched.run([0,0]).bad)throw Error('ShadowSched');
  if(!L['RSI-Scale'].run([132,98,80]).bad||!L['RSI-Scale'].run([115,110,68]).bad)throw Error('RSI');
- if(!L.OasisKV.run([76]).out.includes('192')||!L.Tandem.run([600,2,300]).out.includes('먼저 도착'))throw Error('Cache');
+ if(!L.OasisKV.run([76]).out.includes('192')||!L.Tandem.run([600,2,300]).out.includes('B arrived first'))throw Error('Cache');
  return {slides:D.length,states:tot,over,labs:ret}}""")
  assert not res['over'],res['over']
+ # The three reference maps precede every method and move both appendices.
+ keys=page.evaluate('D.map(d=>d.key)')
+ assert res['slides']==63 and page.evaluate('DATA.main')==48
+ assert keys[5:8]==['Layer map']*3 and keys[48:52]==['Relay']*4
+ assert keys[52]=='NetGenie' and keys[-1]=='EpiCoder'
+ carta=keys.index('CARTA')
+ relay=keys.index('Relay')
+ assert carta==8 and keys.index('AgentServeSim')==20
+
  for name,r in res['labs'].items():
   page.evaluate('k=>openLab(k)',name)
   for idx,out in enumerate(r['cases']):
@@ -53,10 +62,10 @@ with sync_playwright() as p:
  page.keyboard.press('p');assert page.evaluate('!!timer');page.keyboard.press('p')
  page.evaluate('draw(1,0)');page.keyboard.press('ArrowRight');assert page.evaluate('s')==1
  page.keyboard.press('r');assert page.evaluate('s')==0
- page.keyboard.press('o');page.fill('#filter','CARTA');page.locator('[data-goto="5"]').click();assert page.evaluate('i')==5
+ page.keyboard.press('o');page.fill('#filter','CARTA');page.locator(f'[data-goto="{carta}"]').click();assert page.evaluate('i')==carta
  page.locator('#exp').click();assert page.locator('#method').input_value()=='CARTA';page.keyboard.press('Escape')
  page.keyboard.press('x');page.locator('#replay').click();assert page.locator('#labout').is_hidden();page.locator('#replay').click();assert page.locator('#labout').is_visible();page.keyboard.press('Escape')
- page.evaluate("go(45)");page.locator('#exp').click();assert page.locator('#pick').input_value()=='Relay R14';assert '625' in page.locator('#risklist').inner_text();page.keyboard.press('Escape')
+ page.evaluate("n=>go(n)",relay);page.locator('#exp').click();assert page.locator('#pick').input_value()=='Relay R14';assert '625' in page.locator('#risklist').inner_text();page.keyboard.press('Escape')
  page.evaluate("go(0)");page.keyboard.press('x');page.locator('[data-lab="Tandem"]').click();assert page.locator('#method').input_value()=='Tandem';page.keyboard.press('Escape')
  for k,ws in page.evaluate("Object.entries(DATA.risks)"):
   page.evaluate('k=>panel("limits",k)',k)

@@ -94,3 +94,32 @@ body.lecture #stage,body.lecture #bar,body:not(.lecture) #film{display:none}
 #film #seek{position:relative;inset:auto}#film #belt{position:relative;inset:auto;margin:4px 12px 60px;font-size:14px;gap:10px;flex-wrap:wrap}#belt #moviePlay{padding:7px 9px;min-width:90px}#belt time{font-size:13px}}
 
 #film:focus{outline:0}
+
+#film .mast{gap:17px}
+#film #chapterName,.wherefrom{color:#205c58;font:700 14px Arial;letter-spacing:.3px;text-transform:uppercase}
+.wherefrom{margin-left:27px}
+#film #chapterName.ours,.wherefrom.ours,.ours{color:white;background:#852a36;padding:5px 10px}
+#story .choices{gap:16px;font-size:16px}#story .choices span{max-width:735px;overflow:hidden;text-overflow:ellipsis}
+#story .choices kbd{font:700 13px Arial;border:1px solid #b48e8c;border-radius:3px;padding:1px 4px}
+#belt{gap:17px}
+#pop.wideMap{width:1250px;max-width:98vw}
+.stackView{overflow-x:auto}
+.stackView .mapBar{display:flex;gap:25px;align-items:center;height:45px;font:16px Arial;white-space:nowrap}
+.stackView .mapBar span{margin-left:auto;color:#55524b}
+.stackView .mapBar button,.stackView .mapTable button{display:inline-block!important;width:auto!important;color:#205c58;font-weight:bold;padding:0!important}
+.stackView .mapBar button.current{color:#8b2c39;border-bottom:2px solid #8b2c39}
+.stackView .mapTable{width:100%;table-layout:auto;border-collapse:collapse}
+.stackView .mapTable td{height:39px;padding:0 8px;font:17px Arial;white-space:nowrap}
+.stackView .mapTable tr:first-child td{color:#205c58;font-weight:bold;border-bottom:2px solid #7e8079}
+.stackView .mapTable td.rowName{font-weight:bold;background:#e8e4d9}
+.stackView .mapTable td.empty{color:#8c8980}
+.stackView .mapTable tr:last-child td{color:#832d36;border-bottom:1px solid #bdb9ad}
+.stackView .mapNote{font:19px Georgia;color:#812d36;padding:12px 0 4px}
+#details .stackView button{font-size:16px}
+@media(max-aspect-ratio:5/6){#film .mast{position:relative;padding-top:23px;height:70px}#film .mast #chapterName{position:absolute;display:block;top:0;left:0;max-width:100%;font-size:12px;line-height:18px;padding:3px 5px}#film .mast strong{display:none}.stackView .mapTable td{height:33px;font-size:15px}.stackView .mapNote{font-size:16px}.stackView .mapBar{gap:14px;font-size:14px}}
+
+#startInputs{color:#8b2c39}
+#startInputs kbd{border:1px solid #ae8986;padding:1px 4px;font:700 13px Arial}
+@media(max-aspect-ratio:5/6){#film .mast #chapterName{position:fixed;background:var(--paper);top:0;left:10px;z-index:3}#film .mast #chapterName.ours{background:#852a36}}
+#film .mast strong{white-space:nowrap;flex:none}
+@media(min-aspect-ratio:5/6){#film .mast{gap:14px;font-size:15.5px}#film #chapterName{font-size:13.5px;letter-spacing:0}}

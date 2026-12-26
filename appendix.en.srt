@@ -1,0 +1,591 @@
+﻿1
+00:00:00,000 --> 00:00:07,621
+In our unpublished R6 experiment, a fifth user asks a math question while four people wait for tools.
+
+2
+00:00:07,621 --> 00:00:15,106
+Should we send it to the larger model if doing so might displace the saved work of two other users?
+
+3
+00:00:15,106 --> 00:00:20,482
+In our R6 setup the cache stores prior model computations in blocks.
+
+4
+00:00:20,482 --> 00:00:23,613
+Each existing user holds 94 blocks.
+
+5
+00:00:23,613 --> 00:00:25,763
+Only 51 remain free.
+
+6
+00:00:25,763 --> 00:00:30,595
+At 16 tokens per block the incoming prompt needs 137 blocks.
+
+7
+00:00:30,595 --> 00:00:35,155
+For illustration, take the entire shortfall from user B.
+
+8
+00:00:35,155 --> 00:00:39,715
+The new request fits, but B must rebuild work on return.
+
+9
+00:00:39,715 --> 00:00:43,730
+The arithmetic gives the minimum space required.
+
+10
+00:00:43,730 --> 00:00:46,929
+It leaves open whose cache to evict.
+
+11
+00:00:46,929 --> 00:00:54,346
+We measured deadlines from assignment and checked both the intermediate work and the final answer.
+
+12
+00:00:54,346 --> 00:01:00,946
+Routing new users to 7B gained 11 timely answers for them but lost 31 for their peers.
+
+13
+00:01:00,946 --> 00:01:03,465
+The group lost 20 overall.
+
+14
+00:01:03,465 --> 00:01:07,004
+We compared only the same 12 groups here.
+
+15
+00:01:07,004 --> 00:01:12,856
+At 512 blocks existing users recorded 31 timely answers under either route.
+
+16
+00:01:12,856 --> 00:01:15,783
+The 7B route led by six overall.
+
+17
+00:01:15,783 --> 00:01:21,907
+The runs occurred at different times, so other conditions may have changed too.
+
+18
+00:01:21,907 --> 00:01:28,779
+Our separate R14 GPU experiment measured a slower read when writes competed for bandwidth.
+
+19
+00:01:28,779 --> 00:01:33,747
+Yet overlapping transfers with computation reduced total time.
+
+20
+00:01:33,747 --> 00:01:38,987
+The timing of one copy cannot predict the time for the whole task.
+
+21
+00:01:38,987 --> 00:01:44,295
+Our simulation set deadlines at 1.1 times each task’s solo runtime.
+
+22
+00:01:44,295 --> 00:01:46,814
+Pair admitted fewer tasks.
+
+23
+00:01:46,814 --> 00:01:55,387
+The 99th percentile of their return wait fell, yet across all 5,000 arrivals Pair finished 625 fewer tasks on time.
+
+24
+00:01:55,387 --> 00:02:00,287
+Imagine two callers who want sharp video without long pauses.
+
+25
+00:02:00,287 --> 00:02:04,778
+A stream that sends too many bits can congest the link.
+
+26
+00:02:04,778 --> 00:02:11,446
+NetGenie searches for useful signs of congestion and a rule that sets the sending rate.
+
+27
+00:02:11,446 --> 00:02:16,754
+In the paper’s inner loop, every rule sees the same set of signals.
+
+28
+00:02:16,754 --> 00:02:21,245
+Only the rule for raising or lowering the rate changes.
+
+29
+00:02:21,245 --> 00:02:26,417
+The system records which choices improve the quality of the call.
+
+30
+00:02:26,417 --> 00:02:33,902
+The outer loop compares the recorded signals with the capacity available in the network simulation.
+
+31
+00:02:33,902 --> 00:02:41,523
+It passes a revised set of signals back to the inner loop, which tests new rules using those signals.
+
+32
+00:02:41,523 --> 00:02:49,756
+In Figure 9a, changing signals and rules together gave a mean quality score of 0.23 after 1,200 conversations.
+
+33
+00:02:49,756 --> 00:02:56,492
+Searching in two loops reached 0.50 after 513 conversations under the same search limit.
+
+34
+00:02:56,492 --> 00:03:02,140
+To apply this idea to model selection, we need a way to check decisions.
+
+35
+00:03:02,140 --> 00:03:07,856
+An agent log usually lacks the answer an unchosen model would have given.
+
+36
+00:03:07,856 --> 00:03:12,892
+A useful follow-up would run other models on a sample of tasks.
+
+37
+00:03:12,892 --> 00:03:19,152
+A chip designer wants to reduce both chip area and the time to run a model layer.
+
+38
+00:03:19,152 --> 00:03:24,324
+LUMINA uses a language model to choose which designs to simulate.
+
+39
+00:03:24,324 --> 00:03:29,632
+The study fixes one GPT-3 layer and uses the A100 as its reference.
+
+40
+00:03:29,632 --> 00:03:34,396
+Suppose increasing one resource hardly changes the runtime.
+
+41
+00:03:34,396 --> 00:03:38,139
+That offers little reason to add more of it.
+
+42
+00:03:38,139 --> 00:03:46,100
+LUMINA reads how each resource affects performance and uses the simulator code to propose a design change.
+
+43
+00:03:46,100 --> 00:03:50,251
+The paper runs each proposed design in LLMCompass.
+
+44
+00:03:50,251 --> 00:04:00,457
+If removing the suspected bottleneck saves less time than expected, the model uses that mismatch to revise how it picks the next candidate.
+
+45
+00:04:00,457 --> 00:04:06,853
+Six of the 20 simulated designs reduced both latency and area relative to the A100.
+
+46
+00:04:06,853 --> 00:04:16,106
+A separate study with a simpler performance model reported a 17.5-fold gain in how efficiently the search found good designs.
+
+47
+00:04:16,106 --> 00:04:20,393
+A longer input can make a different resource scarce.
+
+48
+00:04:20,393 --> 00:04:31,687
+A follow-up would test the same designs across workloads, check their ranking with an independent cost model and validate the predictions on real hardware.
+
+49
+00:04:31,687 --> 00:04:37,947
+A team running a model across many GPUs needs every device to see the full input.
+
+50
+00:04:37,947 --> 00:04:40,874
+Each starts with only one piece.
+
+51
+00:04:40,874 --> 00:04:44,005
+This exchange is called All-Gather.
+
+52
+00:04:44,005 --> 00:04:48,428
+OptiFlow searches for a faster way to move the pieces.
+
+53
+00:04:48,428 --> 00:04:52,307
+Suppose a chunk travels from A to C through B.
+
+54
+00:04:52,307 --> 00:04:58,499
+The language model describes which device sends each chunk to which destination.
+
+55
+00:04:58,499 --> 00:05:04,147
+In the paper, a separate scheduler decides when each transfer may begin.
+
+56
+00:05:04,147 --> 00:05:09,319
+In our example B must receive the chunk before it can forward it.
+
+57
+00:05:09,319 --> 00:05:13,674
+OptiFlow orders transfers to honor such dependencies.
+
+58
+00:05:13,674 --> 00:05:19,730
+Hardware timings guide the next proposal while the model weights remain fixed.
+
+59
+00:05:19,730 --> 00:05:26,126
+The authors report a peak speedup of 3.75 times over NCCL, a communication library.
+
+60
+00:05:26,126 --> 00:05:30,686
+Each row shows the largest gain against one alternative.
+
+61
+00:05:30,686 --> 00:05:34,769
+Different configurations can produce those peaks.
+
+62
+00:05:34,769 --> 00:05:43,138
+If the hardware layout changes frequently, repeated searches may consume the time saved by faster communication.
+
+63
+00:05:43,138 --> 00:05:49,398
+A follow-up would count how often a schedule must run to recover its search cost.
+
+64
+00:05:49,398 --> 00:05:57,835
+An image service uses a mixture of experts, a model whose router sends each input token to a specialized network.
+
+65
+00:05:57,835 --> 00:06:01,374
+A busy expert can delay the entire batch.
+
+66
+00:06:01,374 --> 00:06:07,022
+Tutel checks how many tokens each expert receives before assigning work.
+
+67
+00:06:07,022 --> 00:06:12,534
+An expert with many tokens may still be working after the rest finish.
+
+68
+00:06:12,534 --> 00:06:21,719
+Tutel changes how work runs in parallel and how stages overlap while keeping the layout of the underlying data arrays fixed.
+
+69
+00:06:21,719 --> 00:06:26,279
+The paper compares the two systems at each device count.
+
+70
+00:06:26,279 --> 00:06:31,451
+With 64 GPUs, throughput rises from 429 to 835 images per second.
+
+71
+00:06:31,451 --> 00:06:37,235
+The 2.11-fold gain uses the Fairseq result on 128 GPUs as its denominator.
+
+72
+00:06:37,235 --> 00:06:41,250
+The full system also changes communication code.
+
+73
+00:06:41,250 --> 00:06:46,830
+To isolate scheduling, keep that code fixed and vary only the schedule.
+
+74
+00:06:46,830 --> 00:06:53,839
+The separate 5.75-fold result covers just one layer and leaves the full inference gain open.
+
+75
+00:06:53,839 --> 00:07:00,575
+A cluster operator needs to find failing GPUs while keeping machines available for jobs.
+
+76
+00:07:00,575 --> 00:07:06,563
+In the paper’s simulation, testing every item takes 100.40 hours per machine.
+
+77
+00:07:06,563 --> 00:07:10,646
+SuperBench decides which tests deserve that time.
+
+78
+00:07:10,646 --> 00:07:16,974
+SuperBench first weighs each machine’s risk against the time needed for each test.
+
+79
+00:07:16,974 --> 00:07:26,500
+The validator then compares the measurements with thresholds learned from earlier data to decide whether a result looks abnormal.
+
+80
+00:07:26,500 --> 00:07:33,509
+The simulation reports a mean gap of 262.05 hours between incidents under selective testing.
+
+81
+00:07:33,509 --> 00:07:37,116
+That is 22.61 times the gap with no tests.
+
+82
+00:07:37,116 --> 00:07:41,335
+Compared with full testing, the ratio is only 1.11.
+
+83
+00:07:41,335 --> 00:07:50,656
+A machine that spends less time in testing can run long enough to accumulate more incidents despite a longer gap between them.
+
+84
+00:07:50,656 --> 00:07:57,869
+A fair follow-up would match operating hours and compare detection of previously unseen faults.
+
+85
+00:07:57,869 --> 00:08:03,109
+A network operator wants to filter packets as fast as they arrive.
+
+86
+00:08:03,109 --> 00:08:08,077
+ClickNP lets the operator express the filter in small modules.
+
+87
+00:08:08,077 --> 00:08:14,065
+In our example, the first module reads an address and the next checks a rule.
+
+88
+00:08:14,065 --> 00:08:20,529
+ClickNP compiles the modules for an FPGA, a chip whose circuits can be reconfigured.
+
+89
+00:08:20,529 --> 00:08:27,674
+In our example the first stage reads the next packet while the second checks the previous one.
+
+90
+00:08:27,674 --> 00:08:29,921
+Both stages stay busy.
+
+91
+00:08:29,921 --> 00:08:36,385
+Smaller packets mean more packets to process for the same number of bits per second.
+
+92
+00:08:36,385 --> 00:08:45,026
+The authors report that the prototype kept up with a 40-gigabit-per-second link across the packet sizes they tested.
+
+93
+00:08:45,026 --> 00:08:49,313
+An agent scheduler might change policies frequently.
+
+94
+00:08:49,313 --> 00:09:00,267
+We could run identical rules on a CPU and an FPGA, vary the update interval and count both reconfiguration and state updates in the time per decision.
+
+95
+00:09:00,267 --> 00:09:04,282
+A customer wants the shipping status of order 7.
+
+96
+00:09:04,282 --> 00:09:09,998
+In this illustration the order number is a key and its status is a value.
+
+97
+00:09:09,998 --> 00:09:16,462
+KV-Direct lets a network card handle this lookup to remove work from the server CPU.
+
+98
+00:09:16,462 --> 00:09:23,539
+The card reaches the server’s main memory over PCIe, the link connecting devices to the host.
+
+99
+00:09:23,539 --> 00:09:27,214
+It reads the matching value and returns it.
+
+100
+00:09:27,214 --> 00:09:31,978
+KV-Direct can overlap memory accesses from several lookups.
+
+101
+00:09:31,978 --> 00:09:37,898
+The authors report a peak of 180 million operations per second for one card.
+
+102
+00:09:37,898 --> 00:09:44,226
+Ten cards in one server delivered 1.22 billion operations per second in aggregate.
+
+103
+00:09:44,226 --> 00:09:49,194
+Scaling comparisons require matching operation sizes and load.
+
+104
+00:09:49,194 --> 00:09:57,767
+A language model may move far more data when restoring an attention cache than a database moves for a small lookup.
+
+105
+00:09:57,767 --> 00:10:05,864
+A follow-up would fix PCIe bandwidth and compare transfer volume and return delays at different block sizes.
+
+106
+00:10:05,864 --> 00:10:10,900
+An operator runs three gateways that relay application traffic.
+
+107
+00:10:10,900 --> 00:10:14,779
+Each needs four CPU cores at its busiest time.
+
+108
+00:10:14,779 --> 00:10:22,672
+If those peaks occur at different times, can NetKernel share the networking work and reserve fewer cores?
+
+109
+00:10:22,672 --> 00:10:30,225
+NetKernel moves TCP, the protocol that manages reliable data delivery, into a shared network module.
+
+110
+00:10:30,225 --> 00:10:35,805
+In the paper’s example each virtual machine keeps one application core.
+
+111
+00:10:35,805 --> 00:10:39,752
+The rest of the work serves all three gateways.
+
+112
+00:10:39,752 --> 00:10:42,815
+Figure 8 replays recorded traffic.
+
+113
+00:10:42,815 --> 00:10:47,034
+The shared stack and its coordinator use six cores.
+
+114
+00:10:47,034 --> 00:10:51,525
+Adding the three application cores gives nine in total.
+
+115
+00:10:51,525 --> 00:10:58,193
+Compared with the twelve cores reserved before, the operator saves three cores, or 25%.
+
+116
+00:10:58,193 --> 00:11:03,841
+If bursts arrive together, each gateway may need its full share at once.
+
+117
+00:11:03,841 --> 00:11:14,523
+To test that hypothesis, shift only the timing of each recorded stream and compare the 99th percentile delay under shared and separate processing.
+
+118
+00:11:14,523 --> 00:11:20,851
+A cloud operator needs to change how a switch treats traffic without losing speed.
+
+119
+00:11:20,851 --> 00:11:30,581
+SmartSwitch uses P4, a language for describing packet processing, to define which actions can run inside a fixed sequence of stages.
+
+120
+00:11:30,581 --> 00:11:36,569
+In the paper’s design, one switch combines network and data processing units.
+
+121
+00:11:36,569 --> 00:11:40,108
+Packets pass through the stages in order.
+
+122
+00:11:40,108 --> 00:11:46,776
+The operations available at each stage determine which policies fit this hardware path.
+
+123
+00:11:46,776 --> 00:11:53,989
+The authors report a throughput of 1.53 trillion bits per second for network services in Azure.
+
+124
+00:11:53,989 --> 00:12:03,583
+The separate 1.8-fold comparison describes how much work the switch handles per unit of power relative to the previous generation.
+
+125
+00:12:03,583 --> 00:12:11,680
+For a scheduler that generates new rules, we could limit the state and operations that each rule can change.
+
+126
+00:12:11,680 --> 00:12:19,097
+The next test would vary how often requests need special handling and measure the resulting delay.
+
+127
+00:12:19,097 --> 00:12:25,561
+A transaction processor wants to use the time before the network agrees on an order.
+
+128
+00:12:25,561 --> 00:12:29,916
+Earlier transactions might change the state it reads.
+
+129
+00:12:29,916 --> 00:12:36,380
+Forerunner tries several possible states and decides later which work can be reused.
+
+130
+00:12:36,380 --> 00:12:44,545
+Forerunner records each execution path with its intermediate results and the conditions that make them valid.
+
+131
+00:12:44,545 --> 00:12:52,030
+After the order is known, it checks the actual state and reuses a path only if its conditions hold.
+
+132
+00:12:52,030 --> 00:12:58,562
+The study reports an average speedup of 8.39 times among transactions observed early.
+
+133
+00:12:58,562 --> 00:13:05,843
+Including those that arrived too late for advance work brings the overall speedup to 6.06 times.
+
+134
+00:13:05,843 --> 00:13:09,314
+The two averages cover different groups.
+
+135
+00:13:09,314 --> 00:13:14,146
+An agent may repeat a query after a source document changes.
+
+136
+00:13:14,146 --> 00:13:20,814
+To test whether the idea transfers, vary the document version and conversation history.
+
+137
+00:13:20,814 --> 00:13:26,190
+Measure both the cost of validation and the rate of incorrect reuse.
+
+138
+00:13:26,190 --> 00:13:32,042
+A team training a coding assistant wants exercises of different difficulty.
+
+139
+00:13:32,042 --> 00:13:36,602
+EpiCoder extracts a hierarchy of features from programs.
+
+140
+00:13:36,602 --> 00:13:44,359
+For example, processing a job list can involve reading requests, sorting them and returning the result.
+
+141
+00:13:44,359 --> 00:13:48,306
+Our first exercise might require sorting alone.
+
+142
+00:13:48,306 --> 00:13:53,886
+A larger subtree could also require input checks and output formatting.
+
+143
+00:13:53,886 --> 00:14:00,758
+EpiCoder varies the breadth and depth of these subtrees to generate new training problems.
+
+144
+00:14:00,758 --> 00:14:05,318
+The paper scores the first program each model generates.
+
+145
+00:14:05,318 --> 00:14:13,007
+EpiCoder leads by 7.4 percentage points on BigCodeBench-Hard Complete but trails by 1.8 on HumanEval+.
+
+146
+00:14:13,007 --> 00:14:17,158
+The choice of test suite changes which model wins.
+
+147
+00:14:17,158 --> 00:14:24,235
+A general coding score leaves open whether a generated scheduler respects a new memory limit.
+
+148
+00:14:24,235 --> 00:14:33,556
+A follow-up could give each model the same number of output tokens, trigger policy failures and check recovery and memory use.

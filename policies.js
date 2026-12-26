@@ -1,137 +1,136 @@
-// Teaching traces. The simulator and policy see different information.
-// Evidence and assumptions are marked in the state rows and spoken text.
+// A row contains the title, state, narration and stage role.
 Object.assign(TRACES,{
 'AgentServeSim':function(v,r){
  const [u,g,a,p]=v,free=100-u,scale=Math.max(.3,1-u/100),life=g*2*scale;
  const end=4+life,ret=4+a,early=ret<=5.5,protectedAtPressure=end>5.5;
  const evicted=r.bad,ready=ret+(evicted ? 0.3 : 0),nextEst=.8*g+.2*a;
- const order=!p?'공간 요청 없음':early?'A가 먼저 복귀':protectedAtPressure?'A와 B 모두 보호':'A만 보호 만료';
- const recovery=!p?'회수 없음':early?'A 사용 중':evicted?'A 회수':'B 회수 가정';
+ const order=!p?'No demand for space':early?'A returns first':protectedAtPressure?'A and B both protected':'Only A has expired';
+ const recovery=!p?'No eviction':early?'A is active':evicted?'Evict A':'Assume B loses the tie';
  return [
- ['코드 수정 요청 한 건을 따라가자',[
- ['작업 A','코드 수정 후 테스트'],['모델 호출','수정안 작성 → 결과 해석'],['중간 도구','테스트 실행기'],['비교 기준','작업 전체가 끝나는 시간']],
- '에이전트가 코드 수정안을 쓰고 테스트 결과를 기다립니다. 같은 문맥을 두 번째 호출에서 다시 쓰려면, 기다리는 동안 GPU에 남긴 계산 결과를 어떻게 관리해야 할까요?','input'],
- ['기록에서 작업 순서를 복원한다',[
- ['기록 입력','호출별 토큰 수와 도구 시간'],['작업 상태표','첫 호출 준비 · 누적 서비스 0'],['정책에 공개','현재 부하와 캐시 상태'],['정책에 비공개','미래 출력 길이와 도구 시간']],
- '시뮬레이터는 기록을 읽고 작업 A의 상태표를 만듭니다. 기록에 미래의 도구 실행 시간이 있어도 보존 정책은 그 값을 볼 수 없습니다. 그래서 지난 실행의 추정치가 필요합니다.','input'],
- ['첫 호출을 서버에 배정한다',[
- ['서버 선택','예시는 서버 1대'],['실행 순서','대기열에서 우선순위 적용'],['계산 단위','다른 호출과 배치 구성'],['종료 시각','예시에서 4초로 설정']],
- '실행을 맡길 서버와 대기열 순서를 먼저 정합니다. 원래 모형은 배치별 연산과 통신 시간을 계산합니다. 여기서는 첫 호출이 4초에 끝났다고 두고 그 뒤를 자세히 봅니다.','compute'],
- ['테스트를 시작하고 KV를 남긴다',[
- ['시각','4초'],['A의 상태','모델 실행 → 도구 대기'],['접두부','40,000토큰의 KV'],['도구 예측',fmt(g)+'초']],
- '테스트가 시작되면 모델은 다른 일을 할 수 있습니다. 이전 토큰에서 계산한 키와 값, 즉 KV를 GPU에 남겨 두면 A가 돌아올 때 긴 입력을 다시 처리하는 비용을 아낄 수 있습니다.','compute'],
- ['긴 입력과 남은 공간을 반영한다',[
- ['길이 계수','40,000 ÷ 20,000 = 2'],['KV 사용률',u+'%'],['남은 비율',free+'%'],['공간 계수','max(0.3, '+fmt(free/100)+') = '+fmt(scale)]],
- '논문 식 7은 긴 입력일수록 더 오래 보호하고 공간이 부족할수록 기간을 줄입니다. 지금 남은 공간은 '+free+'%입니다. 공간 계수에 하한 0.3을 적용하면 '+fmt(scale)+'이 됩니다.','compute'],
- ['보호를 언제까지 유지할까?',[
- ['예상 간격',fmt(g)+'초'],['보호 기간',fmt(g)+' × 2 × '+fmt(scale)+' = '+fmt(life)+'초'],['기한','4 + '+fmt(life)+' = '+fmt(end)+'초'],['기한의 의미','회수 순서에만 영향']],
- '과거 도구 시간에 방금 구한 두 계수를 곱합니다. 보호 기한은 '+fmt(end)+'초입니다. 기한이 지나면 공간을 회수할 때 우선권이 바뀌지만 그 순간에 KV가 자동으로 사라지지는 않습니다.','decision'],
- ['다음 호출의 시작 조건을 계산한다',[
- ['테스트 실소요',fmt(a)+'초 · 기록 재생용'],['복귀 시각','4 + '+fmt(a)+' = '+fmt(ret)+'초'],['공간 요청',p?'5.5초에 한 번':'없음'],['처리 순서',order]],
- '이제 시뮬레이터가 테스트 시간 '+fmt(a)+'초를 첫 호출 종료 시각에 더합니다. A는 '+fmt(ret)+'초에 돌아옵니다. 이 예제는 복귀와 공간 요청이 동시에 발생하면 복귀를 먼저 처리합니다.','compute'],
- ['공간이 필요할 때만 회수한다',[
- ['5.5초 사건',order],['회수 결과',recovery],['복귀 시 KV',evicted?'없음':'남아 있음']],
- !p?'이번에는 새 요청이 공간을 요구하지 않습니다. 보호 기한과 복귀 시각의 선후가 어떻든 A의 KV는 남습니다. 압박을 켜고 나머지 조건은 그대로 두면 회수 여부를 비교할 수 있습니다.':
- early?'A는 공간을 회수하기 전에 이미 돌아왔거나 같은 시각에 먼저 복귀했습니다. 이 예제에서는 복귀한 A가 KV를 계속 사용한다고 가정하므로 대기 중인 캐시에서 A를 찾지 않습니다.':
- evicted?'5.5초에 공간이 필요해졌습니다. A의 보호는 끝났고 다른 작업 B는 아직 보호 중입니다. 회수기는 보호가 풀린 A부터 고릅니다. 공간 요청을 끄면 어느 쪽도 회수할 필요가 없습니다.':
- '5.5초에는 A와 B가 모두 보호 중입니다. 보호된 항목도 필요하면 회수할 수 있습니다. 여기서는 두 항목 중 B의 보존 가치가 더 낮다고 가정해 B를 먼저 회수합니다.','decision'],
- ['테스트가 끝나면 예측을 갱신한다',[
- ['과거 추정',fmt(g)+'초'],['관측 간격',fmt(a)+'초'],['다음 추정','0.8 × '+fmt(g)+' + 0.2 × '+fmt(a)],['갱신 결과',fmt(nextEst,3)+'초']],
- '복귀 시점에 도구가 실제로 걸린 시간을 관측합니다. 부록의 규칙은 이전 추정에 80%, 이번 관측에 20%를 둡니다. 다음 호출의 예측값은 '+fmt(nextEst,3)+'초가 됩니다.','compute'],
- ['두 번째 호출에 필요한 일을 센다',[
- ['복귀 시각',fmt(ret)+'초'],['접두부',evicted?'다시 계산':'기존 KV 재사용'],['추가 시간',evicted?'300 ms 가정':'0 ms'],['접두부 준비',fmt(ready)+'초']],
- 'A의 두 번째 호출을 같은 서버로 보냅니다. '+(evicted?'잃어버린 접두부를 복구하는 데 0.3초가 걸린다고 두면 '+fmt(ready)+'초에 준비됩니다.':'접두부가 남아 '+fmt(ready)+'초에 바로 재사용할 수 있습니다.')+' 새 입력 처리와 답변 생성은 그 뒤에 이어집니다.','compute'],
- ['작업 완료 시간을 비교한다',[
- ['이번 예시','접두부 준비 '+fmt(ready)+'초'],['예시의 경계','후속 대기와 생성 시간 제외'],['논문 표 2','고정 2초 → 도구별 예측'],['평균 완료 시간','2,534.3초 → 2,522.7초']],
- '우리가 구한 시각은 접두부가 준비되는 때입니다. 논문은 마지막 호출까지 재생해 작업 완료 시간을 비교했습니다. 별도 모의실험에서 보존 규칙을 바꾸자 평균 시간이 약 0.5% 줄었습니다.','output'],
- ['다른 답이 나오면 기록은 유효할까?',[
- ['다시 계산','대기와 복귀 시각, 캐시 적중'],['고정한 입력','호출 길이와 도구 실행 기록'],['새 모델의 경로','테스트 통과 또는 재시도'],['대조 실험','같은 문제를 두 모델로 실행']],
- '캐시 정책이 바뀌면 복귀 시각을 다시 계산할 수 있습니다. 하지만 다른 모델이 수정한 코드가 첫 시도에 테스트를 통과할지는 기존 기록에 없습니다. 이런 경우에는 새 답을 직접 실행해 봐야 합니다.','limit']
+ ['Follow one code repair',[
+ ['Job A','Fix a bug and run tests'],['Two calls','Write patch → read test results'],['Tool','Test runner'],['Goal','Finish the entire job sooner']],
+ 'A coding agent writes a patch and waits for tests to run. Its second model call needs the same code. Should the server keep the results of the first computation in memory while the agent waits?','input'],
+ ['Build a record for the job',[
+ ['Trace','Token counts and tool durations'],['Job state','Call 1 ready, no service yet'],['Policy sees','Current load and cache state'],['Hidden','Future output size and tool time']],
+ 'A trace is a record of past execution. The simulator creates a state record for A. The policy cannot see future tool durations or output lengths, so it must estimate how long A will be away.','input'],
+ ['Assign the first model call',[
+ ['Placement','One server in this example'],['Order','Rank ready calls in the queue'],['Execution','Group calls into a batch'],['Call 1 finishes','Assume 4 s from arrival']],
+ 'The dispatcher chooses a server and assigns a priority. The simulator groups calls into a batch and estimates computing and communication time. We set the first finish time to 4 s to isolate what happens next.','compute'],
+ ['Start the tests and save state',[
+ ['Clock','4 s'],['Job A','Running → waiting for a tool'],['Prefix','Keys and values for 40,000 tokens'],['Tool estimate',fmt(g)+' s']],
+ 'The model can serve other jobs while tests run. Its key and value tensors, or KV, store computations for earlier tokens. Keeping this shared beginning, called the prefix, can save work when A resumes.','compute'],
+ ['Weigh length against free space',[
+ ['Length factor','40,000 ÷ 20,000 = 2'],['KV occupancy',u+'%'],['Space left',free+'%'],['Space factor','max(0.3, '+fmt(free/100)+') = '+fmt(scale)]],
+ 'Equation 7 protects longer inputs for longer and shortens protection when memory fills up. The pool has '+free+'% free space. The rule sets a floor of 0.3, so the space factor is '+fmt(scale)+'.','compute'],
+ ['Set the protection deadline',[
+ ['Expected gap',fmt(g)+' s'],['Duration',fmt(g)+' × 2 × '+fmt(scale)+' = '+fmt(life)+' s'],['Expiry','4 + '+fmt(life)+' = '+fmt(end)+' s'],['Effect','Changes eviction priority']],
+ 'Multiply the estimated tool duration by both factors. Protection expires at '+fmt(end)+' s. Expiry only changes the order in which entries can lose space. The cache manager can still keep the entry.','decision'],
+ ['Calculate the return event',[
+ ['Recorded gap',fmt(a)+' s, visible only to simulator'],['Return time','4 + '+fmt(a)+' = '+fmt(ret)+' s'],['Space needed',p?'Once at 5.5 s':'No'],['Event order',order]],
+ 'The simulator now uses the recorded tool duration of '+fmt(a)+' s. Adding it to the first finish time makes A ready to return at '+fmt(ret)+' s. In this example, a return takes priority if both events coincide.','compute'],
+ ['Reclaim space only on demand',[
+ ['At 5.5 s',order],['Action',recovery],['KV on return',evicted?'Missing':'Available']],
+ !p?'No other request needs space. A keeps its prefix even if protection has already expired. Turn on pressure at 5.5 s and leave the other inputs unchanged to see whether eviction occurs.':
+ early?'A returns before the request for space or at the same instant. We assume A now uses its prefix, so the cache manager looks elsewhere for an idle entry to reclaim.':
+ evicted?'At 5.5 s another job needs space. A has lost protection and the other idle job, B, is still protected. The manager evicts A first. If there were no pressure, it could keep both.':
+ 'At 5.5 s both A and B are protected. The manager can still evict a protected entry if it has to. Assume keeping B has less value, so the manager evicts B and retains A.','decision'],
+ ['Learn from the completed tool',[
+ ['Previous guess',fmt(g)+' s'],['Observed gap',fmt(a)+' s'],['Update','0.8 × '+fmt(g)+' + 0.2 × '+fmt(a)],['Next estimate',fmt(nextEst,3)+' s']],
+ 'Only after the tool returns can the policy observe its duration. The rule in Appendix F gives 80% weight to the old estimate and 20% to this observation. It will use '+fmt(nextEst,3)+' s for the next prediction.','compute'],
+ ['Prepare the second call',[
+ ['Return',fmt(ret)+' s'],['Prefix',evicted?'Recompute':'Reuse saved KV'],['Extra time',evicted?'Assume 300 ms':'0 ms'],['Prefix ready',fmt(ready)+' s']],
+ 'Send A back to the same server. '+(evicted?'Assume rebuilding the missing prefix takes 0.3 s. The prefix is ready at '+fmt(ready)+' s.':'The prefix survives. A can reuse it immediately at '+fmt(ready)+' s.')+' Processing the new test output and generating a response still take time.','compute'],
+ ['Compare complete jobs',[
+ ['Example','Prefix ready at '+fmt(ready)+' s'],['Excluded','Further waiting and generation'],['Paper, Table 2','Fixed 2 s → learned tool gaps'],['Mean job time','2,534.3 s → 2,522.7 s']],
+ 'The example ends when the prefix is ready. The paper simulated each job through its final model call. In a separate test, changing the retention rule reduced mean job completion time by about 0.5%.','output'],
+ ['When does replay break down?',[
+ ['Recalculate','Queue delays, returns and hits'],['Hold fixed','Call lengths and tool records'],['New model','Pass tests or retry?'],['Check','Run both models on the same task']],
+ 'A change in cache policy can shift return times, which the simulator recomputes. But the old trace cannot tell us if a different model would fix the code on its first try. Run the new patch to find out.','limit']
  ];
 },
 'ShadowSched':function(v,r){
  const [bias,extra]=v,cur=100+bias,real=95+extra,error=Math.abs(bias);
  const valid=error<=8,select=valid&&cur>95,loss=valid?Math.max(0,select?real-100:100-real):null;
- const delta=n=>(n>0?'+':'')+n+' ms',rank=(x,y)=>x<y?'현행 우세':x===y?'동점':'후보 우세';
+ const delta=n=>(n>0?'+':'')+n+' ms',rank=(x,y)=>x<y?'Current policy wins':x===y?'Tie':'Candidate wins';
  return [
- ['한 요청을 어느 복제본에 보낼까?',[
- ['사용자 입력','같은 모델에 보낸 긴 질문'],['복제본 A','접두부 일치 · 대기 길음'],['복제본 B','접두부 불일치 · 대기 짧음'],['평가 지표','첫 토큰까지의 시간']],
- '사용자가 긴 질문을 보냅니다. A에는 입력 일부가 캐시되어 있지만 대기열이 깁니다. B는 한가하지만 입력을 처음부터 읽어야 합니다. 어느 쪽이 첫 토큰을 더 빨리 돌려줄까요?','input'],
- ['운영 중인 정책의 기록을 모은다',[
- ['게이트웨이','도착 시각과 요청 길이'],['접두부 정보','익명화한 입력의 일치 관계'],['엔진 기록','출력 길이와 실제 지연'],['가상 기준값','현행 평균 100 ms']],
- '게이트웨이는 요청 순서와 길이, 같은 접두부를 공유하는 관계를 기록합니다. 첫 토큰까지 걸린 시간은 TTFT라고 부릅니다. 이후 계산에서는 현행 정책의 평균을 100밀리초로 둡니다.','input'],
- ['과거 요청으로 후보를 추린다',[
- ['바꿀 항목','접두부 일치와 대기 부하의 비중'],['반복 작업','같은 기록을 CPU에서 재생'],['논문 그림 17','212개 설정 → 1개 후보'],['다음 단계','새로 들어오는 요청으로 검증']],
- '접두부 일치에 가중치를 더 주면 A가, 대기에 더 큰 벌점을 주면 B가 유리해질 수 있습니다. 논문에서는 과거 요청으로 설정 212개를 시험한 뒤 가장 유망한 한 개를 골랐습니다.','compute'],
- ['같은 요청을 두 가상 환경에 보낸다',[
- ['실제 서버','현행 정책으로 사용자에게 응답'],['가상 환경 1','현행 정책 재현'],['가상 환경 2','후보 정책 시험'],['상태 갱신','각자 대기열과 KV를 갱신']],
- '실제 응답은 계속 현행 서버가 만듭니다. 도착한 요청의 사본을 두 가상 환경에도 보냅니다. 서로 다른 결정을 내리면 그다음 요청이 보는 대기열과 캐시 상태도 달라집니다.','compute'],
- ['현행 정책부터 실측과 맞춰 본다',[
- ['현행 실측 가정','100 ms'],['모형 편차',delta(bias)],['현행 모의',cur+' ms'],['절대 오차',error+' ms']],
- '모형을 믿어도 되는지 먼저 확인합니다. 현행 정책을 모의 실행한 값은 '+cur+'밀리초입니다. 실측으로 둔 100밀리초와 비교하면 절대 오차는 '+error+'밀리초입니다. 후보의 결과는 아직 쓰지 않습니다.','compute'],
- ['6시간의 오차가 기준 안에 드는가?',[
- ['평가 구간','5분씩 72개 구간'],['구간별 오차','모두 '+error+'%로 가정'],['평균 기준','8% 이하'],['판정',valid?'통과':'모형 보정 필요']],
- '5분마다 구한 평균 지연의 절대 백분율 오차를 6시간 동안 평균합니다. 여기서는 72개 구간의 오차가 모두 '+error+'%라고 둡니다. '+(valid?'8% 이하이므로 후보 비교로 넘어갑니다.':'8%를 넘으므로 실제 절차는 추천을 멈추고 모형을 보정합니다.'),'decision'],
- ['두 정책의 모의 결과를 비교한다',[
- ['현행 모의',cur+' ms'],['후보 모의','95 ms'],['후보 − 현행',delta(95-cur)],['추천',!valid?'보류':select?'후보를 실험 대상으로 추천':'현행 유지']],
- !valid?'모의값만 나란히 놓으면 현행은 '+cur+'밀리초, 후보는 95밀리초입니다. 앞 단계에서 정확도 검사를 통과하지 못했으므로 순위에 따라 배포하지 않습니다. 이후 비교는 진단용입니다.':
- '현행 모의값 '+cur+'밀리초와 후보 모의값 95밀리초를 비교합니다. '+(select?'후보가 '+(cur-95)+'밀리초 더 빨라 시험 대상으로 추천합니다. 그래도 실제 트래픽을 넘기기 전에는 추가 검증이 필요합니다.':'후보가 더 빠르다는 근거가 없어 현행을 유지합니다. 이때 실제로 더 빠른 후보를 놓칠 수도 있습니다.'),'decision'],
- ['추천할 때 몰랐던 후보 비용을 연다',[
- ['후보 모의','95 ms'],['가정한 오차',delta(extra)],['후보 참값 가정',real+' ms'],['실제 순위 가정',rank(100,real)]],
- '이제 검증을 위해서만 후보의 숨은 비용을 공개합니다. 실제 후보 지연을 '+real+'밀리초라고 가정하면 현행 100밀리초와 직접 비교할 수 있습니다. 이 숫자는 논문에서 관측된 지연과 구분해야 합니다.','compute'],
- ['예제 판정과 최선 대비 손실',[
- ['모의 순위',rank(cur,95)],['가정한 순위',rank(100,real)],['결정',!valid?'추천 보류':select?'후보 선택':'현행 유지'],['최선 대비 손실',valid?loss+' ms':'보류로 계산하지 않음']],
- !valid?'모형 오차가 커서 추천 자체를 보류했습니다. 이 상태에서는 정책을 선택한 데 따른 손실을 계산하지 않습니다. 현행 모형의 편차를 0으로 바꾸고 후보의 숨은 비용만 남겨 보세요.':
- '모의실험의 추천에 따라 '+(select?'후보':'현행')+'를 고를 때, 최선의 선택과 비교한 차이는 '+loss+'밀리초입니다. '+(loss?'현행의 오차 검사를 통과해도 후보의 누락 비용은 알 수 없으므로 순위가 틀릴 수 있습니다.':'이번에는 손실이 없습니다. 현행 편차를 0으로 놓고 후보의 숨은 비용을 5밀리초보다 크게 올려 보세요.'),'output'],
- ['별도 실측에서 확인한 후보의 효과',[
- ['논문 그림 17','Qwen-Plus short'],['12시간 모의','평균 11% · p90 25% 감소'],['24시간 실험','현행 2개 · 후보 2개 클러스터'],['실측 TTFT','평균 13% · p90 27% 감소']],
- '앞의 가상 예제와 별개로 논문에서는 엔지니어가 비슷한 규모의 클러스터 네 개를 두 그룹으로 나눴습니다. 후보를 실제로 적용한 그룹은 평균 지연이 13%, 90백분위 지연이 27% 줄었습니다.','output'],
- ['부하가 몰리는 구간을 따로 본다',[
- ['논문 그림 21','별도 모델 Qwen3.8-Max'],['KV 저장 실패','5~17%'],['급증 구간 오차','보정 뒤에도 48%'],['추가 검증','혼잡 시간과 전체 시간 분리']],
- '다른 모델에서는 캐시 저장 실패로 재계산이 몰리며 대기열이 길어졌습니다. 모형을 보정해도 급증 구간의 오차는 48%였습니다. 전체 평균이 양호해도 혼잡한 시간대를 따로 확인해야 합니다.','limit']
+ ['Which copy should answer?',[
+ ['Input','A long question about a contract'],['Replica A','Matching prefix, long queue'],['Replica B','No prefix match, short queue'],['Metric','Time to first token']],
+ 'A replica is a server running a copy of the same model. Replica A has read part of the contract but has a long queue. B can start sooner but must read the entire input. Which one returns the first token sooner?','input'],
+ ['Record live traffic',[
+ ['Gateway','Arrival times and request lengths'],['Prefix matches','Anonymized overlap between inputs'],['Engine','Output lengths and observed delays'],['Example baseline','Current mean of 100 ms']],
+ 'The gateway records arrivals, lengths and which inputs share a prefix. Time to first token, or TTFT, measures how long a user waits for the reply to begin. Assume the current policy averages 100 milliseconds.','input'],
+ ['Shortlist a policy offline',[
+ ['Adjust','Weight of prefix hits and load'],['Replay','Same past traffic on CPUs'],['Paper, Fig. 17','212 settings → 1 candidate'],['Next','Check on new arrivals']],
+ 'A router that values a matching prefix might pick A. A router that penalizes waiting might pick B. In Figure 17 the authors replayed past traffic under 212 settings and kept one candidate for live validation.','compute'],
+ ['Send copies to two simulations',[
+ ['Live server','Current router serves the user'],['Simulation 1','Current policy'],['Simulation 2','Candidate policy'],['State','Separate queues and cached prefixes']],
+ 'The live system still answers every user. A copy of each request also enters two simulations. Each simulated router updates its own queue and cache, so different choices today change what the next request sees.','compute'],
+ ['Check the current policy first',[
+ ['Assumed live','100 ms'],['Simulation bias',delta(bias)],['Simulated',cur+' ms'],['Absolute error',error+' ms']],
+ 'First check whether the simulator can reproduce the policy already running. It predicts '+cur+' ms for an observed value we set to 100 ms. The absolute error is '+error+' ms. No candidate measurements enter this check.','compute'],
+ ['Test six hours of predictions',[
+ ['Window','72 intervals of five minutes'],['Each error','Assume '+error+'% throughout'],['Mean threshold','At most 8%'],['Result',valid?'Pass':'Recalibrate']],
+ 'Average the absolute percentage error of each five-minute mean over six hours. We assume the same '+error+'% error in all 72 intervals. '+(valid?'That meets the 8% limit, so the comparison can proceed.':'That exceeds 8%, so engineers must recalibrate before recommending a change.'),'decision'],
+ ['Compare both simulated policies',[
+ ['Current',cur+' ms'],['Candidate','95 ms'],['Difference',delta(95-cur)],['Recommendation',!valid?'Withhold':select?'Test the candidate live':'Keep the current policy']],
+ !valid?'The estimates are '+cur+' ms for the current policy and 95 ms for the candidate. The accuracy check failed. Withhold the recommendation and use the following comparison only to diagnose the model.':
+ 'Compare the current estimate of '+cur+' ms with the candidate estimate of 95 ms. '+(select?'The candidate leads by '+(cur-95)+' ms. Recommend a limited trial to verify the gain before moving all live traffic.':'The candidate has no predicted advantage. Keep the current policy, even though this could miss a faster option.'),'decision'],
+ ['Reveal the hidden candidate cost',[
+ ['Simulated','95 ms'],['Assumed offset',delta(extra)],['Hypothetical','Candidate takes '+real+' ms'],['True ranking',rank(100,real)]],
+ 'We now reveal a value the router could not see. Suppose the candidate actually takes '+real+' ms. Compare it with the current 100 ms. This is an assumed outcome for the example, separate from the published trial.','compute'],
+ ['What did the choice cost?',[
+ ['Predicted order',rank(cur,95)],['Assumed order',rank(100,real)],['Decision',!valid?'Withhold':select?'Choose candidate':'Keep current policy'],['Loss vs. best',valid?loss+' ms':'No decision to evaluate']],
+ !valid?'The accuracy test blocked a recommendation, so there is no decision loss to report. Set the bias of the current policy to zero and leave the candidate offset unchanged to test its effect alone.':
+ 'Following the recommendation selects the '+(select?'candidate':'current policy')+'. The gap to the fastest option is '+loss+' ms. '+(loss?'Even a good match for the current router can hide an error in the estimate for the candidate.':'Try a zero bias for the current policy and a candidate offset above 5 ms to reverse the ranking.'),'output'],
+ ['A separate live trial',[
+ ['Paper, Fig. 17','Qwen-Plus short'],['12 h simulation','Mean down 11%, p90 down 25%'],['24 h trial','Two clusters per policy'],['Live TTFT','Mean down 13%, p90 down 27%']],
+ 'In a separate live trial, engineers split four similar clusters into two groups. The candidate reduced mean time to first token by 13% and its 90th percentile, the delay met by nine out of ten requests, by 27%.','output'],
+ ['Inspect bursts separately',[
+ ['Paper, Fig. 21','Different model, Qwen3.8-Max'],['Cache writes','5–17% failed'],['Burst error','48% even after calibration'],['Test','Separate peak and full-window error']],
+ 'On another model, failed cache writes triggered extra computation and a growing queue. Even after calibration, the simulator missed the size of the spike by 48%. A good average over six hours can hide a short burst.','limit']
  ];
 },
 'RSI-Scale':function(v,r){
  const [a,b,q]=v,low=Math.min(a,b),score=(low<100?low:Math.sqrt(a*b))/100,pass=low>=100&&score>1;
  const shown=fmt(score,3),change=q-80;
  return [
- ['작업이 몰릴 때 어떤 규칙을 쓸까?',[
- ['요청 예시','코드 수정안 여러 개 생성'],['공유한 입력','같은 문제와 저장소 설명'],['분기 이후','각자 다른 테스트 호출'],['목표','초당 출력 토큰 수 증가']],
- '같은 문제의 풀이를 여러 개 생성합니다. 처음에는 긴 입력을 공유하지만 곧 서로 다른 테스트를 부릅니다. 돌아오는 시각도 제각각이니, 새 작업을 몇 개 더 받아도 될지 계속 판단해야 합니다.','input'],
- ['실제 요청을 처리하며 상태를 남긴다',[
- ['관측','대기열, KV 여유, 복제본 부하'],['입장과 배정','예시 세션 1 → 복제본 R2'],['서버 역할','입력 처리 또는 토큰 생성'],['기록','관측값과 실제 배정, 종료']],
- '현재 정책은 대기열을 보고 어떤 작업을 받아 어느 복제본에 보낼지 정합니다. 여기서는 세션 1을 R2에 보냅니다. 실행기는 나중에 정책이 바뀔 때를 대비해 실제 배정 내역을 기록합니다.','compute'],
- ['실행과 규칙 수정을 병행한다',[
- ['빠른 조정','4~5초마다 동시 실행 수 조절'],['별도 탐색','문제가 된 실행 기록 분석'],['규칙 변경 예','KV 부족 시 짧은 입력 우선'],['산출물','시험할 새 정책 코드']],
- '실제 요청을 처리하는 동안 별도의 언어 모델이 진단 기록을 보고 정책 코드를 수정합니다. 예컨대 캐시가 넉넉하면 긴 입력부터 받고, 공간이 부족해지면 짧은 입력을 먼저 받도록 바꿉니다.','compute'],
- ['같은 작업을 두 순서로 재생한다',[
- ['고정하는 것','호출 의존성과 입출력 길이'],['바꾸는 것','작업 도착 순서와 정책'],['시뮬레이터','CPU에서 대기와 KV 갱신'],['비교 대상','각 순서의 기준 정책과 후보']],
- '후보가 우연히 유리한 요청 순서를 만났을 수도 있습니다. 같은 작업을 두 순서로 바꿔 재생하되, 한 작업 안에서는 테스트가 끝나야 다음 호출을 시작할 수 있다는 제약을 그대로 지킵니다.','compute'],
- ['쉬운 호출만 처리하지 않았을까?',[
- ['검사 대상','모든 입력 순서'],['정상 상태','준비된 대기 호출 ≥ 복제본 수'],['실행 제약','시간 제한과 유효한 배정'],['예시 가정','모두 통과']],
- '비싼 작업을 계속 미룬 채 가벼운 호출만 돌리면 처리율이 높아 보일 수 있습니다. 그래서 충분한 대기 부하와 실행 제약을 먼저 확인합니다. 여기서는 두 순서 모두 이 검사를 통과했다고 둡니다.','decision'],
- ['기준 대비 출력 처리율을 계산한다',[
- ['기준 예시','각 순서 1,000토큰/초'],['순서 A',fmt(a*10)+' ÷ 1,000 = '+fmt(a/100)],['순서 B',fmt(b*10)+' ÷ 1,000 = '+fmt(b/100)],['가장 낮은 비율',fmt(low/100)]],
- '준비 구간이 끝나면 같은 시간 동안 생성된 토큰을 셉니다. 설명을 위해 기준을 각각 초당 천 토큰으로 둡니다. 후보는 첫 순서에서 기준의 '+a+'%, 둘째에서 '+b+'%를 처리합니다.','compute'],
- ['한 순서의 손해를 평균으로 덮지 않는다',[
- ['최솟값',fmt(low/100)],['식 1의 분기',low<100?'1 미만 → 최솟값':'모두 1 이상 → 기하평균'],['계산',low<100?'min('+fmt(a/100)+', '+fmt(b/100)+')':'√('+fmt(a/100)+' × '+fmt(b/100)+')'],['후보 점수',shown]],
- low<100?'두 순서 중 적어도 한쪽은 기준보다 느립니다. 논문 식 1에 따라 낮은 쪽의 비율 '+shown+'을 그대로 점수로 씁니다. 다른 순서가 훨씬 빠르더라도 이 하락을 상쇄할 수 없습니다.':
- '두 순서 모두 기준을 지켰습니다. 이제 두 비율을 곱한 뒤 제곱근을 구하면 기하평균이 약 '+shown+'입니다. 한쪽에만 이득이 몰린 정책과 양쪽에서 고르게 개선한 정책을 비교할 때 쓰는 값입니다.','decision'],
- ['새 도착 순서에서도 이기는가?',[
- ['검증 입력','탐색에서 빼 둔 별도 순서'],['검증 비율 가정',a+'%와 '+b+'%로 동일'],['초기 최고점','1.000으로 가정'],['검증 결과',pass?'후보 통과':'기존 정책 유지']],
- '탐색을 마친 뒤에는 새 순서로 더 오래 시험합니다. 여기서는 새 순서에서도 같은 비율이 나왔다고 가정합니다. '+(pass?'모두 기준 이상이고 종합 점수도 1을 넘어 교체 준비에 들어갑니다.':low<100?'기준에 못 미친 순서가 있어서 기존 정책을 유지합니다.':'동점이면 바꾸지 않습니다. 초기 정책보다 점수가 엄격히 높아야 합니다.'),'decision'],
- ['실제 배정 기록으로 상태를 복원한다',[
- ['이번 후보',pass?'격리된 실행기에서 준비':'탈락 · 다음은 통과 시 절차'],['재생할 기록','세션 1을 R2에 배정'],['새 정책의 출력','버리고 실제 배정만 반영'],['실시간 시험','오류와 시간 초과 감시']],
- (pass?'후보를 격리된 실행기에 올립니다.':'이번 후보는 탈락했습니다. 통과했다면 어떻게 할까요?')+' 과거에 R2로 보낸 기록을 다시 입력해 새 정책의 상태를 만듭니다. 실시간 관측으로 이어서 시험하는 동안에도 새 결정은 버립니다.','compute'],
- ['진행 중인 세션은 어디에 남을까?',[
- ['가동 조건',pass?'동작 검사도 통과한다고 가정':'가정한 통과 절차만 설명'],['전환 시점','정책 호출과 호출 사이'],['세션 1','진행 중 호출과 다음 호출은 R2'],['문제 발생','이전 정책으로 복구']],
- (pass?'동작 검사도 통과했다고 가정합니다.':'통과한 후보의 전환 과정을 살펴봅시다.')+' 실행기들이 같은 경계에서 정책을 바꿉니다. 이미 R2에서 실행 중인 호출은 끝까지 두고, 다음 한 번도 R2로 보내 접두부를 재사용합니다.','decision'],
- ['처리량이 늘어도 정답이 늘까?',[
- ['처리량 판정',pass?'후보 통과':'후보 탈락'],['현행 정답 가정','80건 / 100건'],['후보 정답 가정',q+'건 / 100건'],['후보 − 현행',(change>0?'+':'')+change+'건']],
- '예제의 처리량 판정은 '+(pass?'통과':'탈락')+'입니다. 같은 100건을 별도로 채점하면 마감 안에 맞힌 답은 현행 80건, 후보 '+q+'건이라고 가정합니다. 정답 수 슬라이더를 움직여도 처리량 점수는 그대로입니다.','output'],
- ['논문에서 실제로 측정한 범위',[
- ['부록 표 5','같은 게이트웨이 · 64노드'],['초기 정책 고정','12,437토큰/초'],['정책 갱신','18,170토큰/초'],['추가 검증','전체 작업의 정답과 마감']],
- '논문의 실제 64노드 실험에서 정책을 갱신하면 초당 출력 토큰이 46.1% 늘었습니다. 이 결과만으로 정답이 얼마나 늘었는지는 알 수 없습니다. 거절되거나 늦은 작업까지 포함해 다시 채점해야 합니다.','limit']
+ ['How should we handle a burst?',[
+ ['Example','Generate several code solutions'],['Shared input','Problem and repository notes'],['Later steps','Separate tests and tool calls'],['Goal','Generate more tokens per second']],
+ 'Several agents try to solve the same coding task. They start with the same long prompt but run different tests and return at different times. How many new jobs can the system admit while keeping room for returning agents?','input'],
+ ['Record live decisions',[
+ ['Observe','Queue, cache space and server load'],['Place','Session 1 → replica R2'],['Server role','Read prompts or generate tokens'],['Log','Observation, placement, completion']],
+ 'The current policy picks jobs from a queue and sends each to a replica, a server running a copy of the model. Session 1 goes to R2. The runtime records the actual placement so a future policy can reconstruct its state.','compute'],
+ ['Revise code while serving requests',[
+ ['Fast control','Adjust concurrency every 4–5 s'],['Policy search','Inspect diagnostic logs'],['Possible change','Short inputs first under pressure'],['Output','New scheduling code to test']],
+ 'While the current policy serves requests, a separate language model reads diagnostics and revises the code. One candidate favors long prompts when memory is plentiful and short ones when the key and value cache fills up.','compute'],
+ ['Replay two arrival orders',[
+ ['Fixed','Call dependencies and token counts'],['Changed','Arrival order and policy'],['CPU simulation','Update queues and cached prefixes'],['Baseline','Same order under a fixed policy']],
+ 'A policy can look fast because it got lucky with the arrival order. Replay the same tasks in two orders. Inside each task, preserve dependencies so the next model call still waits for the test result.','compute'],
+ ['Did the policy avoid hard work?',[
+ ['Check','Every arrival order'],['Steady state','Ready calls ≥ number of replicas'],['Constraints','Valid decisions and time limits'],['Example','Assume all checks pass']],
+ 'A policy could look efficient by delaying expensive work. Before scoring it, check that enough runnable calls remain queued and that its decisions respect the execution rules. Here we assume both orders pass.','decision'],
+ ['Normalize the two output rates',[
+ ['Example baseline','1,000 tokens per second per order'],['Order A',fmt(a*10)+' ÷ 1,000 = '+fmt(a/100)],['Order B',fmt(b*10)+' ÷ 1,000 = '+fmt(b/100)],['Worst ratio',fmt(low/100)]],
+ 'After warmup, count output tokens over the same time window. Suppose the baseline emits 1,000 tokens per second in each order. The candidate reaches '+a+'% of that rate in order A and '+b+'% in order B.','compute'],
+ ['Can a gain hide a slowdown?',[
+ ['Minimum',fmt(low/100)],['Equation 1',low<100?'Below 1 → minimum':'Both at least 1 → geometric mean'],['Calculation',low<100?'min('+fmt(a/100)+', '+fmt(b/100)+')':'√('+fmt(a/100)+' × '+fmt(b/100)+')'],['Score',shown]],
+ low<100?'At least one order ran slower than the baseline. Equation 1 takes the lower ratio, '+shown+', as the entire score. A large improvement in the other order cannot compensate for this slowdown.':
+ 'Both orders meet the baseline. Multiply their ratios and take the square root. This gives a geometric mean of about '+shown+', a way to reward gains that hold up across both arrival orders.','decision'],
+ ['Validate on unseen orders',[
+ ['Fresh data','Orders held out during search'],['Assume ratios',a+'% and '+b+'% again'],['Best seed','Assume a score of 1.000'],['Result',pass?'Candidate passes':'Keep current policy']],
+ 'Test the frozen candidate on fresh orders for longer. Suppose the ratios stay the same. '+(pass?'Both meet the baseline and the combined score beats 1, so the candidate can prepare for a switch.':low<100?'One order fell below the baseline, so the current policy stays in service.':'A tie is insufficient. The candidate must strictly beat the initial score.'),'decision'],
+ ['Rebuild the state from the log',[
+ ['Status',pass?'Start an isolated instance':'Rejected. See the pass path below.'],['Replay','Session 1 went to R2'],['Candidate output','Discard its new decisions'],['Live check','Watch for errors and timeouts']],
+ (pass?'Start an isolated copy of the candidate.':'The candidate failed. Consider what a passing policy would do.')+' Feed it the real placement on R2 to rebuild its state. Then give it live observations while ignoring its routing decisions.','compute'],
+ ['Keep active sessions in place',[
+ ['Requirement',pass?'Assume runtime checks pass':'Illustrating a passing policy only'],['Switch','Between policy calls'],['Session 1','Current and next calls stay on R2'],['If it fails','Restore the previous policy']],
+ (pass?'Assume the runtime checks also pass.':'Only a passing candidate reaches a live switch.')+' All routers switch together between decisions. An active call finishes on R2. Its next call also stays there to reuse the cached prefix.','decision'],
+ ['Does throughput predict quality?',[
+ ['Throughput test',pass?'Pass':'Fail'],['Current policy','80 of 100 on time and correct'],['Candidate',q+' of 100 on time and correct'],['Difference',(change>0?'+':'')+change+' tasks']],
+ 'The throughput test gives a '+(pass?'pass':'failure')+'. Separately, assume 80 timely correct answers for the current policy and '+q+' for the candidate out of 100 arrivals. Move the answer slider. The throughput score stays the same.','output'],
+ ['What did the paper measure?',[
+ ['Appendix Table 5','Same gateway, 64 nodes'],['Fixed policy','12,437 tokens per second'],['Live updates','18,170 tokens per second'],['Next test','Grade every arrival by its deadline']],
+ 'In the reported 64-node experiment, live updates raised output tokens per second by 46.1%. That rate alone cannot tell us how many more answers were correct. Grade all arrivals, including late and rejected tasks.','limit']
  ];
 }
 });

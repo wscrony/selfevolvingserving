@@ -1,1884 +1,2465 @@
-# 에이전트 서빙 강의 대본
+# Agentic AI serving
 
-기본 입력과 1배속에 맞춘 자막이다. 각 주제에서 입력을 바꾸면 화면의 수치, 대사와 총시간도 바뀐다. 부록은 별도 시간축을 쓴다.
+This transcript follows the default examples at normal speed. Changing an input updates the on-screen calculations, captions and timing. The optional appendix starts on its own clock.
 
-## 00:00　전체 흐름 · 한 요청이 답으로 돌아오기까지
+## 00:00 · One request · What happens while an agent waits?
 
-한 번의 공간 압박과 대체 가능한 다른 캐시를 가정한 설명용 예입니다. 첫 호출 중이거나 이미 복귀한 요청은 밀어내지 않습니다. 같은 시각이면 복귀부터 처리합니다. 보호 종료와 압박이 같을 때는 보호가 먼저 끝납니다.
+This is a teaching example. Bob’s request can arrive at 5.5 seconds. Only idle state can be reclaimed. A return at that instant takes precedence. Protection ending at that instant no longer applies. Another cache can be used if A is protected.
 
-### 00:00　의뢰부터 검증까지
+### 00:00 · Why does a tool call matter?
 
-- **사용자 요청**　빈 목록의 평균을 0으로 처리
-- **검증 조건**　mean([]) = 0, mean([2,4]) = 3
-- **서비스 목표**　7.1초 안에 두 테스트 통과
+**Teaching example · Assumed inputs**
 
-빈 목록을 넣으면 멈추는 평균 함수를 고쳐 달라는 요청이 왔습니다. 코드가 바뀌고 시험 결과가 돌아오는 과정을 따라가겠습니다. 마지막에는 답이 맞았는지와 시간을 지켰는지를 함께 봅니다.
+- **Goal** · Check invoice against order 42
+- **Inputs** · $120 invoice and an order ID
+- **Success** · Correct reply by 7.1 s
 
-### 00:17　입력과 성공 기준
+Alice handles invoices. Before paying $120, she asks an AI assistant to check what the company agreed to pay. The assistant must look up the purchase order. Another user, Bob, may need the same server while it waits. Can that delay Alice’s answer?
 
-- **코드**　return sum(xs) / len(xs)
-- **입력**　xs = [] → 0 / 0
-- **기대 출력**　오류 대신 숫자 0
+### 00:20 · What can Alice’s agent see?
 
-모델에 전달하는 것은 오류 설명과 현재 코드, 그리고 두 가지 테스트입니다. 빈 목록에서는 분모가 0입니다. 그 경우만 고치고 일반 목록의 평균은 그대로 보존해야 합니다.
+**Teaching example · Assumed inputs**
 
-### 00:33　첫 모델 호출
+- **User A** · Alice, an accounts clerk
+- **Invoice** · $120, linked to order 42
+- **Missing input** · The approved order amount
+- **Time limit** · 7.1 s from the initial request
 
-- **생성한 코드**　if not xs: return 0
-- **검증 요청**　run_tests(patch)
-- **모델 실행**　0 → 4초
+An agent is a program that calls a model, uses tools and then calls the model again. Alice supplied the invoice. The approved amount is still in a database, so a model cannot yet say whether the two match.
 
-모델은 빈 목록을 먼저 검사하는 한 줄을 제안합니다. 답변을 바로 보내면 회귀 오류를 확인할 수 없습니다. 4초에 첫 호출이 끝나면 패치와 테스트 이름을 도구에 넘깁니다.
+### 00:36 · The model asks for a record
 
-### 00:48　도구 호출과 대기
+**Teaching example · Assumed inputs**
 
-- **도구 입력**　패치와 테스트 2개
-- **실행 시간**　2초
-- **예정 복귀**　4초 + 2초 = 6초
+- **Model input** · Invoice and Alice’s question
+- **Model output** · Look up purchase order 42
+- **Time on GPU** · 0 to 4 s
 
-테스트 중에는 이 요청이 모델을 쓰지 않습니다. 하지만 이전 토큰을 처리하며 만든 키와 값, 즉 KV 캐시는 GPU 메모리를 계속 차지합니다. 같은 도구라도 첫 호출이 늦어지면 복귀 시각도 밀립니다.
+A graphics processor, or GPU, runs the model. At 4 seconds the model asks the agent to fetch order 42. That output is an instruction to a tool. Alice is still waiting for the answer.
 
-### 01:07　캐시 보호와 공간 회수
+### 00:51 · The server can serve Bob
 
-- **보호 기한**　4초 + 1.2초 = 5.2초
-- **공간 압박**　없음
-- **복귀 직전**　접두부가 남아 있음
+**Teaching example · Assumed inputs**
 
-공간이 충분합니다. 우선 보호 기간이 끝나더라도 그 순간 캐시를 지우지는 않습니다. 보호 기한과 실제 축출 시각을 구별해야 합니다.
+- **Tool input** · Order ID 42
+- **Lookup time** · 2 s
+- **Return time** · 4 s + 2 s = 6 s
 
-### 01:19　테스트 결과로 재진입
+While the database looks up order 42, the GPU can work for Bob. It keeps Alice’s earlier calculations in memory, in a key–value or KV cache. We protect this cache for 1.2 seconds so the model can reuse its work when the order arrives.
 
-- **도구 출력**　빈 목록 0 · 일반 목록 3
-- **다시 처리할 시간**　0초
-- **다음 호출 준비**　6초 + 0초 = 6초
+### 01:09 · Keep or evict Alice’s cache?
 
-두 테스트가 모두 통과했습니다. 저장해 둔 접두부를 읽고 새 테스트 결과만 이어 붙이면 됩니다. 추가 복구 시간은 없습니다. 다음 모델 호출은 6초에 준비됩니다.
+**Teaching example · Assumed inputs**
 
-### 01:35　최종 응답과 판정
+- **Protection ends** · 4 s + 1.2 s = 5.2 s
+- **Bob needs space** · No
+- **Alice’s cache** · Still available
 
-- **응답**　빈 목록 수정 · 테스트 2건 통과
-- **완료**　6초 + 1초 = 7초
-- **판정**　7.1초 마감 · 성공
+Nobody needs the space. Alice’s cache can stay even after its protection expires. Eviction frees memory. It does not erase the invoice from the agent’s records.
 
-최종 설명을 작성하는 데 1초를 더 썼습니다. 7초에 정답을 돌려주었으므로 정답과 마감 두 조건을 모두 만족합니다. 위의 조건을 바꾸면 코드가 같아도 완료 시각이 어떻게 달라지는지 알 수 있습니다.
+### 01:23 · The database returns $100
 
-### 01:53　결정이 달라지는 세 곳
+**Teaching example · Assumed inputs**
 
-- **실행 전**　작업 순서, 모델, 장치 선택
-- **대기와 복귀**　문맥 보존, 전송, 실행 순서
-- **여러 작업 후**　정책 시험과 교체
+- **Tool output** · Order 42 was approved for $100
+- **Rebuild cost** · 0 s
+- **Model ready** · 6 s + 0 s = 6 s
 
-방금 본 요청을 세 부분으로 나눠 보겠습니다. 첫째는 실행할 모델과 장치를 고르는 일입니다. 둘째는 도구가 끝날 때까지 상태를 관리하는 일이고, 셋째는 누적 기록을 보고 정책 자체를 바꾸는 일입니다. 각 논문은 이 중 다른 지점을 다룹니다.
+Order 42 is for $100. The GPU still holds Alice’s state. It can reuse the earlier work and process just the new result. The final call can proceed at 6 seconds.
 
-### 02:16　5.5초에 누가 공간을 요청한다면?
+### 01:36 · What does Alice receive?
 
-- **복구 시간**　0초 → 0.3초
-- **처음부터 끝까지**　7.0초 → 7.3초
+**Teaching example · Assumed inputs**
 
-같은 코드와 테스트, 같은 7.1초 마감을 두고 5.5초의 메모리 압박만 바꿨습니다. 오른쪽은 캐시를 다시 계산하는 0.3초 때문에 마감을 넘깁니다. 정답만 채점하면 이 차이가 사라집니다.
+- **Reply** · Invoice exceeds order by $20
+- **Total time** · 6 s + 1 s = 7 s
+- **Deadline** · 7.1 s · met
 
-근거 자료 2쪽부터　
+The model compares $120 with $100 and reports a $20 discrepancy. We allow one second for this last call. At 7 seconds the answer is correct and meets the deadline. This is why we time the whole task.
 
-## 02:33　Murakkab · 도구는 CPU와 GPU 중 어디에서 돌릴까?
+### 01:53 · Where do the papers fit?
 
-그림 12의 배치 후보를 축소한 모의실험입니다. 코드 생성과 영상 처리는 병렬이고 영상 경로에서는 두 도구를 순서대로 실행한다고 가정합니다. 시간은 가상값입니다.
+**Our analysis**
 
-### 02:33　학생의 영상 풀이를 검증한다
+- **Before execution** · Choose steps, models and devices
+- **Between calls** · Keep, move or rebuild state
+- **Across requests** · Test and update decisions
 
-- **입력 1**　문제와 학생의 설명 영상
-- **입력 2**　응답 마감 30초
-- **장비**　GPU 최대 6장과 CPU
-- **원하는 결과**　모범 코드와 학생 풀이의 비교
+Alice’s request gives us three questions. Which model and device should handle each step? What should happen to cached state while a tool runs? When more logs arrive, should the server change the policy it uses?
 
-한 학생이 코딩 문제를 푸는 모습을 촬영했습니다. 영상에서 학생의 답을 읽고, 별도로 만든 모범 코드와 비교해 달라는 요청입니다. 사용할 수 있는 GPU는 최대 6장이고 마감은 30초입니다.
+### 02:10 · What if Bob needs space at 5.5 s?
 
-### 02:51　독립적인 두 경로를 동시에 시작한다
+**Our teaching example**
 
-- **코드 경로**　문제 → Gemma → 모범 코드
-- **영상 경로**　영상 → OmDet·Whisper → 풀이
-- **두 경로 합류**　모범 코드와 풀이를 대조
+- **Rebuild time** · 0 s → 0.3 s
+- **Total time** · 7.0 s → 7.3 s
 
-코드를 만들기 위해 학생의 영상 분석이 끝날 때까지 기다릴 필요가 없습니다. 두 경로를 동시에 시작하고 둘 다 끝나면 결과를 모아 학생이 어느 부분에서 다르게 풀었는지 검사합니다.
+Both runs return the same $20 discrepancy. Only the second run gives Bob the cache space. Rebuilding Alice’s context costs 0.3 seconds, enough to miss the 7.1-second deadline.
 
-### 03:07　장치별 처리 시간을 읽는다
+### 02:24 · The five serving layers
 
-- **코드 생성**　GPU 4장 · 20초
-- **OmDet 검출**　GPU 5초 · CPU 32초
-- **Whisper 음성**　GPU 4초 · CPU 14초
-- **최종 검증**　두 경로 합류 후 3초
+**Our analysis · Layer map**
 
-실제 시스템은 장치와 부하별 성능을 미리 측정합니다. 여기서는 시간을 가정하고, 영상에서 물체를 찾는 OmDet과 음성을 글로 바꾸는 Whisper를 차례로 실행한다고 두겠습니다.
+| Serving layer | CARTA | Murakkab | SymbioSys | AgentServeSim | ShadowSched | Relay R6 | RSI-Scale |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1  Workflow | Mask text | Plan steps | Plan steps | — | — | — | — |
+| 2  Control | Admit | Pick model | Pick model | Queue order | Pick server | Pick model | Route, admit |
+| 3  Runtime | Check prefix | — | — | — | — | — | — |
+| 4  KV state | Evict | — | — | Retain | — | Retain | — |
+| 5  Hardware | — | Size pool | — | — | — | — | GPU roles |
+| What changes | Predicted risk | Plan and pool | Task plan | Rule offline | Live weights | Estimates | Live code |
 
-### 03:23　두 도구가 GPU를 쓰면 얼마나 걸릴까?
+Start at the top with the work the agent asks for. Control selects requests and servers. The runtime executes the model. The cache holds prior work. Hardware supplies processors and memory. Read down CARTA’s column to see how a text edit reaches the cache.
 
-- **사용 GPU**　코드 4장 + 두 도구 각 1장
-- **영상 경로**　5 + 4 = 9초
-- **합류 시각**　더 늦은 코드가 끝나는 20초
-- **완료 시각**　20 + 3 = 23초
+### 02:45 · Related techniques
 
-영상 경로는 9초 만에 끝나지만 코드가 20초까지 걸립니다. 11초 동안 영상 결과가 기다린 뒤 마지막 검증을 마치면 23초입니다. 이 후보는 도구마다 GPU를 한 장씩 예약하므로 여섯 장을 요구합니다.
+**Our analysis · Layer map**
 
-### 03:41　음성 인식만 CPU로 옮긴다
+| Layer | SKILL-DISCO | CPU study | Mosaic | OasisKV | EvoRoute | ShadowPrefill | Tandem | Gateway |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1  Workflow | Skills | — | — | — | — | — | — | — |
+| 2  Control | — | Tool slots | — | — | Model | — | Queue | Model, site |
+| 3  Runtime | — | — | Attention | Selection | — | Prefill | Reorder | — |
+| 4  KV state | — | — | Split KV | Fetch KV | — | Warm KV | Reuse | Transfer |
+| 5  Hardware | — | Cores | CPU, GPU | — | — | — | — | — |
+| Key signal | History | Load | Heads | Query | Reward | Slack | Misses | Link speed |
 
-- **사용 GPU**　코드 4장 + 검출 1장
-- **영상 경로**　5 + 14 = 19초
-- **합류 시각**　max(20, 19) = 20초
-- **완료 시각**　23초
+Read across the KV state row. Mosaic splits stored data across processors. OasisKV fetches selected blocks. ShadowPrefill prepares state before a possible switch. They touch the same resource for different reasons. Select a paper name to follow its example.
 
-Whisper를 CPU에 맡기면 영상 경로가 19초 걸립니다. 코드가 끝날 때까지 음성 처리도 끝나므로 GPU를 한 장 덜 쓰고도 완료 시간은 23초입니다. 두 경로의 길이를 비교해 보세요.
+See slide 2 in the evidence deck.  [CARTA](https://arxiv.org/abs/2612.14381v1) · [Murakkab](https://www.usenix.org/system/files/osdi26-chaudhry.pdf) · [SymbioSys](https://arxiv.org/abs/2612.32668v2) · [AgentServeSim](https://arxiv.org/abs/2606.09613v3) · [ShadowSched](https://arxiv.org/abs/2612.14428v1) · [RSI-Scale](https://arxiv.org/abs/2612.40527v1) · [SKILL-DISCO](https://aclanthology.org/2026.findings-emnlp.2260.pdf) · [Agent workloads](https://arxiv.org/abs/2609.19947) · [Mosaic](https://arxiv.org/abs/2605.07719v3) · [OasisKV](https://arxiv.org/abs/2608.08097v2) · [EvoRoute](https://arxiv.org/abs/2601.02695) · [SHADOWPREFILL](https://arxiv.org/abs/2611.13176) · [Tandem](https://arxiv.org/abs/2612.14344) · [Gateway](https://arxiv.org/abs/2609.06940)
 
-### 03:59　검출만 CPU로 옮기면 다를까?
+## 03:07 · Murakkab · Which tool can move to the CPU?
 
-- **사용 GPU**　코드 4장 + 음성 1장
-- **영상 경로**　32 + 4 = 36초
-- **합류 시각**　max(20, 36) = 36초
-- **완료 시각**　39초
+This small version of Figure 12 uses assumed times. Code generation runs alongside video analysis. Detection and transcription run in sequence on the video path.
 
-이번에는 Whisper를 GPU에 두고 OmDet을 CPU에서 실행합니다. 앞 후보와 같은 다섯 장을 쓰며 완료 시간은 39초입니다. 앞의 23초와 비교하면 어떤 경로가 더 오래 걸리는지 알 수 있습니다.
+### 03:07 · Where should the tools run?
 
-### 04:18　모든 영상 처리를 CPU에 맡긴다
+**Our teaching scenario**
 
-- **사용 GPU**　코드 생성용 4장
-- **영상 경로**　32 + 14 = 46초
-- **합류 시각**　max(20, 46) = 46초
-- **검증 포함**　49초 · 시간 초과
+- **Input** · A video and a problem
+- **Decision** · Place each tool
+- **Output** · A plan within the deadline
 
-GPU를 한 장 더 아끼려면 검출과 음성 인식을 모두 CPU로 보내야 합니다. 두 경로가 모두 27초 안에 끝나야 검증할 3초가 남습니다. 이 후보는 마감보다 19초 늦습니다.
+A teacher uploads a student’s video solution. The service must read the code, hear the explanation and check both against a reference. Graphics processors (GPUs) are scarce. Can the central processor (CPU) do some of this work in time?
 
-### 04:34　장치 한도와 마감을 함께 검사한다
+### 03:26 · Check a student’s solution
 
-- **모두 GPU**　6장 · 23초 · 통과
-- **음성만 CPU**　5장 · 23초 · 통과
-- **검출만 CPU**　5장 · 39초 · 시간 초과
-- **모두 CPU**　4장 · 49초 · 시간 초과
+**Our example · Paper method**
 
-GPU가 6장 이하이고 완료 시간이 30초 이하여야 합니다. 두 기준을 함께 통과한 후보는 2개입니다. 장치만 적게 쓰거나 가장 빨리 끝난다는 이유로는 선택할 수 없습니다.
+- **Input** · Problem and a video explanation
+- **Deadline** · 30 seconds
+- **Hardware** · Up to 6 GPUs and a CPU
+- **Output** · Compare student and reference code
 
-### 04:50　실행할 배치 한 가지를 고른다
+A teacher wants to check a student’s video against reference code. In this example Murakkab decides which video tools can run on the CPU while the service checks the answer within 30 seconds on at most 6 GPUs.
 
-- **비교 순서**　GPU 수가 적은 순
-- **GPU 수 동률**　더 빨리 끝나는 순
-- **배치**　음성만 CPU
-- **장치 내 최단**　23초
+### 03:42 · Start two independent branches
 
-이 예제는 통과한 후보 중 GPU를 가장 적게 쓰는 배치를 고릅니다. GPU 수가 같으면 먼저 끝나는 쪽을 택합니다. 최종 선택은 음성만 CPU 배치로 GPU 5장입니다.
+**Our example · Paper method**
 
-### 05:06　실제 서비스에서는 자원도 함께 정한다
+- **Code path** · Problem → Gemma → reference code
+- **Video path** · Video → detection and speech → text
+- **Join** · Compare both solutions
 
-- **논문의 입력**　정확도·요청량·장치별 성능
-- **공동 결정**　워크플로·모델·복제본 수
-- **요청 분배**　복제본별 전송 비율
-- **부하가 급증하면**　자동 증설과 조기 재계획
+The paper runs code generation and video analysis in parallel. The model can start writing the reference before the student’s words are available. The final check has to wait for both branches.
 
-논문의 최적화기는 여러 요청을 모아 품질과 지연을 지키는 배치와 자원 비용을 함께 고려합니다. 여기서 네 후보의 GPU 수를 비교한 것은 그중 장치 배정이 미치는 효과만 분리한 계산입니다.
+### 03:57 · Look up the cost of each task
 
-### 05:23　실행 계획과 예상 완료 시각을 읽는다
+**Our example · Paper method**
 
-- **OmDet**　GPU
-- **Whisper**　CPU
-- **두 경로 합류**　20초에 검증 시작
-- **비교 결과**　23초에 준비 · 여유 7초
+- **Reference code** · 4 GPUs · 20 s
+- **Object detection** · GPU 5 s · CPU 32 s
+- **Speech to text** · GPU 4 s · CPU 14 s
+- **Final check** · 3 s after both paths finish
 
-계획을 실행하면 영상에서 읽은 풀이와 모범 코드가 20초에 모두 준비됩니다. 검증까지 끝나면 마감까지 7초가 남습니다. 시뮬레이터는 배치와 시간만 계산하며 실제 영상은 채점하지 않습니다.
+Murakkab profiles each model on different devices. We use assumed times and run two video tools in sequence. OmDet finds objects and Whisper transcribes speech. The code path takes 20 seconds in all four trials.
 
-### 05:40　한 장을 줄여도 되는 조건은 무엇일까?
+### 04:14 · Give both tools a GPU
 
-- **논문 그림 12**　마감 30초 · 원래 6장
-- **실측 성공**　음성만 CPU로 옮겨 5장
-- **실측 실패**　두 도구 모두 CPU로 옮겨 4장
-- **추가 시험**　도구 시간이 달라질 때의 마감
+**Our example · Paper method**
 
-논문에서는 두 도구를 CPU로 옮기자 OmDet이 모든 코어를 써서 마감을 놓쳤습니다. 기본 사례에서 음성 인식만 14초에서 26초로 늘려 보세요. 이번에는 다섯 장으로도 30초 마감을 넘깁니다.
+- **GPUs needed** · 4 for code + 1 for each tool
+- **Video path** · 5 + 4 = 9 s
+- **Both ready** · Code finishes last at 20 s
+- **Total time** · 20 + 3 = 23 s
 
-### 05:58　음성 인식이 12초 더 걸린다면?
+With our timings, the video is ready after nine seconds. Its output waits another eleven seconds for the reference code. Adding three seconds for the comparison gives 23 seconds and uses six GPUs.
 
-- **음성만 CPU**　23초 → 34초
-- **선택한 GPU 수**　5장 → 6장
+### 04:29 · Move only speech to the CPU
 
-GPU 여섯 장과 30초 마감은 같습니다. 음성 인식이 26초로 늘면 음성만 CPU로 보낸 계획은 검출 5초와 검증 3초까지 34초가 걸립니다. 마감을 지키려면 두 도구를 모두 GPU로 돌려야 합니다.
+**Our example · Paper method**
 
-근거 자료 11쪽부터　[Murakkab](https://www.usenix.org/system/files/osdi26-chaudhry.pdf)
+- **GPUs needed** · 4 for code + 1 for detection
+- **Video path** · 5 + 14 = 19 s
+- **Both ready** · max(20, 19) = 20 s
+- **Total time** · 23 s
 
-## 06:16　SymbioSys · 작업 순서와 모델을 어떻게 함께 고를까?
+In our second trial, running Whisper on the CPU makes the video path take 19 seconds. It still finishes by the time the code is ready. We save one GPU and the total stays at 23 seconds.
 
-그림 8의 세 오프라인 후보 중 품질 기준을 만족하는 가장 빠른 계획을 고릅니다. 실제 LLM 계획 생성기를 대신한 설명용 비교입니다. 추가 대기와 점수 하락은 가정입니다.
+### 04:44 · Move only detection to the CPU
 
-### 06:16　어느 연구소가 먼저 문을 열었을까?
+**Our example · Paper method**
 
-- **예시 질문**　두 연구소의 개원 순서는?
-- **자료 A**　가상 연구소 가 · 1978년
-- **자료 B**　가상 연구소 나 · 1983년
-- **사용자 요구**　정확한 답을 빠르게 받기
+- **GPUs needed** · 4 for code + 1 for speech
+- **Video path** · 32 + 4 = 36 s
+- **Both ready** · max(20, 36) = 36 s
+- **Total time** · 39 s
 
-두 연구소의 개원 연도를 비교하는 가상의 질문입니다. 정답을 알려면 두 출처에서 연도를 각각 찾아야 합니다. 충분한 증거를 모으기 전에 검색을 멈추면 어떤 일이 생길지 살펴보겠습니다.
+Our third trial keeps Whisper on its GPU and moves OmDet to the CPU. This also uses five GPUs. The total is 39 seconds. Which tool moves matters because their CPU processing times can differ.
 
-### 06:33　먼저 좋은 풀이 절차를 학습한다
+### 05:00 · Run both tools on the CPU
 
-- **오프라인 입력**　앱별 학습 문제 20개
-- **초기 절차**　검색 → 문서 읽기 → 답변
-- **교사 모델**　정답과 실행 중간 결과 비교
-- **수정 예**　한쪽 근거가 없으면 추가 검색
+**Our example · Paper method**
 
-먼저 학습 문제를 풀고 오답을 낸 실행 기록을 살펴봅니다. 교사 모델은 두 번째 연도를 못 찾은 이유를 추적하고, 같은 유형의 질문에도 쓸 수 있도록 검색 조건을 고칩니다.
+- **GPUs needed** · Only the 4 used for code
+- **Video path** · 32 + 14 = 46 s
+- **Both ready** · max(20, 46) = 46 s
+- **With final check** · 49 s · late
 
-### 06:49　바꾼 절차를 여러 갈래로 비교한다
+The fourth trial leaves all four GPUs for code. To reserve three seconds for the final check, both branches must finish by 27 seconds. With the current timings, this plan misses it by 19 seconds.
 
-- **탐색 트리**　기존 절차에서 수정안 분기
-- **후보 평가**　평균 품질 상위 3개
-- **반복 확인**　후보별 2회 추가 실행
-- **첫 단계 출력**　3회 평균이 높은 절차와 지침
+### 05:15 · Apply both constraints
 
-한 수정안이 실패해도 다른 후보에서 검색을 이어 갈 수 있도록 편집 이력을 트리로 남깁니다. 상위 세 후보를 두 번씩 더 실행해 처음까지 세 번의 평균 점수가 가장 높은 절차를 남깁니다.
+**Our example · Paper method**
 
-### 07:05　모델이 붐비는 상황을 재현한다
+- **Both on GPU** · 6 GPUs · 23 s · fits
+- **Speech on CPU** · 5 GPUs · 23 s · fits
+- **Detector on CPU** · 5 GPUs · 39 s · late
+- **Both on CPU** · 4 GPUs · 49 s · late
 
-- **두 번째 학습**　실제 배경 요청 추가
-- **목표 지연 배율**　평시 · 약 2배 · 약 4배
-- **편집 대상**　절차·추론 강도·단계별 모델
-- **관찰 결과**　중간 답·품질·시간·비용
+In this exercise, a plan needs at most 6 GPUs and must finish within 30 seconds. Apply both tests to each row. We have 2 feasible options. The fastest plan may ask for hardware we do not have.
 
-이제 자주 쓰는 모델에 배경 요청을 넣어 혼잡을 만듭니다. 검색을 덜 하는 방법과 답변만 작은 모델로 옮기는 방법을 각각 시험하면서, 어느 변경에서 답의 근거가 사라지는지 기록합니다.
+### 05:31 · Pick a feasible placement
 
-### 07:22　같은 부하에서 세 후보를 평가한다
+**Our example · Paper method**
 
-- **대형 모델만**　39점 · 109초
-- **답변만 중형**　40점 · 22.8초
-- **중형과 조기 종료**　42점 · 16초
-- **비교 단위**　학습 문제 집합의 평균
+- **First priority** · Fewer GPUs
+- **Break ties** · Earlier completion
+- **Placement** · Speech on CPU
+- **Fastest allowed** · 23 s within the GPU budget
 
-논문 그림 8에서 대형 모델이 혼잡할 때 얻은 세 후보의 평균값입니다. 충분한 근거가 있으면 중형 모델도 답변할 수 있습니다. 한 질문에서 세 시간을 차례로 더하는 계산은 하지 않습니다.
+Our exercise chooses the feasible plan that uses the fewest GPUs. If two use the same number, we pick the faster one. The selected placement is “Speech on CPU” and requires 5 GPUs.
 
-### 07:39　결과를 다음 질문에 쓸 지침으로 바꾼다
+### 05:45 · What does the full planner add?
 
-- **논문 품질 기준**　기준 평균에서 최대 0.05 하락
-- **통과 후보**　사용자 효용으로 평가
-- **모델별 역량**　답변 가능 여부와 검증 필요성
-- **적응 지침**　근거를 확보하면 중형으로 답변
+**Paper + our explanation**
 
-실제 학습에서는 먼저 허용한 품질 하락 폭 안에 드는 후보를 찾고, 사용자의 선호를 반영해 비교합니다. 여러 부하에서 얻은 결과를 묶어 어떤 단계에 어떤 모델을 쓸 수 있는지 기억합니다.
+- **Paper inputs** · Quality, demand and device profiles
+- **Joint choices** · Workflow, models and replica counts
+- **Routing** · Traffic fraction per replica
+- **During bursts** · Scale out or replan earlier
 
-### 07:56　새 요청마다 실행 계획 하나를 만든다
+The paper’s planner considers many requests together. It chooses model copies and a traffic split while balancing cost, quality and delay. Our four-way calculation isolates how moving one tool changes the completion time.
 
-- **현재 입력**　두 연구소의 개원 연도 비교
-- **게이트웨이**　모델별 부하와 지연 정보
-- **예시 계획**　검색 → 읽기 → 조건부 종료
-- **계획 출력**　단계·의존성·모델을 담은 JSON
+### 06:03 · Read the plan and the finish time
 
-여기서부터 실제 요청을 처리합니다. 계획을 만드는 모델은 질문과 학습한 지침, 현재 부하를 읽습니다. 세 후보를 모두 시험할 시간이 없으므로 이 요청에서 실행할 계획 한 개만 작성합니다.
+**Our example · Paper method**
 
-### 08:13　검색 결과를 다음 단계에 넘긴다
+- **OmDet** · GPU
+- **Whisper** · CPU
+- **Both ready** · Start checking at 20 s
+- **Result** · 23 s · 7 s to spare
 
-- **첫 문서**　가의 개원은 1978년
-- **둘째 문서**　나의 개원은 1983년
-- **두 근거 확보**　1978 < 1983
-- **정상 답변**　가가 5년 먼저 개원
+Using this placement, both solutions are ready at 20 seconds. The check finishes with 7 seconds to spare. This simulation computes the plan and timing. Grading an actual video would require running the models.
 
-실행기는 검색 결과를 읽기 단계로 넘기고, 모은 연도를 답변 모델에 보냅니다. 두 문서를 다 읽은 정상 경로에서는 1978년과 1983년을 비교해 가 연구소가 5년 먼저 열었다고 답합니다.
+### 06:20 · When does one fewer GPU hurt?
 
-### 08:30　두 번째 근거를 놓친다면?
+**Paper + our explanation**
 
-- **실패 경로**　첫 문서만 읽고 검색 종료
-- **누락된 값**　나의 개원 연도
-- **가정한 손실**　0점
-- **조기 종료 평균**　42 − 0 = 42점
+- **Paper, Fig. 12** · 30 s target · 6 GPUs initially
+- **Met target** · Speech on CPU · 5 GPUs
+- **Missed target** · Both tools on CPU · 4 GPUs
+- **Try next** · Change CPU speech from 14 to 26 s
 
-첫 연도만 보고 멈췄다면 두 기관의 개원 순서를 정할 수 없습니다. 이제 조기 종료의 영향을 가정해 여러 문제의 평균에서 0점을 뺍니다. 개별 질문의 정답 여부를 점수로 환산한 값은 아닙니다.
+In the paper, OmDet occupied all CPU cores when both tools moved, and the plan ran late. In the default example, raise speech time from 14 to 26 seconds. Even the five-GPU plan now misses the 30-second deadline.
 
-### 08:47　중형 모델의 대기까지 바꿔 본다
+### 06:36 · What if speech takes longer?
 
-- **추가 대기**　0초
-- **대형 모델만**　109초 유지
-- **답변만 중형**　22.8 + 0 = 22.8초
-- **중형과 조기 종료**　16 + 0 = 16초
+**Our teaching example**
 
-계획을 만든 직후 중형 모델의 대기 시간을 바꿀 수 있습니다. 현재 설정에서는 두 중형 후보의 전체 시간에 각각 0초를 더합니다. 이 모의실험에서는 대형 모델만 쓰는 후보의 시간을 고정합니다.
+- **Speech on CPU** · 23 s → 34 s total
+- **GPUs selected** · 5 → 6
 
-### 09:05　뒤늦게 알게 된 최선의 계획은?
+We have six GPUs and a 30-second deadline. On the right, moving speech recognition to a CPU takes 5 + 26 + 3 = 34 seconds. Keeping both tools on GPUs is the only feasible plan among these four.
 
-- **대형 모델만**　39점 · 109초 · 통과
-- **답변만 중형**　40점 · 22.8초 · 통과
-- **중형과 조기 종료**　42점 · 16초 · 통과
-- **사후 선택**　중형과 조기 종료
+See slide 14 in the evidence deck.  [Murakkab](https://www.usenix.org/system/files/osdi26-chaudhry.pdf)
 
-실험을 마친 뒤 평균 39점 이상인 후보 중 가장 빠른 것을 찾습니다. 기존의 조기 종료 계획이 여전히 가장 빠른 통과 후보입니다. 이 사후 비교에 쓴 실제 점수를 계획을 고를 때 미리 볼 수는 없습니다.
+## 06:51 · SymbioSys · Which steps need a larger model?
 
-### 09:24　평균을 지켜도 누가 틀렸을까?
+Compare three offline plans from Figure 8 after the fact. The real system generates one plan with a language model. The waiting time and score loss are hypothetical.
 
-- **논문 중부하**　모델·강도만 조정 · 63%와 33초
-- **전체 조정**　평균 66%와 34초
-- **남은 문제**　근거가 적은 질문의 오답 위험
-- **추가 검증**　같은 문제별 근거와 마감 대조
+### 06:51 · How much evidence is enough?
 
-중부하 실험의 평균은 여기서 가정한 세 후보의 점수와 별개입니다. 어떤 질문이 피해를 봤는지 확인하려면 같은 질문을 두 계획으로 다시 풀어 누락된 근거와 마감 안에 맞힌 답을 비교해야 합니다.
+**Our teaching scenario**
 
-### 09:41　부족한 근거로 5점을 잃는다면?
+- **Input** · A question about two labs
+- **Decision** · Select steps and models
+- **Output** · Two research dates
 
-- **품질 기준**　39점 이상
-- **통과한 최단 시간**　16초 → 22.8초
+A reporter asks which of two labs opened first. The agent must find evidence for both dates before comparing them. A quick answer based on one source can be wrong. We will follow three ways to answer the same question.
 
-39점을 요구하고 추가 대기는 없다고 합시다. 두 번째 근거를 건너뛰면서 5점을 잃으면 16초 계획은 탈락합니다. 실제 배정 시에는 이 점수를 모릅니다. 두 계획을 실행한 뒤에야 알 수 있는 차이입니다.
+### 07:09 · Which research lab opened first?
 
-근거 자료 14쪽부터　[SymbioSys](https://arxiv.org/abs/2612.32668v2)
+**Our example · Paper method**
 
-## 10:00　CARTA · 다음 호출에서 어떤 기록을 지워도 될까?
+- **Question** · Which of two labs opened first?
+- **Document A** · Fictional lab A opened in 1978
+- **Document B** · Fictional lab B opened in 1983
+- **User preference** · A quick answer backed by evidence
 
-식 1의 기대 비용과 접두부 확인을 단순화했습니다. 총 절감량은 토큰 상당량입니다. 실제 품질은 계산하지 않습니다.
+Imagine a reporter who needs two opening dates before a deadline. The largest model has a long queue. SymbioSys must decide how much to search and which model can answer quickly without losing either source.
 
-### 10:00　테스트 실패 기록을 다시 쓸까?
+### 07:25 · Learn a reliable procedure first
 
-- **사용자 요청**　오류를 고치고 테스트하라
-- **예전 출력**　실패 위치를 담은 212토큰
-- **현재 문맥**　비용 환산 3,000토큰
+**Paper + our explanation**
 
-코딩 에이전트가 테스트 실패 위치를 읽고 다음 도구를 호출했습니다. 이 도구가 끝나기를 기다리면서, 이미 읽은 긴 실패 기록을 다음 요청에도 그대로 실을지 결정해 봅시다.
+- **Offline input** · 20 training tasks per application
+- **Initial workflow** · Search → read → answer
+- **Teacher model** · Compare the trace with the answer
+- **Example edit** · Search again if one date is missing
 
-### 10:15　지울 수 있는 구간만 고른다
+SymbioSys first studies past attempts on training tasks. A teacher model inspects intermediate results and compares the answer with a reference. In our example it could add a search when one date is missing.
 
-- **그대로 유지**　지시문·질문·응답·도구 호출
-- **후보**　세 번째 캐시 단위의 옛 기록
-- **대체할 내용**　생략을 알리는 12토큰
-- **새 도구 결과**　원문 유지
+### 07:41 · Keep alternatives worth testing
 
-CARTA는 과거 도구 출력의 경계를 알고 있습니다. 실패 기록을 짧은 표식으로 바꿀 위치만 지정하고, 사용자의 질문과 방금 실행한 도구가 돌려줄 내용은 그대로 둡니다.
+**Paper + our explanation**
 
-### 10:31　기록을 다시 찾을 확률을 추정한다
+- **Search tree** · Each edit creates a branch
+- **First evaluation** · Keep the top three by quality
+- **Repeat** · Two more runs per finalist
+- **Stage 1 output** · Best mean across three runs
 
-- **관찰할 특징**　출력의 나이·종류·반복 여부
-- **재조회 확률**　10%
-- **남은 모델 호출**　4회
-- **재조회 간격**　두 요청 뒤라고 가정
+In the paper, each revised procedure becomes a branch in a search tree. The teacher can revisit other branches after a bad edit. It reruns the top three twice each and keeps the one with the highest three-run mean.
 
-논문에서는 같은 모델의 이전 실행 기록으로 재조회 확률을 학습합니다. 이 예시에서는 해당 기록의 재조회 확률 예측값을 10%로 두고 앞으로 4번 더 모델을 부른다고 가정합니다.
+### 07:58 · Recreate model congestion
 
-### 10:46　반복해서 아낄 입력량을 계산한다
+**Paper + our explanation**
 
-- **한 번의 차이**　212 − 12 = 200토큰
-- **예상 호출 수**　4회
-- **누적 절감량**　200 × 4 = 800
+- **Stage 2** · Send real background requests
+- **Target slowdown** · Idle, about 2× and about 4×
+- **Possible edits** · Steps, effort and model per step
+- **Record** · Outputs, scores, time and cost
 
-기록을 한 번 줄여도 이후 호출마다 같은 문맥을 보내므로 효과가 누적됩니다. 한 요청에서 줄인 200토큰에 남은 4회를 곱하면 총 800토큰을 아낄 수 있습니다.
+The researchers add traffic to busy models. The teacher tests changes to search depth, reasoning effort and model choice. The trace lets it see which changes delay an answer and which ones remove useful evidence.
 
-### 11:01　다시 가져오는 비용을 계산한다
+### 08:15 · Compare three offline candidates
 
-- **추가 요청**　3,000토큰 상당
-- **복구 후 반복**　212 × 2 = 424
-- **한 번의 부담**　3,424토큰 상당
-- **기대 비용**　10% × 3,424 = 342.4
+**Paper result**
 
-기록을 다시 읽으면 요청이 한 번 늘고, 되찾은 212토큰은 그 뒤 2번의 문맥에 들어갑니다. 이 두 비용의 합에 재조회 확률을 곱한 기대 부담은 342.4토큰입니다.
+- **All large** · 39 points · 109 s
+- **Medium answer** · 40 points · 22.8 s
+- **Medium and stop** · 42 points · 16 s
+- **Reported unit** · Means across training tasks
 
-### 11:16　원문과 편집 계획을 분리한다
+Figure 8 reports three alternatives under heavy load on the large model. A medium model can write the answer once evidence is available. These are separate candidate means, so we do not add the three times together.
 
-- **절감량**　800
-- **기대 비용**　342.4
-- **손익분기 확률**　약 23.36%
-- **예약한 감소량**　200토큰
+### 08:31 · Turn past runs into advice
 
-절감량이 더 커서 편집을 예약합니다. 이 시점에는 과거 도구 기록도 GPU 캐시의 실제 점유량도 바뀌지 않습니다. 예약한 200토큰은 다음 요청의 크기와 세션 수를 추정할 때 먼저 반영합니다.
+**Paper + our explanation**
 
-### 11:34　새 세션이 들어올 수 있을까?
+- **Paper threshold** · Mean score loss at most 0.05
+- **Among survivors** · Compare utility for the user
+- **Model abilities** · Which steps need a check?
+- **Learned advice** · Use medium after gathering evidence
 
-- **가정한 용량**　8,800토큰 · 활성 2개 각 1,000
-- **유휴 A와 B**　2,800 + 3,000 = 5,800
-- **예상 세션 수**　2 + 3,000 / 1,000 = 5
-- **정수 한도**　5개 · 다섯째 입장
+The paper keeps plans whose mean quality is close enough to the reference, then compares value to the user. From multiple load conditions the teacher learns when a smaller model is suitable and when to check its work.
 
-유휴 두 세션의 예상 길이를 용량에서 빼고, 남은 양을 활성 세션의 평균 길이로 나눠 2를 더합니다. 식 3의 추정값 5을 내림하면 한도는 5개입니다. 다섯째를 받습니다.
+### 08:48 · Write one plan for the live task
 
-### 11:50　공간이 부족하면 무엇을 내보낼까?
+**Our example · Paper method**
 
-- **각자 단독 점유**　3,000 − 2×528 = 1,944
-- **A의 점수**　(1944×1+200×8)/2800 ≈ 1.266
-- **B의 점수**　1944 × 0.85 / 3,000 ≈ 0.551
-- **회수 대상**　A 단독분 · 1,944토큰 상당
+- **Task** · Compare two opening dates
+- **Gateway reports** · Model load and slowdown
+- **Example plan** · Search → read → stop if ready
+- **Output format** · JSON lists steps, inputs and models
 
-이후 실제 공간이 부족하다고 가정합니다. A와 B가 공유하는 접두부를 빼고 남은 양에 각각 예상 대기 1초와 0.85초를 곱합니다. A의 편집 효과는 8초로 잡습니다. 점수가 높은 A부터 회수합니다.
+For each new task, a planning model reads the question, the learned advice and current load. It writes one plan in JSON, a structured list of actions and dependencies. It skips the expensive offline search.
 
-### 12:08　복귀한 요청의 접두부를 확인한다
+### 09:04 · Follow the evidence to the answer
 
-- **엔진에 전달**　원문과 편집 계획
-- **재사용 길이**　2 × 528 = 1,056토큰
-- **편집 시작**　세 번째 단위
-- **최종 선택**　표식으로 교체
+**Our example · Paper method**
 
-다른 세션과 공유해 남은 앞부분은 2단위입니다. 첫 편집 위치까지 캐시가 닿지 않았으므로 앞부분을 재사용하고, 짧은 표식을 넣은 뒤 부족한 부분만 계산합니다.
+- **Read A** · Lab A opened in 1978
+- **Read B** · Lab B opened in 1983
+- **Compare** · 1978 comes before 1983
+- **Answer** · Lab A opened five years earlier
 
-### 12:23　모델과 실행기의 기록을 맞춘다
+In our successful example the executor passes search results to the reading step and then supplies both dates to the answer model. With both documents available, the model can subtract 1978 from 1983 and explain the five-year gap.
 
-- **엔진의 회신**　편집 적용 · 길이와 해시 전달
-- **실행기 기록**　길이·해시 일치 후 교체
-- **이전 문맥 비용**　2,800토큰 상당
-- **새 출력**　새 도구 결과를 추가
+### 09:21 · What if the second source is lost?
 
-엔진은 어떤 입력으로 계산했는지 알립니다. 실행기는 직접 재구성한 문맥의 길이와 해시가 엔진의 값과 같을 때만 기록을 교체합니다. 그래야 다음 턴도 같은 내용에서 시작합니다.
+**Our example · Paper method**
 
-### 12:39　다음 호출에 실제로 전달한 내용
+- **Failure example** · Stop after reading document A
+- **Missing fact** · Opening year of lab B
+- **Assumed loss** · 0 points
+- **Early exit mean** · 42 − 0 = 42 points
 
-- **과거 기록**　12토큰 표식
-- **한 번의 절감**　200토큰
-- **예상 순절감**　457.6토큰 상당
-- **실패 위치**　다른 근거가 남음
+One date alone cannot establish which lab opened first. To explore this failure, we subtract 0 points from the average early exit score. The slider sets a hypothetical loss across tasks, separate from the outcome of this one question.
 
-다음 모델 호출은 짧아진 입력을 받습니다. 같은 편집이 유지된다고 보면 재조회 부담을 뺀 예상 순절감은 457.6토큰입니다. 최종 코드가 맞는지는 테스트로 따로 확인해야 합니다.
+### 09:39 · Change the medium model’s queue
 
-### 12:55　다시 묻지 않으면 안전할까?
+**Our example · Paper method**
 
-- **유일한 근거**　아니요
-- **현재 상태**　이 예에서는 근거가 남음
-- **논문 표 12**　도구 100회당 반복 4.7회 증가
-- **별도 검증**　패치 성공률과 재조회 횟수
+- **Extra wait** · 0 s per affected plan
+- **All large** · 109 s, unchanged
+- **Medium answer** · 22.8 + 0 = 22.8 s
+- **Early exit** · 16 + 0 = 16 s
 
-이 예에서는 실패 위치가 남습니다. 만약 유일한 근거를 지운 뒤 다시 묻지 않으면 답이 틀릴 수 있습니다. 논문의 27B 실험에서 반복 호출이 늘었지만, 이 수치만으로 개별 패치의 성공 여부는 알 수 없습니다.
+Suppose new traffic arrives after the plan is written. Our exercise adds 0 seconds to each option using the medium model. We hold the large-only plan at 109 seconds to isolate the effect of this queue.
 
-### 13:15　다시 찾을 가능성이 커진다면?
+### 09:55 · Which plan wins in hindsight?
 
-- **재조회 기대 비용**　342.4 → 1,027.2
-- **잠재 절감량**　양쪽 모두 800토큰
+**Our example · Paper method**
 
-네 번 더 호출하고 앞의 두 단위만 캐시에 남겼습니다. 800토큰을 아끼는 대신 기대 비용이 342.4에서 1,027.2로 늘어납니다. 약 23.4%를 넘으면 압축하지 않는 편이 유리합니다.
+- **All large** · 39 pts · 109 s · pass
+- **Medium answer** · 40 pts · 22.8 s · pass
+- **Early exit** · 42 pts · 16 s · pass
+- **Best afterwards** · Early exit
 
-근거 자료 6쪽부터　[CARTA](https://arxiv.org/abs/2612.14381v1)
+For this exercise, filter by a mean score of at least 39 and pick the fastest survivor. Early exit is still the fastest qualifying option. The live planner cannot see these future scores when it chooses the plan.
 
-## 13:32　AgentServeSim · 도구를 기다리는 동안 캐시를 지킬 수 있을까?
+### 10:11 · Who loses when the mean improves?
 
-식 2와 식 7을 사용했습니다. 한 번만 메모리 압박이 있고 다른 후보가 보호 중이라고 가정합니다. 4초에 첫 호출이 끝나고 캐시를 잃으면 0.3초를 추가합니다.
+**Paper + our explanation**
 
-### 13:32　코드 수정 요청 한 건을 따라가자
+- **Paper, mid load** · Model and effort only · 63%, 33 s
+- **Full adaptation** · Mean quality 66%, time 34 s
+- **Open question** · Who lost essential evidence?
+- **Next experiment** · Check timely answers on paired tasks
 
-- **작업 A**　코드 수정 후 테스트
-- **모델 호출**　수정안 작성 → 결과 해석
-- **중간 도구**　테스트 실행기
-- **비교 기준**　작업 전체가 끝나는 시간
+These are the paper’s separate medium-load results. To see who suffered under early exit, run both plans on the same tasks. Compare missing evidence and count correct answers delivered before each deadline.
 
-에이전트가 코드 수정안을 쓰고 테스트 결과를 기다립니다. 같은 문맥을 두 번째 호출에서 다시 쓰려면, 기다리는 동안 GPU에 남긴 계산 결과를 어떻게 관리해야 할까요?
+### 10:27 · What if evidence is missing?
 
-### 13:47　기록에서 작업 순서를 복원한다
+**Our teaching example**
 
-- **기록 입력**　호출별 토큰 수와 도구 시간
-- **작업 상태표**　첫 호출 준비 · 누적 서비스 0
-- **정책에 공개**　현재 부하와 캐시 상태
-- **정책에 비공개**　미래 출력 길이와 도구 시간
+- **Quality floor** · 39 points
+- **Fastest valid plan** · 16 s → 22.8 s
 
-시뮬레이터는 기록을 읽고 작업 A의 상태표를 만듭니다. 기록에 미래의 도구 실행 시간이 있어도 보존 정책은 그 값을 볼 수 없습니다. 그래서 지난 실행의 추정치가 필요합니다.
+The quality floor is 39. Missing a second source costs five points in this example, so the fastest plan now fails. We can identify the better plan after both runs. The live planner did not know the scores.
 
-### 14:03　첫 호출을 서버에 배정한다
+See slide 17 in the evidence deck.  [SymbioSys](https://arxiv.org/abs/2612.32668v2)
 
-- **서버 선택**　예시는 서버 1대
-- **실행 순서**　대기열에서 우선순위 적용
-- **계산 단위**　다른 호출과 배치 구성
-- **종료 시각**　예시에서 4초로 설정
+## 10:44 · CARTA · Which parts of a tool result can we drop?
 
-실행을 맡길 서버와 대기열 순서를 먼저 정합니다. 원래 모형은 배치별 연산과 통신 시간을 계산합니다. 여기서는 첫 호출이 4초에 끝났다고 두고 그 뒤를 자세히 봅니다.
+This example simplifies Equation 1 and the prefix check. Costs are measured in equivalent input tokens. The calculation does not predict accuracy.
 
-### 14:19　테스트를 시작하고 KV를 남긴다
+### 10:44 · Why keep an old error message?
 
-- **시각**　4초
-- **A의 상태**　모델 실행 → 도구 대기
-- **접두부**　40,000토큰의 KV
-- **도구 예측**　2초
+**Our teaching scenario**
 
-테스트가 시작되면 모델은 다른 일을 할 수 있습니다. 이전 토큰에서 계산한 키와 값, 즉 KV를 GPU에 남겨 두면 A가 돌아올 때 긴 입력을 다시 처리하는 비용을 아낄 수 있습니다.
+- **Input** · A failed software test
+- **Decision** · Keep or hide an old log
+- **Output** · A shorter or intact prompt
 
-### 14:35　긴 입력과 남은 공간을 반영한다
+A programmer asks an agent to repair a failing test. Each time the agent asks its model what to do next, it sends earlier tool results again. A long error log costs time to read. Hiding it also has a cost if the model needs it later.
 
-- **길이 계수**　40,000 ÷ 20,000 = 2
-- **KV 사용률**　80%
-- **남은 비율**　20%
-- **공간 계수**　max(0.3, 0.2) = 0.3
+### 11:03 · Keep the old test log?
 
-논문 식 7은 긴 입력일수록 더 오래 보호하고 공간이 부족할수록 기간을 줄입니다. 지금 남은 공간은 20%입니다. 공간 계수에 하한 0.3을 적용하면 0.3이 됩니다.
+**Our example · Paper method**
 
-### 14:51　보호를 언제까지 유지할까?
+- **Task** · Fix a bug and run the tests
+- **Old tool output** · 212 tokens naming the failed line
+- **Context cost** · 3,000 token equivalents
 
-- **예상 간격**　2초
-- **보호 기간**　2 × 2 × 0.3 = 1.2초
-- **기한**　4 + 1.2 = 5.2초
-- **기한의 의미**　회수 순서에만 영향
+A developer asks a coding agent to fix a failing test. The agent reads the error and calls another tool. Each model call carries the old log again. CARTA decides whether to replace it with a short marker.
 
-과거 도구 시간에 방금 구한 두 계수를 곱합니다. 보호 기한은 5.2초입니다. 기한이 지나면 공간을 회수할 때 우선권이 바뀌지만 그 순간에 KV가 자동으로 사라지지는 않습니다.
+### 11:19 · Find the editable span
 
-### 15:07　다음 호출의 시작 조건을 계산한다
+**Our example · Paper method**
 
-- **테스트 실소요**　2초 · 기록 재생용
-- **복귀 시각**　4 + 2 = 6초
-- **공간 요청**　없음
-- **처리 순서**　공간 요청 없음
+- **Keep** · Task, replies and tool calls
+- **Edit starts** · Cache unit 3 of the old input
+- **Marker** · 12 tokens for omitted text
+- **New tool result** · Keep in full
 
-이제 시뮬레이터가 테스트 시간 2초를 첫 호출 종료 시각에 더합니다. A는 6초에 돌아옵니다. 이 예제는 복귀와 공간 요청이 동시에 발생하면 복귀를 먼저 처리합니다.
+CARTA knows where each tool result starts and ends. In this example it marks the old failure log as a candidate. It keeps the task, the tool calls and the new result that will arrive next.
 
-### 15:23　공간이 필요할 때만 회수한다
+### 11:34 · Predict a second lookup
 
-- **5.5초 사건**　공간 요청 없음
-- **회수 결과**　회수 없음
-- **복귀 시 KV**　남아 있음
+**Our example · Paper method**
 
-이번에는 새 요청이 공간을 요구하지 않습니다. 보호 기한과 복귀 시각의 선후가 어떻든 A의 KV는 남습니다. 압박을 켜고 나머지 조건은 그대로 두면 회수 여부를 비교할 수 있습니다.
+- **Clues** · Age, tool type and prior repeats
+- **Fetch again** · 10% probability
+- **Remaining calls** · 4 model calls
+- **Delay assumed** · Two calls before recovery
 
-### 15:40　테스트가 끝나면 예측을 갱신한다
+The paper trains a predictor on past runs of the same model. We set its output to 10%, the chance that the agent will fetch the log again if we hide it. We assume 4 more model calls.
 
-- **과거 추정**　2초
-- **관측 간격**　2초
-- **다음 추정**　0.8 × 2 + 0.2 × 2
-- **갱신 결과**　2초
+### 11:49 · Count the repeated savings
 
-복귀 시점에 도구가 실제로 걸린 시간을 관측합니다. 부록의 규칙은 이전 추정에 80%, 이번 관측에 20%를 둡니다. 다음 호출의 예측값은 2초가 됩니다.
+**Our example · Paper method**
 
-### 15:54　두 번째 호출에 필요한 일을 센다
+- **Per call** · 212 − 12 = 200 tokens
+- **Calls left** · 4 calls
+- **Potential saving** · 200 × 4 = 800 tokens
 
-- **복귀 시각**　6초
-- **접두부**　기존 KV 재사용
-- **추가 시간**　0 ms
-- **접두부 준비**　6초
+Replacing the log with the marker shortens one input by 200 tokens. Our estimate counts how often that shorter input would recur. Over 4 calls, the potential saving grows to 800 tokens.
 
-A의 두 번째 호출을 같은 서버로 보냅니다. 접두부가 남아 6초에 바로 재사용할 수 있습니다. 새 입력 처리와 답변 생성은 그 뒤에 이어집니다.
+### 12:03 · Price a second lookup
 
-### 16:08　작업 완료 시간을 비교한다
+**Our example · Paper method**
 
-- **이번 예시**　접두부 준비 6초
-- **예시의 경계**　후속 대기와 생성 시간 제외
-- **논문 표 2**　고정 2초 → 도구별 예측
-- **평균 완료 시간**　2,534.3초 → 2,522.7초
+- **Extra call** · 3,000 token equivalents
+- **Log after return** · 212 × 2 = 424
+- **Recovery cost** · 3,424 token equivalents
+- **Expected cost** · 10% × 3,424 = 342.4
 
-우리가 구한 시각은 접두부가 준비되는 때입니다. 논문은 마지막 호출까지 재생해 작업 완료 시간을 비교했습니다. 별도 모의실험에서 보존 규칙을 바꾸자 평균 시간이 약 0.5% 줄었습니다.
+In our example a second lookup adds a full call. After two calls, the recovered log also adds 212 tokens to each remaining input. Weight this total by the lookup probability to get an expected cost of 342.4 tokens.
 
-### 16:25　다른 답이 나오면 기록은 유효할까?
+### 12:20 · Decide whether to plan an edit
 
-- **다시 계산**　대기와 복귀 시각, 캐시 적중
-- **고정한 입력**　호출 길이와 도구 실행 기록
-- **새 모델의 경로**　테스트 통과 또는 재시도
-- **대조 실험**　같은 문제를 두 모델로 실행
+**Our example · Paper method**
 
-캐시 정책이 바뀌면 복귀 시각을 다시 계산할 수 있습니다. 하지만 다른 모델이 수정한 코드가 첫 시도에 테스트를 통과할지는 기존 기록에 없습니다. 이런 경우에는 새 답을 직접 실행해 봐야 합니다.
+- **Potential saving** · 800 tokens
+- **Expected cost** · 342.4 token equivalents
+- **Break-even risk** · About 23.36%
+- **Planned cut** · 200 tokens per input
 
-### 16:43　보호가 끝나도 남아 있을까?
+The saving exceeds the cost, so CARTA proposes an edit. CARTA uses this planned cut of 200 tokens to estimate how many sessions will fit. For now, the stored history and the GPU cache stay intact.
 
-- **보호 종료**　양쪽 모두 5.2초
-- **다음 호출 준비**　6초 → 6.3초
+### 12:35 · Can a fifth session enter?
 
-두 경우 모두 5.2초에 우선 보호가 끝납니다. 복귀 전에 새 요청이 공간을 요구하는 오른쪽에서만 캐시를 잃습니다. 보호 만료를 자동 삭제로 처리하는 모형이라면 왼쪽의 지연도 잘못 예측합니다.
+**Our example · Paper method**
 
-근거 자료 18쪽부터　[AgentServeSim](https://arxiv.org/abs/2606.09613v3)
+- **Budget** · 8,800 units · 2 active at 1,000 each
+- **Idle A and B** · 2,800 + 3,000 = 5,800
+- **Capacity** · 2 + 3,000 / 1,000 = 5
+- **Whole sessions** · 5 · admit the fifth
 
-## 17:01　OasisKV · 긴 문맥에서 어느 블록을 GPU로 가져올까?
+We subtract the planned sizes of the two waiting sessions from the pool. Divide the rest by the average active size and add the two waiting sessions back. Equation 3 gives 5, so a fifth session may enter.
 
-그림 11과 표 2의 Qwen3-8B AIME24 집계값만 사용합니다. 네 설정 사이를 보간하지 않습니다.
+### 12:51 · Choose a cache to evict
 
-### 17:01　긴 풀이를 계속 생성하려면
+**Our example · Paper method**
 
-- **요청**　긴 수학 문제의 다음 토큰
-- **모델**　Qwen3-8B
-- **평가 기준**　avg@32 ≥ 71점
-- **비교**　밀집 방식과 세 가지 K
+- **Private units** · 3,000 − 2×528 = 1,944
+- **Score A** · (1944×1+200×8)/2800 ≈ 1.266
+- **Score B** · 1944 × 0.85 / 3,000 ≈ 0.551
+- **Free first** · A · 1,944 private units
 
-긴 풀이의 다음 토큰을 만들려면 앞에서 계산한 키와 값, 즉 KV가 필요합니다. 먼저 논문의 평균 점수가 71점 이상인 설정 중 처리율이 가장 높은 것을 찾아보겠습니다.
+Assume we later need space. Count only private units, times the wait of 1 s for A or 0.85 s for B. Add eight seconds of planned savings for A. Divide by the work to rebuild each input. A scores higher and goes first.
 
-### 17:16　평균 점수로 후보 거르기
+### 13:10 · Check the prefix on return
 
-- **밀집 방식**　76.04점 · 통과
-- **K = 192**　76.67점 · 통과
-- **K = 128**　75.52점 · 통과
-- **K = 64**　71.67점 · 통과
+**Our example · Paper method**
 
-K는 각 KV 헤드가 GPU에 유지하는 과거 블록 수입니다. 그림 11과 표 2의 네 설정 중 4개가 통과합니다. 이 기준으로 고르는 절차는 강의용 비교이며 실제 모델은 정답을 미리 보지 못합니다.
+- **Engine receives** · Full input and any proposed edit
+- **Reusable start** · 2 × 528 = 1,056 tokens
+- **First edit** · Would start in unit 3
+- **Engine choice** · Use the marker
 
-### 17:34　어떤 설정으로 과정을 볼까
+The first 2 cache units remain available through sharing. This reusable prefix ends before the planned change in unit 3. The engine keeps that prefix, inserts the marker and processes only the missing part.
 
-- **통과 후보**　밀집 · 192 · 128 · 64
-- **선택한 예산**　K = 64
-- **과거 토큰**　64 × 16 = 1,024
-- **현재 블록**　최대 16토큰 별도
+### 13:26 · Make the two histories agree
 
-통과한 설정 중 K가 64일 때 처리율이 가장 높습니다. 블록마다 16토큰이 들어가므로 헤드마다 과거 1,024토큰을 보유합니다. 생성 중인 현재 블록은 따로 둡니다.
+**Our example · Paper method**
 
-### 17:50　원본과 요약을 나눠 저장하기
+- **Engine reply** · Edit applied · length and hash
+- **Agent history** · Update if length and hash match
+- **Old input cost** · 2,800 token equivalents
+- **Next addition** · Append the new tool result
 
-- **원격 메모리**　전체 입력의 KV
-- **호스트**　가져온 블록과 생성한 KV
-- **디코드 GPU**　헤드별 64블록과 키 요약
+CARTA reports the length and a fingerprint of the edited input. The agent reconstructs that input and checks both values before updating its history. This keeps the agent and the engine in sync for the next turn.
 
-입력을 읽는 노드와 답을 생성하는 노드가 다르다고 합시다. 입력의 전체 KV는 원격에 남깁니다. 생성 노드의 GPU는 일부 블록과 전체 블록별 키의 최솟값과 최댓값을 보관합니다.
+### 13:42 · Read the next model input
 
-### 18:06　다음 토큰이 볼 위치 예측하기
+**Our example · Paper method**
 
-- **현재 입력**　현재 토큰 + 초안 토큰
-- **공유 자료**　현재 GPU에 있는 KV
-- **현재 출력**　현재 단계의 어텐션
-- **예측 출력**　다음 단계의 근사 질의
+- **Old log** · 12-token marker
+- **Saved this call** · 200 tokens
+- **Expected net** · 457.6 token equivalents
+- **Failed line** · Other evidence remains
 
-첫 적재가 끝난 시점입니다. 작은 모델이 제안한 초안 토큰과 현재 토큰을 함께 처리합니다. 두 토큰이 같은 KV를 읽고, 초안에서 나온 근사 질의로 다음 단계에 필요할 블록을 예측합니다.
+In this run the next call receives the shorter input. If the edit persists, the expected net saving after recovery costs is 457.6 tokens. We still need to run the tests to know whether the patch works.
 
-### 18:24　헤드마다 다른 블록 고르기
+### 13:58 · Can a missing clue go unnoticed?
 
-- **한 차원 예**　질의 2 · 키 범위 1~3
-- **중심과 반경**　중심 2 · 반경 1
-- **예측 점수**　2×2 + 0.5×2×1 = 5
-- **선택 예**　H0에 AB · H1에 GH
+**Paper + our explanation**
 
-식 3을 한 차원으로 줄이면 이 블록의 점수는 5입니다. 실제로는 차원과 질의 헤드별 기여를 더해 상위 64개를 고릅니다. 두 헤드의 새 후보에서 각각 한 블록만 보겠습니다.
+- **Only evidence** · No
+- **In this example** · The clue remains available
+- **Paper, Table 12** · 4.7 more repeats per 100 tool calls
+- **Check next** · Patch success and repeated calls
 
-### 18:40　이동할 블록과 경로 구하기
+The clue survives here. If the agent lost its only clue, it could fail without ever asking for it again. The paper saw more repeated calls with its 27B model. That count alone cannot tell us whether a patch works.
 
-- **두 헤드 합집합**　AB, GH 두 블록 예시
-- **이미 호스트에**　AB
-- **원격에서 읽기**　GH 전체 블록
-- **교체 제한**　첫 적재 후 기본 5%
+### 14:15 · When does masking cost more?
 
-교체 예산 안에 들어온 두 블록이 모두 GPU에 없다고 합시다. AB는 호스트에 있으므로 GH만 원격에서 읽습니다. 다른 헤드도 쓸 수 있도록 GH는 모든 헤드의 데이터를 통째로 가져옵니다.
+**Our teaching example**
 
-### 18:57　전송과 계산을 겹치기
+- **Expected cost** · 342.4 → 1,027.2
+- **Possible saving** · 800 tokens in both cases
 
-- **호스트 → GPU**　AB의 H0와 GH의 H1
-- **회수**　각 헤드에서 오래된 블록
-- **순서**　해당 층 전송 후 어텐션
-- **새 상태**　헤드별 64블록 유지
+Assume four remaining calls and two cached units. Masking saves 800 token equivalents. The expected recovery cost crosses that saving at a re-fetch probability near 23.4%.
 
-호스트에서 GPU로 보낼 때는 필요한 헤드의 조각만 모읍니다. 오래 쓰지 않은 블록을 같은 수만큼 뺍니다. 다음 토큰을 계산할 때 각 층은 자기 데이터의 복사가 끝날 때까지만 기다립니다.
+See slide 9 in the evidence deck.  [CARTA](https://arxiv.org/abs/2612.14381v1)
 
-### 19:15　다음 토큰과 설정별 성능
+## 14:29 · AgentServeSim · Will the cache survive a tool call?
 
-- **실행 결과**　다음 토큰 예측에 쓸 상태
-- **기준**　71점 이상
-- **강의용 선택**　K = 64
-- **보고값**　71.67점 · 2.26배
+Equations 2 and 7. The first call ends at 4 s. We assume one possible demand for space, another protected entry and a 0.3 s penalty for rebuilding the saved keys and values (KV).
 
-새 KV로 어텐션을 계산해 다음 토큰을 생성하는 과정이 반복됩니다. 선택한 설정의 논문 평균은 71.67점이고 처리율은 밀집 vLLM의 2.26배입니다. 이 수치는 여러 문제의 집계입니다.
+### 14:29 · Why wait for a test runner?
 
-### 19:32　다음 문장의 근거가 바뀐다면
+**Our teaching scenario**
 
-- **가정**　새 블록 20%가 필요
-- **교체 상한**　한 단계에 기본 5%
-- **부족분**　최소 15%p
-- **영향**　중요한 근거 누락 가능
+- **Input** · A request to repair code
+- **Decision** · Protect or free memory
+- **Output** · The time to finish the job
 
-풀이가 앞부분의 다른 식을 갑자기 참조한다고 합시다. 필요한 블록을 정확히 맞혀도 한 번에 교체할 수 있는 양이 작으면 일부가 빠집니다. 예측 오차와 전송 한도의 영향을 분리해 측정해야 합니다.
+Recall Alice waiting for a database. Here a developer wants a verified repair. The agent proposes a code change, then a separate program runs tests. While it waits, a competing job needs memory. Can a simulator predict when the developer gets an answer?
 
-### 19:50　점수 기준을 5점 높인다면?
+### 14:50 · Follow one code repair
 
-- **선택한 평균 점수**　71.67 → 76.67
-- **밀집 대비 처리율**　2.26배 → 1.51배
+**Our example · Paper method**
 
-논문에 있는 네 설정의 표본 평균을 다시 읽어 봅니다. 71점일 때 가장 빠르던 64블록 설정은 76점을 요구하면 탈락합니다. 192블록 설정이 남고, 77점을 요구하면 네 설정 모두 탈락합니다.
+- **Job A** · Fix a bug and run tests
+- **Two calls** · Write patch → read test results
+- **Tool** · Test runner
+- **Goal** · Finish the entire job sooner
 
-근거 자료 34쪽부터　[OasisKV](https://arxiv.org/abs/2608.08097v2)
+A coding agent writes a patch and waits for tests to run. Its second model call needs the same code. Should the server keep the results of the first computation in memory while the agent waits?
 
-## 20:08　Tandem · 다시 들어온 요청 중 무엇을 먼저 실행할까?
+### 15:05 · Build a record for the job
 
-이 비교는 한 인스턴스의 가중 순서입니다. 강의에서는 B가 먼저 도착하고 A가 복귀하는 예로 라우터의 서버 선택도 계산합니다.
+**Our example · Paper method**
 
-### 20:08　두 코딩 작업이 만나는 순간
+- **Trace** · Token counts and tool durations
+- **Job state** · Call 1 ready, no service yet
+- **Policy sees** · Current load and cache state
+- **Hidden** · Future output size and tool time
 
-- **A**　중단 후 복귀 · 프리미엄
-- **B**　이미 대기 중 · 일반
-- **가정**　두 서버 X, Y에 공간 있음
-- **A의 가중치**　2배
+A trace is a record of past execution. The simulator creates a state record for A. The policy cannot see future tool durations or output lengths, so it must estimate how long A will be away.
 
-코드를 수정하던 A가 도구 실행을 마치고 일시 중단에서 돌아옵니다. 서버 X에는 먼저 도착한 B가 기다립니다. 라우터가 A의 서버를 고른 뒤 그 서버가 실행 순서를 정하는 과정을 따라가겠습니다.
+### 15:20 · Assign the first model call
 
-### 20:26　새 작업과 복귀 작업 나누기
+**Our example · Paper method**
 
-- **이번 경로**　A는 중단 후 재개
-- **라우터 주기**　5초마다 재개 및 입장 검사
-- **새 작업**　총 GPU 용량과 수요 비교
-- **계속 실행 중**　이전 서버에 직접 요청
+- **Placement** · One server in this example
+- **Order** · Rank ready calls in the queue
+- **Execution** · Group calls into a batch
+- **Call 1 finishes** · Assume 4 s from arrival
 
-라우터는 다음 요청을 보낼 준비가 된 중단 작업부터 살펴봅니다. 새 작업은 원칙적으로 이미 시작한 프로그램까지 합쳐 메모리가 충분해야 받습니다. 계속 실행 중인 프로그램은 원래 서버를 사용합니다.
+The dispatcher chooses a server and assigns a priority. The simulator groups calls into a batch and estimates computing and communication time. We set the first finish time to 4 s to isolate what happens next.
 
-### 20:44　서버별로 남은 계산량 세기
+### 15:36 · Start the tests and save state
 
-- **A 전체 길이**　예시 4,096토큰
-- **X의 GPU 적중**　3,296토큰
-- **X의 미캐시**　800토큰
-- **Y의 미캐시**　2,800토큰
+**Our example · Paper method**
 
-A는 4,096토큰이고 X에서 3,296토큰을 바로 쓸 수 있다고 둡니다. GPU에 없는 800토큰은 복사하거나 다시 계산해야 합니다. 예시의 Y에는 X보다 2,000토큰이 더 부족합니다.
+- **Clock** · 4 s
+- **Job A** · Running → waiting for a tool
+- **Prefix** · Keys and values for 40,000 tokens
+- **Tool estimate** · 2 s
 
-### 21:01　먼저 처리할 요청 예측하기
+The model can serve other jobs while tests run. Its key and value tensors, or KV, store computations for earlier tokens. Keeping this shared beginning, called the prefix, can save work when A resumes.
 
-- **X의 A**　800 ÷ 2 = 400
-- **X의 B**　300 ÷ 1 = 300
-- **A 우선 조건**　A 미캐시 < 600
-- **예상 순서**　B → A
+### 15:52 · Weigh length against free space
 
-GPU에 없는 길이를 서비스 가중치로 나누고 작은 점수를 우선합니다. 두 점수를 비교하면 B 쪽이 작아 B가 앞섭니다. 같은 점수일 때는 먼저 도착한 요청을 우선한다는 규칙을 적용합니다.
+**Our example · Paper method**
 
-### 21:18　앞뒤에 남은 일을 합산하기
+- **Length factor** · 40,000 ÷ 20,000 = 2
+- **KV occupancy** · 80%
+- **Space left** · 20%
+- **Space factor** · max(0.3, 0.2) = 0.3
 
-- **앞선 B의 일**　300토큰
-- **뒤쪽 일**　0토큰
-- **실행 중일 몫**　min(256, 0) = 0
-- **X 부담**　300 + 0 + 800 = 1100
+Equation 7 protects longer inputs for longer and shortens protection when memory fills up. The pool has 20% free space. The rule sets a floor of 0.3, so the space factor is 0.3.
 
-가중치는 순서를 정할 때만 씁니다. 앞의 작업량은 전부 더하고, 뒤의 작업도 이미 실행 중일 수 있어 한 배치인 256토큰까지만 셉니다. 여기에 A 자체의 800토큰을 더합니다.
+### 16:06 · Set the protection deadline
 
-### 21:35　서버 선택과 예약 남기기
+**Our example · Paper method**
 
-- **X의 예상량**　1,100토큰
-- **Y의 예상량**　2,800토큰 · 대기 없음
-- **배정**　X가 1,700토큰 적음
-- **새 예약**　X에 A의 길이와 가중치
+- **Expected gap** · 2 s
+- **Duration** · 2 × 2 × 0.3 = 1.2 s
+- **Expiry** · 4 + 1.2 = 5.2 s
+- **Effect** · Changes eviction priority
 
-Y에는 대기가 없어도 A를 준비하는 일이 더 많습니다. X를 고른 뒤 다른 작업도 이번 배정을 알도록 예약에 A를 추가합니다. 첫 토큰이 나오거나 요청이 끝나면 예약을 지웁니다.
+Multiply the estimated tool duration by both factors. Protection expires at 5.2 s. Expiry only changes the order in which entries can lose space. The cache manager can still keep the entry.
 
-### 21:51　실행 직전 다시 줄 세우기
+### 16:22 · Calculate the return event
 
-- **서버 X**　현재 GPU의 KV 재확인
-- **새 변화**　이 예에서는 없음
-- **A 점수**　400
-- **B 점수**　300
+**Our example · Paper method**
 
-서버는 배치를 만들기 전에 현재 캐시로 대기열을 다시 정렬합니다. 여기서는 캐시가 그대로라 B가 앞섭니다. 대기 중 접두부가 사라지면 라우터가 예상한 순서와 달라질 수 있습니다.
+- **Recorded gap** · 2 s, visible only to simulator
+- **Return time** · 4 + 2 = 6 s
+- **Space needed** · No
+- **Event order** · No demand for space
 
-### 22:08　캐시를 복구하고 상태 갱신하기
+The simulator now uses the recorded tool duration of 2 s. Adding it to the first finish time makes A ready to return at 6 s. In this example, a return takes priority if both events coincide.
 
-- **누락 분량**　B의 300토큰
-- **CPU에 있으면**　해당 KV를 GPU로 복사
-- **CPU에도 없으면**　누락 부분을 다시 계산
-- **요청 완료**　중단할 필요가 남았는지 확인
+### 16:37 · Reclaim space only on demand
 
-공유 CPU 메모리에 남은 부분은 서버가 바뀌어도 가져올 수 있습니다. 나머지만 다시 계산해 출력을 생성합니다. 중단 표시가 있더라도 요청이 끝난 시점에 공간이 충분하면 그 표시를 지웁니다.
+**Our example · Paper method**
 
-### 22:25　어느 요청이 먼저 실행될까
+- **At 5.5 s** · No demand for space
+- **Action** · No eviction
+- **KV on return** · Available
 
-- **배정 결과**　A → X
-- **먼저 실행**　B · 더 작은 점수
-- **다음 순위**　A
-- **완료 시각**　추가 실행 정보 필요
+No other request needs space. A keeps its prefix even if protection has already expired. Turn on pressure at 5.5 s and leave the other inputs unchanged to see whether eviction occurs.
 
-이 사례에서 라우터가 내놓은 결과는 A의 목적지 X이고, 서버가 정한 첫 순위는 B입니다. 같은 배치에 들어갈 수도 있으므로 실제 완료 시각을 내려면 배치 여유와 출력 길이도 알아야 합니다.
+### 16:52 · Learn from the completed tool
 
-### 22:42　한 등급을 우대하면 누가 늦어질까
+**Our example · Paper method**
 
-- **논문 그림 9**　가중치 1 대 1 → 4 대 1
-- **프리미엄 최대**　77.6분 → 67.2분
-- **일반 최대**　76.3분 → 92.3분
-- **관측 대상**　180분 안에 끝난 작업
+- **Previous guess** · 2 s
+- **Observed gap** · 2 s
+- **Update** · 0.8 × 2 + 0.2 × 2
+- **Next estimate** · 2 s
 
-별도의 논문 실험에서는 프리미엄의 최장 완료 시간이 13% 줄었지만 일반 등급은 21% 늘었습니다. 끝난 작업만 집계했으므로 실험이 끝날 때까지 대기한 작업의 경과 시간도 함께 봐야 합니다.
+Only after the tool returns can the policy observe its duration. The rule in Appendix F gives 80% weight to the old estimate and 20% to this observation. It will use 2 s for the next prediction.
 
-### 22:59　캐시 400토큰이 더 남는다면?
+### 17:07 · Prepare the second call
 
-- **A의 우선순위 값**　400 → 200
-- **B의 우선순위 값**　양쪽 모두 300
+**Our example · Paper method**
 
-가중치는 A가 2, B가 1이고 B에는 300토큰이 남았습니다. A의 미캐시 길이가 600보다 작아지면 A가 먼저입니다. 정확히 600이면 동점이어서 먼저 도착한 B가 앞섭니다.
+- **Return** · 6 s
+- **Prefix** · Reuse saved KV
+- **Extra time** · 0 ms
+- **Prefix ready** · 6 s
 
-근거 자료 38쪽부터　[Tandem](https://arxiv.org/abs/2612.14344)
+Send A back to the same server. The prefix survives. A can reuse it immediately at 6 s. Processing the new test output and generating a response still take time.
 
-## 23:16　ShadowSched · 새 정책을 적용하기 전에 어떻게 시험할까?
+### 17:21 · Compare complete jobs
 
-현행 평균 TTFT 100 ms, 후보 모의값 95 ms를 둡니다. 여섯 시간 동안 모든 5분 구간의 오차가 같다고 가정해 §4의 8% 기준을 적용합니다. 실제 배포 실험과 구분한 모의 예제입니다.
+**Paper simulation**
 
-### 23:16　한 요청을 어느 복제본에 보낼까?
+- **Example** · Prefix ready at 6 s
+- **Excluded** · Further waiting and generation
+- **Paper, Table 2** · Fixed 2 s → learned tool gaps
+- **Mean job time** · 2,534.3 s → 2,522.7 s
 
-- **사용자 입력**　같은 모델에 보낸 긴 질문
-- **복제본 A**　접두부 일치 · 대기 길음
-- **복제본 B**　접두부 불일치 · 대기 짧음
-- **평가 지표**　첫 토큰까지의 시간
+The example ends when the prefix is ready. The paper simulated each job through its final model call. In a separate test, changing the retention rule reduced mean job completion time by about 0.5%.
 
-사용자가 긴 질문을 보냅니다. A에는 입력 일부가 캐시되어 있지만 대기열이 깁니다. B는 한가하지만 입력을 처음부터 읽어야 합니다. 어느 쪽이 첫 토큰을 더 빨리 돌려줄까요?
+### 17:36 · When does replay break down?
 
-### 23:33　운영 중인 정책의 기록을 모은다
+**Our analysis**
 
-- **게이트웨이**　도착 시각과 요청 길이
-- **접두부 정보**　익명화한 입력의 일치 관계
-- **엔진 기록**　출력 길이와 실제 지연
-- **가상 기준값**　현행 평균 100 ms
+- **Recalculate** · Queue delays, returns and hits
+- **Hold fixed** · Call lengths and tool records
+- **New model** · Pass tests or retry?
+- **Check** · Run both models on the same task
 
-게이트웨이는 요청 순서와 길이, 같은 접두부를 공유하는 관계를 기록합니다. 첫 토큰까지 걸린 시간은 TTFT라고 부릅니다. 이후 계산에서는 현행 정책의 평균을 100밀리초로 둡니다.
+A change in cache policy can shift return times, which the simulator recomputes. But the old trace cannot tell us if a different model would fix the code on its first try. Run the new patch to find out.
 
-### 23:49　과거 요청으로 후보를 추린다
+### 17:52 · Does expiry force eviction?
 
-- **바꿀 항목**　접두부 일치와 대기 부하의 비중
-- **반복 작업**　같은 기록을 CPU에서 재생
-- **논문 그림 17**　212개 설정 → 1개 후보
-- **다음 단계**　새로 들어오는 요청으로 검증
+**Our teaching example**
 
-접두부 일치에 가중치를 더 주면 A가, 대기에 더 큰 벌점을 주면 B가 유리해질 수 있습니다. 논문에서는 과거 요청으로 설정 212개를 시험한 뒤 가장 유망한 한 개를 골랐습니다.
+- **Protection ends** · 5.2 s in both runs
+- **Ready again** · 6.0 s → 6.3 s
 
-### 24:05　같은 요청을 두 가상 환경에 보낸다
+Protection ends at 5.2 seconds in both runs. Only the second run needs space before the agent returns. Treating expiration as immediate deletion would overstate latency in the first run.
 
-- **실제 서버**　현행 정책으로 사용자에게 응답
-- **가상 환경 1**　현행 정책 재현
-- **가상 환경 2**　후보 정책 시험
-- **상태 갱신**　각자 대기열과 KV를 갱신
+See slide 21 in the evidence deck.  [AgentServeSim](https://arxiv.org/abs/2606.09613v3)
 
-실제 응답은 계속 현행 서버가 만듭니다. 도착한 요청의 사본을 두 가상 환경에도 보냅니다. 서로 다른 결정을 내리면 그다음 요청이 보는 대기열과 캐시 상태도 달라집니다.
+## 18:07 · OasisKV · Which blocks should reach the GPU?
 
-### 24:21　현행 정책부터 실측과 맞춰 본다
+Use only the Qwen3-8B results on AIME24 in Figure 11 and Table 2. K counts past blocks kept per key-value head. The score averages 32 attempts. We do not interpolate between settings.
 
-- **현행 실측 가정**　100 ms
-- **모형 편차**　0 ms
-- **현행 모의**　100 ms
-- **절대 오차**　0 ms
+### 18:07 · Which history does a token need?
 
-모형을 믿어도 되는지 먼저 확인합니다. 현행 정책을 모의 실행한 값은 100밀리초입니다. 실측으로 둔 100밀리초와 비교하면 절대 오차는 0밀리초입니다. 후보의 결과는 아직 쓰지 않습니다.
+**Our teaching scenario**
 
-### 24:39　6시간의 오차가 기준 안에 드는가?
+- **Input** · A long math solution
+- **Decision** · Select stored blocks
+- **Output** · A new token and a delay
 
-- **평가 구간**　5분씩 72개 구간
-- **구간별 오차**　모두 0%로 가정
-- **평균 기준**　8% 이하
-- **판정**　통과
+An agent is solving a long math problem. To write the next piece of text, called a token, it may need an equation from the beginning. Its earlier attention data lives in host memory. Copying everything to the GPU for each token would take time.
 
-5분마다 구한 평균 지연의 절대 백분율 오차를 6시간 동안 평균합니다. 여기서는 72개 구간의 오차가 모두 0%라고 둡니다. 8% 이하이므로 후보 비교로 넘어갑니다.
+### 18:26 · Continue a long calculation
 
-### 24:55　두 정책의 모의 결과를 비교한다
+**Our example · Paper data**
 
-- **현행 모의**　100 ms
-- **후보 모의**　95 ms
-- **후보 − 현행**　-5 ms
-- **추천**　후보를 실험 대상으로 추천
+- **Task** · Generate the next math token
+- **Model** · Qwen3-8B
+- **Score target** · avg@32 ≥ 71 points
+- **Compare** · Dense attention and three budgets
 
-현행 모의값 100밀리초와 후보 모의값 95밀리초를 비교합니다. 후보가 5밀리초 더 빨라 시험 대상으로 추천합니다. 그래도 실제 트래픽을 넘기기 전에는 추가 검증이 필요합니다.
+The model needs keys and values, or KV, from earlier tokens to continue a long solution. We want the fastest measured configuration with an AIME24 score of at least 71, averaged over 32 attempts.
 
-### 25:11　추천할 때 몰랐던 후보 비용을 연다
+### 18:41 · Filter the measured options
 
-- **후보 모의**　95 ms
-- **가정한 오차**　0 ms
-- **후보 참값 가정**　95 ms
-- **실제 순위 가정**　후보 우세
+**Our example · Paper data**
 
-이제 검증을 위해서만 후보의 숨은 비용을 공개합니다. 실제 후보 지연을 95밀리초라고 가정하면 현행 100밀리초와 직접 비교할 수 있습니다. 이 숫자는 논문에서 관측된 지연과 구분해야 합니다.
+- **Dense** · 76.04 points · pass
+- **K = 192** · 76.67 points · pass
+- **K = 128** · 75.52 points · pass
+- **K = 64** · 71.67 points · pass
 
-### 25:29　예제 판정과 최선 대비 손실
+K counts past blocks per attention head on the GPU. A head reads part of the model’s context. This teaching rule accepts 4 of the four settings in Figure 11 and Table 2 using published averages.
 
-- **모의 순위**　후보 우세
-- **가정한 순위**　후보 우세
-- **결정**　후보 선택
-- **최선 대비 손실**　0 ms
+### 18:56 · Choose a block budget
 
-모의실험의 추천에 따라 후보를 고를 때, 최선의 선택과 비교한 차이는 0밀리초입니다. 이번에는 손실이 없습니다. 현행 편차를 0으로 놓고 후보의 숨은 비용을 5밀리초보다 크게 올려 보세요.
+**Our example · Paper data**
 
-### 25:46　별도 실측에서 확인한 후보의 효과
+- **Eligible** · Dense · 192 · 128 · 64
+- **Best setting** · K = 64
+- **Past tokens** · 64 × 16 = 1,024
+- **Current block** · Up to 16 more tokens
 
-- **논문 그림 17**　Qwen-Plus short
-- **12시간 모의**　평균 11% · p90 25% 감소
-- **24시간 실험**　현행 2개 · 후보 2개 클러스터
-- **실측 TTFT**　평균 13% · p90 27% 감소
+With K set to 64, throughput is highest among the settings that pass. Each block holds 16 tokens, giving each head 1,024 past tokens. The GPU also keeps the block currently being written.
 
-앞의 가상 예제와 별개로 논문에서는 엔지니어가 비슷한 규모의 클러스터 네 개를 두 그룹으로 나눴습니다. 후보를 실제로 적용한 그룹은 평균 지연이 13%, 90백분위 지연이 27% 줄었습니다.
+### 19:11 · Store the full input and summaries
 
-### 26:03　부하가 몰리는 구간을 따로 본다
+**Paper + our explanation**
 
-- **논문 그림 21**　별도 모델 Qwen3.8-Max
-- **KV 저장 실패**　5~17%
-- **급증 구간 오차**　보정 뒤에도 48%
-- **추가 검증**　혼잡 시간과 전체 시간 분리
+- **Remote memory** · All prompt KV
+- **Host memory** · Fetched blocks and generated KV
+- **Decode GPU** · 64 blocks per head + key summaries
 
-다른 모델에서는 캐시 저장 실패로 재계산이 몰리며 대기열이 길어졌습니다. 모형을 보정해도 급증 구간의 오차는 48%였습니다. 전체 평균이 양호해도 혼잡한 시간대를 따로 확인해야 합니다.
+Assume separate machines read the prompt and generate the answer. The first retains all prompt KV. The GPU generating the answer holds a subset plus the minimum and maximum key values for every block.
 
-### 26:20　현행을 맞혀도 틀릴 수 있을까?
+### 19:27 · Predict where the next token looks
 
-- **현행 모형 오차**　양쪽 모두 0%
-- **추천 시 손실**　0 ms → 5 ms
+**Our example · Paper method**
 
-현행은 예측과 실제가 모두 100밀리초입니다. 두 경우 모두 모형이 후보를 95밀리초로 추천하지만, 후보에만 10밀리초의 비용이 더 들면 순위가 뒤집힙니다. 실제 트래픽의 일부로 확인할 이유입니다.
+- **Inputs** · Current token and draft token
+- **Shared data** · KV already on the GPU
+- **Current output** · Attention for this step
+- **Prediction** · Approximate next query
 
-근거 자료 23쪽부터　[ShadowSched](https://arxiv.org/abs/2612.14428v1)
+The main model processes the current token alongside a proposed next token. Both use the same cached KV. The draft yields a query, a vector that predicts which parts of the context the next token will need.
 
-## 26:38　RSI-Scale · 운영 도중 스케줄러를 어떻게 바꿀까?
+### 19:43 · Rank blocks for each head
 
-논문 식 1을 두 입력 순서에 적용합니다. 검증 순서에도 같은 비율을 가정하고 초기 점수는 1입니다. 정답 수는 목적함수 차이를 설명하는 가상값입니다.
+**Our example · Paper method**
 
-### 26:38　작업이 몰릴 때 어떤 규칙을 쓸까?
+- **One dimension** · Query 2 · keys from 1 to 3
+- **Summary** · Center 2 · radius 1
+- **Block score** · 2×2 + 0.5×2×1 = 5
+- **Two examples** · H0 wants AB · H1 wants GH
 
-- **요청 예시**　코드 수정안 여러 개 생성
-- **공유한 입력**　같은 문제와 저장소 설명
-- **분기 이후**　각자 다른 테스트 호출
-- **목표**　초당 출력 토큰 수 증가
+In one dimension, Equation 3 gives this block a score of 5. The full rule adds contributions across dimensions and query heads, then ranks the top 64 blocks. Follow one new block for each of two heads.
 
-같은 문제의 풀이를 여러 개 생성합니다. 처음에는 긴 입력을 공유하지만 곧 서로 다른 테스트를 부릅니다. 돌아오는 시각도 제각각이니, 새 작업을 몇 개 더 받아도 될지 계속 판단해야 합니다.
+### 19:59 · Find the missing blocks
 
-### 26:56　실제 요청을 처리하며 상태를 남긴다
+**Our example · Paper method**
 
-- **관측**　대기열, KV 여유, 복제본 부하
-- **입장과 배정**　예시 세션 1 → 복제본 R2
-- **서버 역할**　입력 처리 또는 토큰 생성
-- **기록**　관측값과 실제 배정, 종료
+- **New requests** · AB and GH
+- **Already on host** · AB
+- **Remote read** · All heads of block GH
+- **Update limit** · Default 5% after initial load
 
-현재 정책은 대기열을 보고 어떤 작업을 받아 어느 복제본에 보낼지 정합니다. 여기서는 세션 1을 R2에 보냅니다. 실행기는 나중에 정책이 바뀔 때를 대비해 실제 배정 내역을 기록합니다.
+Assume both blocks fit the update limit and neither is on the GPU. The host already has AB, so it fetches only GH from remote memory. Moving the whole block lets other heads reuse it later.
 
-### 27:13　실행과 규칙 수정을 병행한다
+### 20:14 · Overlap copying with computation
 
-- **빠른 조정**　4~5초마다 동시 실행 수 조절
-- **별도 탐색**　문제가 된 실행 기록 분석
-- **규칙 변경 예**　KV 부족 시 짧은 입력 우선
-- **산출물**　시험할 새 정책 코드
+**Our example · Paper method**
 
-실제 요청을 처리하는 동안 별도의 언어 모델이 진단 기록을 보고 정책 코드를 수정합니다. 예컨대 캐시가 넉넉하면 긴 입력부터 받고, 공간이 부족해지면 짧은 입력을 먼저 받도록 바꿉니다.
+- **Host to GPU** · H0 slice of AB and H1 slice of GH
+- **Replace** · Least recently used blocks
+- **Wait point** · Just before each layer uses its KV
+- **New state** · 64 blocks retained per head
 
-### 27:29　같은 작업을 두 순서로 재생한다
+The GPU copies just the slices each head needs and replaces the same number of old blocks. Copies overlap with current work. At the next step, each layer waits only for its own transfer to finish.
 
-- **고정하는 것**　호출 의존성과 입출력 길이
-- **바꾸는 것**　작업 도착 순서와 정책
-- **시뮬레이터**　CPU에서 대기와 KV 갱신
-- **비교 대상**　각 순서의 기준 정책과 후보
+### 20:29 · Read the next token and the result
 
-후보가 우연히 유리한 요청 순서를 만났을 수도 있습니다. 같은 작업을 두 순서로 바꿔 재생하되, 한 작업 안에서는 테스트가 끝나야 다음 호출을 시작할 수 있다는 제약을 그대로 지킵니다.
+**Our example · Paper data**
 
-### 27:46　쉬운 호출만 처리하지 않았을까?
+- **Runtime output** · Context for next-token prediction
+- **Threshold** · 71 points or higher
+- **Lab choice** · K = 64
+- **Reported result** · 71.67 points · 2.26× throughput
 
-- **검사 대상**　모든 입력 순서
-- **정상 상태**　준비된 대기 호출 ≥ 복제본 수
-- **실행 제약**　시간 제한과 유효한 배정
-- **예시 가정**　모두 통과
+The model uses the updated KV to generate the next token and repeats the cycle. The paper reports 71.67 points and 2.26 times the throughput of dense vLLM for this setting. These are aggregate results.
 
-비싼 작업을 계속 미룬 채 가벼운 호출만 돌리면 처리율이 높아 보일 수 있습니다. 그래서 충분한 대기 부하와 실행 제약을 먼저 확인합니다. 여기서는 두 순서 모두 이 검사를 통과했다고 둡니다.
+### 20:45 · What if the next step needs more?
 
-### 28:04　기준 대비 출력 처리율을 계산한다
+**Our analysis**
 
-- **기준 예시**　각 순서 1,000토큰/초
-- **순서 A**　1,040 ÷ 1,000 = 1.04
-- **순서 B**　1,090 ÷ 1,000 = 1.09
-- **가장 낮은 비율**　1.04
+- **Suppose** · 20% of blocks must change
+- **Per-step cap** · 5% by default
+- **Shortfall** · At least 15 percentage points
+- **Risk** · Missing evidence in the answer
 
-준비 구간이 끝나면 같은 시간 동안 생성된 토큰을 셉니다. 설명을 위해 기준을 각각 초당 천 토큰으로 둡니다. 후보는 첫 순서에서 기준의 104%, 둘째에서 109%를 처리합니다.
+Suppose a solution suddenly refers to a different equation. Even perfect predictions can exceed the transfer limit. To find why quality fell, test prediction errors separately from the cap on new blocks.
 
-### 28:20　한 순서의 손해를 평균으로 덮지 않는다
+### 21:01 · Raise the score floor by five points
 
-- **최솟값**　1.04
-- **식 1의 분기**　모두 1 이상 → 기하평균
-- **계산**　√(1.04 × 1.09)
-- **후보 점수**　1.065
+**Our comparison · Paper data**
 
-두 순서 모두 기준을 지켰습니다. 이제 두 비율을 곱한 뒤 제곱근을 구하면 기하평균이 약 1.065입니다. 한쪽에만 이득이 몰린 정책과 양쪽에서 고르게 개선한 정책을 비교할 때 쓰는 값입니다.
+- **Selected score** · 71.67 → 76.67
+- **Speed vs. dense** · 2.26× → 1.51×
 
-### 28:38　새 도착 순서에서도 이기는가?
+We apply two score floors to the four published settings. The fastest setting that clears 71 misses 76. At 77 none qualifies. This is a new comparison of sample means, not a guarantee for a future question.
 
-- **검증 입력**　탐색에서 빼 둔 별도 순서
-- **검증 비율 가정**　104%와 109%로 동일
-- **초기 최고점**　1.000으로 가정
-- **검증 결과**　후보 통과
+See slide 37 in the evidence deck.  [OasisKV](https://arxiv.org/abs/2608.08097v2)
 
-탐색을 마친 뒤에는 새 순서로 더 오래 시험합니다. 여기서는 새 순서에서도 같은 비율이 나왔다고 가정합니다. 모두 기준 이상이고 종합 점수도 1을 넘어 교체 준비에 들어갑니다.
+## 21:18 · Tandem · Which returning task runs first?
 
-### 28:54　실제 배정 기록으로 상태를 복원한다
+This lab ranks two jobs on one server. The lecture also explains how the router selects a server when B is already waiting and A returns.
 
-- **이번 후보**　격리된 실행기에서 준비
-- **재생할 기록**　세션 1을 R2에 배정
-- **새 정책의 출력**　버리고 실제 배정만 반영
-- **실시간 시험**　오류와 시간 초과 감시
+### 21:18 · Who should resume first?
 
-후보를 격리된 실행기에 올립니다. 과거에 R2로 보낸 기록을 다시 입력해 새 정책의 상태를 만듭니다. 실시간 관측으로 이어서 시험하는 동안에도 새 결정은 버립니다.
+**Our teaching scenario**
 
-### 29:10　진행 중인 세션은 어디에 남을까?
+- **Input** · Two returning coding jobs
+- **Decision** · Pick a server and order
+- **Output** · A queue and a waiting cost
 
-- **가동 조건**　동작 검사도 통과한다고 가정
-- **전환 시점**　정책 호출과 호출 사이
-- **세션 1**　진행 중 호출과 다음 호출은 R2
-- **문제 발생**　이전 정책으로 복구
+Two coding agents return from tools. Each needs the next model call before it can continue. A router picks a server, then that server decides which call to start first. We will track how much earlier work each server can reuse.
 
-동작 검사도 통과했다고 가정합니다. 실행기들이 같은 경계에서 정책을 바꿉니다. 이미 R2에서 실행 중인 호출은 끝까지 두고, 다음 한 번도 R2로 보내 접두부를 재사용합니다.
+### 21:36 · Two coding agents need a turn
 
-### 29:26　처리량이 늘어도 정답이 늘까?
+**Our example · Paper method**
 
-- **처리량 판정**　후보 통과
-- **현행 정답 가정**　80건 / 100건
-- **후보 정답 가정**　81건 / 100건
-- **후보 − 현행**　+1건
+- **Program A** · Premium · resuming after a pause
+- **Program B** · Standard · already waiting
+- **Assumption** · Both servers X and Y have room
+- **A’s weight** · 2×
 
-예제의 처리량 판정은 통과입니다. 같은 100건을 별도로 채점하면 마감 안에 맞힌 답은 현행 80건, 후보 81건이라고 가정합니다. 정답 수 슬라이더를 움직여도 처리량 점수는 그대로입니다.
+Program A has finished a tool call and is ready to resume. Program B is already waiting on server X. We will follow two decisions, where the router sends A and which request that server runs first.
 
-### 29:43　논문에서 실제로 측정한 범위
+### 21:51 · Separate starts from resumptions
 
-- **부록 표 5**　같은 게이트웨이 · 64노드
-- **초기 정책 고정**　12,437토큰/초
-- **정책 갱신**　18,170토큰/초
-- **추가 검증**　전체 작업의 정답과 마감
+**Our example · Paper method**
 
-논문의 실제 64노드 실험에서 정책을 갱신하면 초당 출력 토큰이 46.1% 늘었습니다. 이 결과만으로 정답이 얼마나 늘었는지는 알 수 없습니다. 거절되거나 늦은 작업까지 포함해 다시 채점해야 합니다.
+- **This request** · A is ready to resume
+- **Router interval** · Every 5 seconds
+- **New programs** · Check total GPU memory demand
+- **Active programs** · Return directly to prior server
 
-### 30:02　같은 처리율에서 정답만 줄어든다면?
+The router considers paused programs ready to resume before new ones. A new program normally needs room alongside all started programs. An active program can send its next request straight to the same server.
 
-- **처리율 점수**　양쪽 모두 약 1.125
-- **평가 집단**　전체 100건 · 현행 80건
+### 22:08 · Count work missing on each GPU
 
-두 입력 순서의 처리율을 기준의 115%와 110%로 고정하면 두 사례 모두 처리량 검사를 통과합니다. 현행 정답이 80건이라면 오른쪽은 오히려 12건 손해입니다. 정답 수는 설명을 위해 따로 정했습니다.
+**Our example · Paper method**
 
-근거 자료 26쪽부터　[RSI-Scale](https://arxiv.org/abs/2612.40527v1)
+- **A’s prompt** · Assume 4,096 tokens
+- **Cached on X** · 3,296 tokens
+- **Missing on X** · 800 tokens
+- **Missing on Y** · 2,800 tokens
 
-## 30:20　SKILL-DISCO · 도구 호출 하나로 어떤 작업을 묶을까?
+Of A’s 4,096 tokens, X can immediately reuse 3,296. The other 800 need a copy or fresh computation. In our example, Y has 2,000 fewer cached tokens than X. Both servers have enough space.
 
-### 30:20　성공한 게시물 등록 기록 읽기
+### 22:23 · Predict the order on server X
 
-- **입력 예**　게시판에 세미나 공지 작성
-- **학습 자료**　WebArena 앞 406개 과제
-- **관찰값**　화면·행동·결과의 순서
+**Our example · Paper method**
 
-제목과 본문을 입력하고 게시판을 골라 글을 올리는 작업을 생각해 보세요. 이미 성공한 실행 기록에서 각 행동을 하기 전에 어떤 화면이 보였고 행동 뒤에 무엇이 바뀌었는지 읽습니다.
+- **A on X** · 800 ÷ 2 = 400
+- **B on X** · 300 ÷ 1 = 300
+- **A first if** · A missing tokens < 600
+- **Predicted order** · B → A
 
-### 30:36　반복되는 순서와 달라지는 값
+Divide the missing token count by each program’s service weight. A lower score earns an earlier turn. B has the lower score and goes first. Arrival order breaks ties, so A needs strictly fewer than 600 missing tokens to lead.
 
-- **공통 행동**　작성 화면 열기 → 입력 → 제출
-- **인자**　제목·본문·게시판
-- **조건 분기**　URL이 있으면 추가 입력
+### 22:41 · Estimate work ahead and behind
 
-성공 기록마다 제목과 본문은 다르지만 작성 창을 열고 제출하는 순서는 같습니다. 반복되는 행동을 한 절차로 묶고, 작업마다 바뀌는 값은 함수가 받을 인자로 남깁니다.
+**Our example · Paper method**
 
-### 30:51　현재 화면에 맞는 코드 만들기
+- **Ahead of A** · 300 tokens
+- **Behind A** · 0 tokens
+- **Possibly running** · min(256, 0) = 0
+- **X score** · 300 + 0 + 800 = 1100
 
-- **상태**　제목을 입력할 차례
-- **찾을 이름**　Title
-- **예시 식별자**　지난 화면 17 → 현재 42
-- **실행**　42번 칸에 세미나 공지 입력
+Weights determine queue order. Count all work ahead of A and up to one batch behind it because some work may already be running. Assume a 256-token batch limit. Add A’s own 800 missing tokens.
 
-모델이 절차를 실행 가능한 함수로 바꿉니다. 지난번에 제목 칸이 17번이었어도 지금은 42번일 수 있습니다. 매번 최신 화면에서 이름으로 대상을 찾아 행동한 뒤 새 화면을 다시 읽습니다.
+### 22:57 · Choose a server and reserve work
 
-### 31:09　실행에 실패한 함수 고치기
+**Our example · Paper method**
 
-- **검사 예**　4회 호출 중 1회 성공
-- **성공률**　1 ÷ 4 = 25%
-- **조건**　3회 이상 호출 · 30% 미만
-- **조치**　오류 기록으로 최대 3회 수정
+- **Expected on X** · 1,100 tokens
+- **Expected on Y** · 2,800 tokens · empty queue
+- **Place on X** · 1,700 fewer tokens
+- **Reservation** · A’s missing tokens and weight
 
-가령 네 번 실행해 한 번만 성공하면 기준에 미달합니다. 처리하지 못한 예외가 나도 수정 대상입니다. 모델은 실패한 지점의 실행 기록을 받아 코드를 고치고 다시 검증합니다.
+Even with an empty queue, Y would require more work. The router reserves A’s place on X so later placements see this pending work. The reservation ends at the first output token or when the request ends.
 
-### 31:25　한 번 호출하고 여러 행동 수행하기
+### 23:13 · Recheck the queue before execution
 
-- **새 요청**　다음 주 세미나 공지 등록
-- **스킬 출력**　성공 여부·새 화면·행동 기록
-- **논문 결과**　평균 10.9턴 → 8.5턴
+**Our example · Paper method**
 
-검증을 통과한 함수가 새 제목과 본문을 받아 여러 브라우저 행동을 수행합니다. 에이전트는 한 호출로 결과를 돌려받습니다. WebArena 평가에서 CodeAct의 평균 모델 호출 턴 수는 줄었습니다.
+- **Server X** · Inspect current GPU cache
+- **Assumption** · No change since placement
+- **A score** · 400
+- **B score** · 300
 
-### 31:43　턴 수가 줄어도 비용은 늘 수 있다
+Before building a batch, X checks what its GPU still holds. Nothing changed in this example, so B leads. If another request had displaced a shared prefix, X could see a different order from the router.
 
-- **평가**　나머지 406개 과제 · CodeAct
-- **평균 입력**　75,962 → 85,649토큰
-- **평균 추론비**　$0.1435 → $0.1606
-- **성공률**　20.0% → 22.9%
+### 23:29 · Restore context and update state
 
-같은 실험에서 과제당 입력 토큰은 오히려 늘었고 평균 추론비는 11.9% 올랐습니다. 스킬 설명을 읽는 비용과 브라우저 동작 수, 과제 성공률을 따로 기록해야 이유를 알 수 있습니다.
+**Our example · Paper method**
 
-근거 자료 30쪽부터　[SKILL-DISCO](https://aclanthology.org/2026.findings-emnlp.2260.pdf)
+- **First request** · B · 300 missing tokens
+- **CPU cache hit** · Copy matching KV to the GPU
+- **CPU cache miss** · Recompute the missing part
+- **After the call** · Recheck any pending pause
 
-## 31:59　Agent workloads · CPU 코어 수만큼만 도구를 실행하면 될까?
+A shared CPU cache can supply keys and values, or KV, even after a server change. The server recomputes only what is missing. If memory pressure has eased by the end of the call, it cancels a pending pause.
 
-### 31:59　도구 세 개가 두 코어를 쓴다면
+### 23:45 · Which request gets the first turn?
 
-- **예시 장비**　CPU 2코어
-- **동시 호출**　A, B, C 세 건
-- **비교 조건**　실행 제한 없음 또는 최대 2건
+**Our example · Paper method**
 
-서로 다른 에이전트가 도구 A, B, C를 거의 동시에 호출합니다. CPU 코어 두 개를 나눠 쓰는 상황을 가정합니다. 논문의 동시 실행 제한 정책을 작은 예로 따라가겠습니다.
+- **Placement** · A → X
+- **First in queue** · B · lower score
+- **Next in queue** · A
+- **Finish time** · Requires batch and output sizes
 
-### 32:16　도구가 끝날 때까지 자리 유지하기
+The router sends A to X. The server places B first in the queue. Both requests may fit in one batch, so the order alone cannot tell us when they finish. We need the available capacity and output lengths.
 
-- **시각 0**　A와 B 실행 · C 대기
-- **A 완료**　실행 자리 하나 반환
-- **다음 상태**　B와 C 실행
+### 24:02 · Who waits longer for priority?
 
-두 자리 중 하나가 빌 때만 다음 호출을 실행합니다. 도구 A가 끝나면 대기하던 C가 시작합니다. 이때 실행 중인 도구 수와 실제로 CPU를 쓰고 있는 도구 수가 다를 수 있습니다.
+**Paper + our explanation**
 
-### 32:32　세 호출이 계속 계산하는 경우
+- **Paper, Figure 9** · Equal weights → four to one
+- **Premium maximum** · 77.6 min → 67.2 min
+- **Standard maximum** · 76.3 min → 92.3 min
+- **Population** · Finished within 180 minutes
 
-- **A와 B**　각자 CPU 계산 중
-- **C를 허용하면**　세 호출이 두 코어를 공유
-- **두 건 제한**　동시 계산 경합 완화
+In a separate experiment, the longest completed premium job got 13% faster while the longest standard job took 21% longer. These maxima exclude unfinished jobs. Check their elapsed time as well.
 
-세 도구가 모두 계속 계산한다면 C까지 넣어도 코어가 늘지 않습니다. 동시에 실행하는 수를 제한하면 자원 경합을 줄일 수 있습니다. 실제 이득은 대기열에서 C가 잃은 시간까지 합쳐 판단합니다.
+### 24:17 · What if A caches 400 more tokens?
 
-### 32:50　두 호출이 외부 응답을 기다린다면
+**Our teaching example**
 
-- **가정**　A와 B는 처음 2초 동안 대기
-- **C의 계산**　1초면 완료
-- **제한 없음**　시각 1초에 C 완료 가능
-- **두 건 제한**　C 완료는 빨라도 3초
+- **A’s score** · 400 → 200
+- **B’s score** · 300 in both runs
 
-이번에는 두 도구가 처음 2초 동안 응답을 기다립니다. CPU가 비어도 두 자리가 찼으므로 C는 시작하지 못합니다. 제한을 풀었다면 다른 도구가 기다리는 사이에 C의 계산을 마칠 수 있습니다.
+A has weight two and B has weight one. B lacks 300 tokens. A goes first below 600 uncached tokens. At exactly 600 the scores tie, so B wins because it arrived first.
 
-### 33:08　같은 규칙으로 달라진 완료 시간
+See slide 41 in the evidence deck.  [Tandem](https://arxiv.org/abs/2612.14344)
 
-- **논문 그림 5**　초당 0.5건 · ReAct
-- **비교 기준**　동시 실행 제한 없음
-- **HotpotQA**　평균 지연이 약 1/3.23
-- **SWE-bench**　평균 지연이 2.76배
+## 24:31 · ShadowSched · How can we test a router on live traffic?
 
-논문에서는 호출 수를 코어 수로 제한했을 때 HotpotQA는 빨라지고 SWE-bench는 느려졌습니다. 이 배율은 전체 작업의 평균 지연을 측정한 값입니다. 앞의 두 코어 예제와 구분해서 읽어 주세요.
+Assume a current mean time to first token (TTFT) of 100 ms and a simulated candidate of 95 ms. Apply the 8% threshold in Section 4 with identical errors in every five-minute interval over six hours.
 
-### 33:26　어떤 작업이 들어오는지 바뀐다면
+### 24:31 · Can we test a routing change?
 
-- **관측할 값**　실행 중 CPU와 외부 대기 비중
-- **분리할 시간**　호출 전 대기와 도구 실행
-- **대조 실험**　코어 수 고정 · 작업 비율 변경
+**Our teaching scenario**
 
-같은 서비스에서도 시간대에 따라 계산 위주 작업과 외부 대기 위주 작업의 비중이 바뀔 수 있습니다. 코어 수를 고정하고 작업 비율만 바꾸면 고정된 동시성 제한이 언제 불리한지 확인할 수 있습니다.
+- **Input** · Questions about a contract
+- **Decision** · Compare two routing rules
+- **Output** · A recommendation to test
 
-근거 자료 32쪽부터　[Agent workloads](https://arxiv.org/abs/2609.19947)
+An employee wants a quick answer about a contract. Two servers run copies of the same model. The operator wants to try a new way to pick a server without delaying users. Simulated copies of the traffic let us compare the two rules first.
 
-## 33:44　Mosaic · 어떤 헤드가 과거 문맥을 다시 읽을까?
+### 24:50 · Which copy should answer?
 
-### 33:44　긴 문서에서 앞의 숫자를 찾기
+**Our example · Paper method**
 
-- **예시 질문**　문서 중간의 금액을 다시 알려 줘
-- **입력 길이**　예시 4,096토큰
-- **계산 단위**　다음 토큰의 어텐션 헤드
+- **Input** · A long question about a contract
+- **Replica A** · Matching prefix, long queue
+- **Replica B** · No prefix match, short queue
+- **Metric** · Time to first token
 
-긴 문서를 읽고 중간에 적힌 금액을 다시 답하는 상황입니다. 다음 토큰을 만들 때 어떤 헤드는 최근 문장만으로 충분하지만, 금액을 찾는 헤드는 훨씬 앞쪽의 정보를 읽어야 할 수 있습니다.
+A replica is a server running a copy of the same model. Replica A has read part of the contract but has a long queue. B can start sooner but must read the entire input. Which one returns the first token sooner?
 
-### 34:00　자주 읽는 구간을 GPU에 두기
+### 25:07 · Record live traffic
 
-- **GPU**　처음 64개와 최근 256개
-- **합계**　64 + 256 = 320토큰
-- **CPU 메모리**　4,096 − 320 = 3,776토큰
+**Paper + our explanation**
 
-GPU에는 문서 맨 앞과 맨 뒤의 키와 값을 둡니다. 이 예에서 그 사이의 3,776토큰은 CPU 메모리에 있습니다. 필요한 과거 블록을 골라 읽으면 매번 문서 전체를 옮길 필요가 줄어듭니다.
+- **Gateway** · Arrival times and request lengths
+- **Prefix matches** · Anonymized overlap between inputs
+- **Engine** · Output lengths and observed delays
+- **Example baseline** · Current mean of 100 ms
 
-### 34:18　과거를 찾아볼 헤드 고르기
+The gateway records arrivals, lengths and which inputs share a prefix. Time to first token, or TTFT, measures how long a user waits for the reply to begin. Assume the current policy averages 100 milliseconds.
 
-- **스트리밍 헤드**　GPU에 있는 범위 사용
-- **검색 헤드**　과거 블록 추가 탐색
-- **선택 기준**　예측 오차와 접근 비용
-- **결정**　헤드별 블록 크기와 읽을 양
+### 25:23 · Shortlist a policy offline
 
-예측기가 각 헤드의 특성을 추정합니다. 과거 구간을 찾아볼 헤드에는 블록을 얼마나 크게 묶고 몇 개나 읽을지 정합니다. 더 많이 읽으면 근거를 찾기 쉬워지지만 메모리 접근 비용도 늘어납니다.
+**Paper + our explanation**
 
-### 34:36　큰 작업부터 두 장치에 배정하기
+- **Adjust** · Weight of prefix hits and load
+- **Replay** · Same past traffic on CPUs
+- **Paper, Fig. 17** · 212 settings → 1 candidate
+- **Next** · Check on new arrivals
 
-- **작업 단위**　KV를 공유하는 헤드 그룹
-- **등록 조건**　검색 헤드가 하나 이상
-- **예상 접근량**　예시 G1 > G2 > G3
-- **실행 예**　GPU가 G1 · CPU가 G2
+A router that values a matching prefix might pick A. A router that penalizes waiting might pick B. In Figure 17 the authors replayed past traffic under 212 settings and kept one candidate for live validation.
 
-여러 질의 헤드가 같은 키와 값을 쓰면 그룹으로 묶습니다. 예상 접근량이 큰 그룹을 공용 대기열 앞에 둡니다. GPU와 CPU가 한 그룹씩 처리하고 먼저 끝나는 장치가 다음 그룹을 가져갑니다.
+### 25:40 · Send copies to two simulations
 
-### 34:53　두 구간의 계산 결과 합치기
+**Paper + our explanation**
 
-- **GPU 보유분**　처음과 최근 구간의 어텐션
-- **과거 구간**　선택한 블록의 어텐션
-- **결합 결과**　헤드별 최종 출력
+- **Live server** · Current router serves the user
+- **Simulation 1** · Current policy
+- **Simulation 2** · Candidate policy
+- **State** · Separate queues and cached prefixes
 
-금액이 들어 있는 과거 블록이 선택되었다고 합시다. 해당 구간에서 계산한 결과를 GPU가 보유한 처음과 최근 구간의 결과와 가중치를 맞춰 합칩니다. 이 값이 다음 토큰을 만드는 데 쓰입니다.
+The live system still answers every user. A copy of each request also enters two simulations. Each simulated router updates its own queue and cache, so different choices today change what the next request sees.
 
-### 35:11　CPU를 도구와 함께 쓸 수 있을까
+### 25:56 · Check the current policy first
 
-- **논문 조건**　A100 한 장 · 배치 4
-- **희소 계산**　CPU 20코어
-- **128K 속도**　Quest(16, 0.05)의 3.4배
-- **추가 검증**　도구와 CPU 공유 시 지연
+**Our example · Paper method**
 
-논문에서 128K 입력을 빠르게 처리한 조건에는 희소 계산용 CPU 20코어가 있었습니다. 같은 코어에서 에이전트 도구까지 돌리면 토큰 생성과 도구 복귀가 함께 늦어지는지 따로 재야 합니다.
+- **Assumed live** · 100 ms
+- **Simulation bias** · 0 ms
+- **Simulated** · 100 ms
+- **Absolute error** · 0 ms
 
-근거 자료 33쪽부터　[Mosaic](https://arxiv.org/abs/2605.07719v3)
+First check whether the simulator can reproduce the policy already running. It predicts 100 ms for an observed value we set to 100 ms. The absolute error is 0 ms. No candidate measurements enter this check.
 
-## 35:28　EvoRoute · 지난 답의 품질로 다음 모델을 고를 수 있을까?
+### 26:13 · Test six hours of predictions
 
-### 35:28　지금 단계에 맞는 모델 고르기
+**Our example · Paper method**
 
-- **예시 요청**　보고서에서 3분기 매출 찾기
-- **현재 역할**　파일을 읽는 에이전트
-- **후보 모델**　A, B, C
-- **결정 단위**　이번 단계 한 번
+- **Window** · 72 intervals of five minutes
+- **Each error** · Assume 0% throughout
+- **Mean threshold** · At most 8%
+- **Result** · Pass
 
-보고서를 찾아 매출을 계산하는 일 중 표에서 숫자를 읽는 단계입니다. 어느 모델에 맡길지 정하려면 과거에 비슷한 작업을 처리한 결과와 그때 사용한 도구를 먼저 확인합니다.
+Average the absolute percentage error of each five-minute mean over six hours. We assume the same 0% error in all 72 intervals. That meets the 8% limit, so the comparison can proceed.
 
-### 35:43　과거 실행 기록 세 갈래로 찾기
+### 26:27 · Compare both simulated policies
 
-- **같은 역할**　기록 묶음 1, 2
-- **비슷한 지시**　기록 묶음 2, 3
-- **겹치는 도구**　기록 묶음 3, 4
-- **합집합**　묶음 1, 2, 3, 4
+**Our example · Paper method**
 
-역할이 같거나 지시가 비슷하거나 예상 도구가 겹치는 기록을 모읍니다. 이 예에서는 중복을 없앤 뒤 네 묶음이 남습니다. 묶음마다 여러 건이 있어 모델별로 평균과 분산을 구할 수 있다고 둡니다.
+- **Current** · 100 ms
+- **Candidate** · 95 ms
+- **Difference** · -5 ms
+- **Recommendation** · Test the candidate live
 
-### 36:01　여러 기준에서 뒤처진 후보 빼기
+Compare the current estimate of 100 ms with the candidate estimate of 95 ms. The candidate leads by 5 ms. Recommend a limited trial to verify the gain before moving all live traffic.
 
-- **예시 평균**　성능 · 비용 · 지연 순서
-- **A**　0.90 · 0.30 · 0.20
-- **B**　0.82 · 0.12 · 0.10
-- **C**　0.80 · 0.20 · 0.15
+### 26:42 · Reveal the hidden candidate cost
 
-성능은 각 단계의 성공 여부에 전체 과제의 성공 점수를 곱한 뒤 모델별로 평균한 값입니다. B는 C보다 성능이 높고 비용도 적으며 더 빠릅니다. C는 빼고, 성능과 비용이 엇갈리는 A와 B를 남깁니다.
+**Our example · Paper method**
 
-### 36:19　불확실성을 반영해 점수 뽑기
+- **Simulated** · 95 ms
+- **Assumed offset** · 0 ms
+- **Hypothetical** · Candidate takes 95 ms
+- **True ranking** · Candidate wins
 
-- **예시 가중치**　세 항목 모두 1
-- **A 표집값**　0.92 − 0.28 − 0.19 = 0.45
-- **B 표집값**　0.80 − 0.13 − 0.14 = 0.53
-- **이번 선택**　B
+We now reveal a value the router could not see. Suppose the candidate actually takes 95 ms. Compare it with the current 100 ms. This is an assumed outcome for the example, separate from the published trial.
 
-식 11의 톰슨 표집은 각 지표의 관측 수와 변동을 반영해 가능한 값을 하나씩 뽑습니다. 별도의 표집 예에서 성능에서 비용과 지연을 빼면 B가 앞섭니다. 다음번에는 표집 결과가 달라질 수 있습니다.
+### 26:59 · What did the choice cost?
 
-### 36:37　선택한 모델의 결과를 다시 기록하기
+**Our example · Paper method**
 
-- **모델 B**　예시 응답 120억 원
-- **기록**　사용한 도구와 단계 성공 여부
-- **추가 정보**　비용·시간·최종 정답 여부
-- **과제 종료 후**　단계별 기록을 이력에 추가
+- **Predicted order** · Candidate wins
+- **Assumed order** · Candidate wins
+- **Decision** · Choose candidate
+- **Loss vs. best** · 0 ms
 
-B가 표에서 숫자를 읽어 돌려주면 에이전트는 다음 계산으로 넘어갑니다. 과제 전체가 끝나면 단계마다 사용한 모델과 도구, 비용과 지연에 최종 채점 결과를 붙여 이력에 추가합니다.
+Following the recommendation selects the candidate. The gap to the fastest option is 0 ms. Try a zero bias for the current policy and a candidate offset above 5 ms to reverse the ranking.
 
-### 36:53　새 모델이 과거와 다르게 동작한다면
+### 27:13 · A separate live trial
 
-- **논문 표 3**　GAIA Level 1
-- **초기 이력 없음**　69.81%
-- **전체 방법**　83.02%
-- **추가 검증**　모델 교체 후 회복 속도
+**Paper result**
 
-논문에서는 초기 이력을 비우자 성능이 13.21%포인트 낮아졌습니다. 반대로 모델이 바뀌어 과거 기록이 낡았다면 어떨까요? 최근 이력과 전체 이력으로 선택한 결과를 같은 작업 순서에서 비교해 볼 수 있습니다.
+- **Paper, Fig. 17** · Qwen-Plus short
+- **12 h simulation** · Mean down 11%, p90 down 25%
+- **24 h trial** · Two clusters per policy
+- **Live TTFT** · Mean down 13%, p90 down 27%
 
-근거 자료 36쪽부터　[EvoRoute](https://arxiv.org/abs/2601.02695)
+In a separate live trial, engineers split four similar clusters into two groups. The candidate reduced mean time to first token by 13% and its 90th percentile, the delay met by nine out of ten requests, by 27%.
 
-## 37:12　SHADOWPREFILL · 다음 모델의 캐시를 언제 미리 만들까?
+### 27:29 · Inspect bursts separately
 
-### 37:12　다음 단계에서 모델을 바꿀 수 있다면
+**Paper result**
 
-- **현재 호출**　모델 A가 코드 검토
-- **공유할 텍스트**　예시 4,096토큰
-- **다음 후보**　모델 B가 수정안 검증
+- **Paper, Fig. 21** · Different model, Qwen3.8-Max
+- **Cache writes** · 5–17% failed
+- **Burst error** · 48% even after calibration
+- **Test** · Separate peak and full-window error
 
-이번에는 A가 코드를 검토하고 다음에는 B가 검증할 수 있습니다. 같은 텍스트라도 모델의 가중치가 다르면 계산된 키와 값이 달라집니다. B가 미리 자기 방식으로 읽어 둘 수 있는지 살펴봅니다.
+On another model, failed cache writes triggered extra computation and a growing queue. Even after calibration, the simulator missed the size of the spike by 48%. A good average over six hours can hide a short burst.
 
-### 37:30　B에 낮은 우선순위로 일감 등록하기
+### 27:46 · Can a calibrated model misrank?
 
-- **A의 역할**　현재 질문에 답하기
-- **B의 역할**　공통 접두부 미리 읽기
-- **일반 대기열**　대기 요청이 있으면 연기
-- **목표**　전환 순간의 재계산 줄이기
+**Our teaching example**
 
-A가 답하는 동안 B에는 공통 텍스트를 미리 읽는 일감을 둡니다. B가 다른 사용자의 대기 요청을 처리해야 하거나 새 요청을 받을 공간이 부족하면 이번에는 배경 작업을 넣지 않습니다.
+- **Current error** · 0% in both runs
+- **Loss if adopted** · 0 ms → 5 ms
 
-### 37:46　이번 배치가 감당할 양 정하기
+The current policy takes 100 milliseconds and the simulator gets it right. It recommends a 95-millisecond candidate in both runs. A hidden cost of 10 milliseconds reverses the ranking only on the right.
 
-- **조건 예**　일반 요청만 실행 중
-- **최소 여유**　예시 3 ms
-- **반복 상한**　예시 2 ms
-- **추가 시간**　둘 중 작은 2 ms 이내
+See slide 26 in the evidence deck.  [ShadowSched](https://arxiv.org/abs/2612.14428v1)
 
-지연 목표를 고려하는 변형에서는 기존 요청 중 여유가 가장 적은 요청을 살핍니다. 예시에서는 배치에 2밀리초까지 더 쓸 수 있습니다. 이 시간과 빈 메모리에 맞는 토큰 수를 예측해 일부만 읽습니다.
+## 28:02 · RSI-Scale · Can we change the policy during service?
 
-### 38:04　전환될 때까지 남아 있는 양 확인하기
+Apply Equation 1 to two arrival orders. Assume the same ratios on fresh validation orders and an initial score of 1. Correct answer counts are hypothetical.
 
-- **새 요청**　기존 4,096 + 신규 512토큰
-- **B의 적중**　예시 3,072토큰
-- **미완료 부분**　4,096 − 3,072 = 1,024
-- **추가 계산**　1,024 + 512 = 1,536토큰
+### 28:02 · Can we replace a rule safely?
 
-이제 B가 실제로 선택됐습니다. 미리 읽은 접두부가 일부만 남아 있어도 그만큼 바로 사용합니다. 남은 과거 문맥과 새 입력을 합쳐 1,536토큰만 처리하고, 캐시가 전혀 없으면 전체를 읽습니다.
+**Our teaching scenario**
 
-### 38:22　사용자가 처음 보는 토큰까지
+- **Input** · A burst of coding jobs
+- **Decision** · Evaluate replacement code
+- **Output** · Switch or keep the rule
 
-- **전환 호출**　B가 접두부를 이어 읽고 응답
-- **논문 표 5**　S7/Q72 · 16대 H100 재생
-- **첫 토큰 지연**　전환한 호출에서 65.9% 감소
+A service launches several agents to solve a coding problem. Requests arrive in bursts as the agents finish tests. The operator wants to change how it admits and places work while earlier requests are still running. What happens to those users during a switch?
 
-B는 배경 작업이 끝나기를 기다리지 않고 준비된 부분까지 이용해 답을 시작합니다. 별도로, 고정된 시간 예산을 쓰는 Harvest 실험에서 모델을 바꾼 호출의 첫 토큰 지연이 크게 줄었습니다.
+### 28:22 · How should we handle a burst?
 
-### 38:39　전체 작업 시간은 왜 그대로일까
+**Our example · Paper method**
 
-- **모델 전환**　해당 실험에서 전체 호출의 13%
-- **나머지**　같은 모델을 사용한 호출 87%
-- **큰 비용**　답변 토큰 생성 시간
-- **전체 효과**　작업당 모델 시간 변화 미미
+- **Example** · Generate several code solutions
+- **Shared input** · Problem and repository notes
+- **Later steps** · Separate tests and tool calls
+- **Goal** · Generate more tokens per second
 
-이 실험에서는 모델이 바뀌는 호출이 13%였고 답변을 생성하는 시간이 큰 비중을 차지했습니다. 전환 직후의 첫 토큰이 빨라져도 전체 작업에서 모델을 실행한 시간은 거의 줄지 않았습니다.
+Several agents try to solve the same coding task. They start with the same long prompt but run different tests and return at different times. How many new jobs can the system admit while keeping room for returning agents?
 
-근거 자료 37쪽부터　[SHADOWPREFILL](https://arxiv.org/abs/2611.13176)
+### 28:39 · Record live decisions
 
-## 38:56　Unified AI Gateway · 모델과 캐시를 어디에 두는 게 좋을까?
+**Paper + our explanation**
 
-### 38:56　이동 중이던 사용자가 대화를 잇는다면
+- **Observe** · Queue, cache space and server load
+- **Place** · Session 1 → replica R2
+- **Server role** · Read prompts or generate tokens
+- **Log** · Observation, placement, completion
 
-- **요청**　앞에서 읽은 문서 요약하기
-- **실행 후보**　단말·엣지·클라우드
-- **목표 예**　첫 토큰까지 200 ms 이내
-- **기존 상태**　클라우드에 이전 대화의 KV
+The current policy picks jobs from a queue and sends each to a replica, a server running a copy of the model. Session 1 goes to R2. The runtime records the actual placement so a future policy can reconstruct its state.
 
-사용자가 이동한 뒤 같은 문서에 관해 다시 질문합니다. 대화의 키와 값은 아직 클라우드에 남아 있습니다. 논문의 프레임워크를 설명하기 위해 시간과 데이터 크기를 가정해 보겠습니다.
+### 28:56 · Revise code while serving requests
 
-### 39:13　실행 장소와 모델을 함께 고르기
+**Paper + our explanation**
 
-- **단말의 작은 모델**　예시 품질 기준 미달
-- **엣지의 모델 A**　기존 모델과 같은 버전
-- **클라우드 A**　예상 220 ms · 시간 초과
-- **남은 후보**　엣지 A에서 복원 또는 재계산
+- **Fast control** · Adjust concurrency every 4–5 s
+- **Policy search** · Inspect diagnostic logs
+- **Possible change** · Short inputs first under pressure
+- **Output** · New scheduling code to test
 
-각 장소의 모델이 원하는 품질과 비용, 시간 기준을 지키는지 확인합니다. 예시에서는 단말의 품질과 클라우드의 지연이 문제가 됩니다. 남은 엣지 모델이 이전 대화 상태를 직접 쓸 수 있는지도 확인합니다.
+While the current policy serves requests, a separate language model reads diagnostics and revises the code. One candidate favors long prompts when memory is plentiful and short ones when the key and value cache fills up.
 
-### 39:31　가져올 데이터와 예상 시간 계산하기
+### 29:13 · Replay two arrival orders
 
-- **검사**　접근 권한·버전·접두부 일치
-- **예시 전송량**　8 MB
-- **전송 속도**　100 MB/s
-- **복원 준비**　80 ms + 고정 비용 20 ms
+**Our example · Paper method**
 
-동일한 접두부를 쓸 권한과 모델 호환성을 확인했습니다. 8메가바이트를 초당 100메가바이트로 전송하면 80밀리초가 듭니다. 연결과 복원에 20밀리초를 더하면 준비 시간은 100밀리초입니다.
+- **Fixed** · Call dependencies and token counts
+- **Changed** · Arrival order and policy
+- **CPU simulation** · Update queues and cached prefixes
+- **Baseline** · Same order under a fixed policy
 
-### 39:48　엣지에서 두 경로 비교하기
+A policy can look fast because it got lucky with the arrival order. Replay the same tasks in two orders. Inside each task, preserve dependencies so the next model call still waits for the test result.
 
-- **가져오기**　100 + 30 = 130 ms
-- **다시 읽기**　150 + 30 = 180 ms
-- **목표**　두 경로 모두 200 ms 이내
-- **선택**　같은 비용 조건에서 가져오기
+### 29:28 · Did the policy avoid hard work?
 
-엣지에서 문서를 처음부터 읽으면 150밀리초라고 둡니다. 두 경로에 공통으로 첫 토큰을 만들 30밀리초를 더합니다. 비용과 품질이 같다면 캐시를 가져와 50밀리초를 아낄 수 있습니다.
+**Our example · Paper method**
 
-### 40:05　요청을 보내고 다음 호출 준비하기
+- **Check** · Every arrival order
+- **Steady state** · Ready calls ≥ number of replicas
+- **Constraints** · Valid decisions and time limits
+- **Example** · Assume all checks pass
 
-- **실행 지시**　모델 A · 엣지 · 캐시 전송
-- **출력**　기존 문맥을 이은 새 답변
-- **예상 첫 토큰**　130 ms
-- **후속 결정**　복제본 유지와 만료 시점
+A policy could look efficient by delaying expensive work. Before scoring it, check that enough runnable calls remain queued and that its decisions respect the execution rules. Here we assume both orders pass.
 
-게이트웨이가 선택한 모델과 장소, 캐시 처리 방법을 함께 전달합니다. 엣지에서 문맥을 이어 답을 생성한 뒤에는 다음 요청이 어디서 올지와 저장 공간을 고려해 복제본을 유지할지 결정합니다.
+### 29:45 · Normalize the two output rates
 
-### 40:22　전송 속도가 떨어지면 결과가 뒤집힌다
+**Our example · Paper method**
 
-- **가정 변경**　100 → 40 MB/s
-- **전송 경로**　200 + 20 + 30 = 250 ms
-- **재계산 경로**　180 ms 유지
-- **논문 근거**　8개 조건의 분석적 모의실험
+- **Example baseline** · 1,000 tokens per second per order
+- **Order A** · 1,040 ÷ 1,000 = 1.04
+- **Order B** · 1,090 ÷ 1,000 = 1.09
+- **Worst ratio** · 1.04
 
-다른 값은 고정하고 전송 속도를 초당 40메가바이트로 낮추면 캐시 복원이 마감을 넘깁니다. 이 계산은 가상의 사례입니다. 논문의 분석 결과도 이동 중인 실제 단말에서 측정한 결과와 구분해야 합니다.
+After warmup, count output tokens over the same time window. Suppose the baseline emits 1,000 tokens per second in each order. The candidate reaches 104% of that rate in order A and 109% in order B.
 
-근거 자료 40쪽부터　[Gateway](https://arxiv.org/abs/2609.06940)
+### 30:00 · Can a gain hide a slowdown?
 
-## 40:40　남은 문제 · 어떤 결과를 다시 실행해 확인해야 할까?
+**Our example · Paper method**
 
-### 40:40　무엇이 기록에 남았나
+- **Minimum** · 1.04
+- **Equation 1** · Both at least 1 → geometric mean
+- **Calculation** · √(1.04 × 1.09)
+- **Score** · 1.065
 
-- **기존 모델 A**　패치 오류 → 테스트 실패 → 재시도
-- **대체 모델 B**　선택하지 않아 응답을 모름
-- **비교할 출력**　도구 경로 · 정답 · 총시간
+Both orders meet the baseline. Multiply their ratios and take the square root. This gives a geometric mean of about 1.065, a way to reward gains that hold up across both arrival orders.
 
-첫 예시와 달리 첫 패치가 실패한 로그를 하나 보겠습니다. 기존 기록에는 A가 실패하고 재시도한 과정만 있습니다. 더 큰 모델 B로 바꿔도 똑같이 재시도한다고 두면, 새 모델이 할 수 있는 일을 미리 정해 버립니다.
+### 30:15 · Validate on unseen orders
 
-### 41:00　어떤 시간을 다시 계산하나
+**Our example · Paper method**
 
-- **이전 호출**　4초에 종료 + 도구 2초 = 6초
-- **느려진 호출**　7초에 종료 + 도구 2초 = 9초
-- **조건**　같은 호출과 같은 도구 시간
+- **Fresh data** · Orders held out during search
+- **Assume ratios** · 104% and 109% again
+- **Best seed** · Assume a score of 1.000
+- **Result** · Candidate passes
 
-도구가 그대로라면 도구에 걸린 2초를 다시 쓸 수 있습니다. 모델의 종료 시각이 3초 늦어졌으므로 복귀는 9초입니다. 바뀐 시간에 맞춰 다른 요청과의 대기 순서와 캐시 상태도 다시 계산해야 합니다.
+Test the frozen candidate on fresh orders for longer. Suppose the ratios stay the same. Both meet the baseline and the combined score beats 1, so the candidate can prepare for a switch.
 
-### 41:18　어떤 행동을 다시 실행하나
+### 30:30 · Rebuild the state from the log
 
-- **갈림길**　모델, 입력 문맥, 도구 인자
-- **경로 1**　첫 패치 성공 → 재시도 없음
-- **경로 2**　추가 오류 → 테스트 한 번 더
+**Paper + our explanation**
 
-모델이나 문맥이 달라져 다른 패치를 쓰면 이후 도구 호출도 달라질 수 있습니다. 같은 입력에서 후보 둘을 직접 실행하고, 재생으로 예측한 차이와 실제 재시도 수 및 정답 차이를 대조해야 합니다.
+- **Status** · Start an isolated instance
+- **Replay** · Session 1 went to R2
+- **Candidate output** · Discard its new decisions
+- **Live check** · Watch for errors and timeouts
 
-### 41:35　다른 사용자의 손해를 세자
+Start an isolated copy of the candidate. Feed it the real placement on R2 to rebuild its state. Then give it live observations while ignoring its routing decisions.
 
-- **새 요청**　마감 내 정답 1건 증가
-- **기존 요청**　캐시 축출로 2건 감소
-- **같은 도착 집단**　1 − 2 = 전체 1건 감소
+### 30:43 · Keep active sessions in place
 
-가상의 GPU 한 대에서 새 요청 하나를 빨리 처리해 성공했지만 두 사용자가 마감을 넘겼다고 합시다. 한 요청만 보면 이득이고, 도착한 사람 전체로 보면 한 건 손해입니다. 따라서 서로 영향을 주는 요청을 한 묶음으로 평가해야 합니다.
+**Our example · Paper method**
 
-### 41:56　정책의 순위를 검증하자
+- **Requirement** · Assume runtime checks pass
+- **Switch** · Between policy calls
+- **Session 1** · Current and next calls stay on R2
+- **If it fails** · Restore the previous policy
 
-- **현행 정책**　예측 100 ms · 실제 100 ms
-- **후보 정책**　예측 95 ms · 실제 105 ms
-- **추천 손실**　105 − 100 = 5 ms
+Assume the runtime checks also pass. All routers switch together between decisions. An active call finishes on R2. Its next call also stays there to reuse the cached prefix.
 
-현행 지연을 완벽하게 맞히는 모형도 후보에서는 틀릴 수 있습니다. 추천한 후보만 실행하면 놓친 좋은 후보를 알 수 없습니다. 탈락한 후보의 일부도 임의로 골라 직접 비교하는 것이 대조 실험의 핵심입니다.
+### 30:58 · Does throughput predict quality?
 
-### 42:15　실험 결과를 읽는 기준
+**Our example · Paper method**
 
-- **분모**　거절까지 포함한 전체 도착 건수
-- **분자**　정답이며 마감도 지킨 작업 수
-- **함께 볼 값**　사용자별 p99 · 탐색 GPU 시간
+- **Throughput test** · Pass
+- **Current policy** · 80 of 100 on time and correct
+- **Candidate** · 81 of 100 on time and correct
+- **Difference** · +1 tasks
 
-연구마다 토큰 처리율, 첫 토큰 지연, GPU 수와 정답률을 서로 다르게 보고합니다. 공통 실험에서는 전체 도착 중 제때 맞힌 비율을 먼저 재고, 어느 사용자에게 손해가 집중되는지와 정책 탐색에 쓴 GPU 시간도 함께 보고합니다.
+The throughput test gives a pass. Separately, assume 80 timely correct answers for the current policy and 81 for the candidate out of 100 arrivals. Move the answer slider. The throughput score stays the same.
 
-### 42:35　다음 실험의 질문
+### 31:14 · What did the paper measure?
 
-- **고정할 것**　입력 집단 · 장비 · 최초 상태
-- **바꿀 것**　한 번에 정책 한 가지
-- **검증할 것**　경로 변화와 후보 순위의 오차
+**Paper result**
 
-끝까지 남는 질문은 어떤 구간까지 기존 로그로 비교하고, 어디부터 다시 실행해야 새 정책의 영향을 믿을 수 있는가입니다. 정답이 바뀌는 분기와 자원 경합을 나눠 측정하는 것이 다음 단계입니다. 각 논문별 검증안은 한계 메뉴에 있습니다.
+- **Appendix Table 5** · Same gateway, 64 nodes
+- **Fixed policy** · 12,437 tokens per second
+- **Live updates** · 18,170 tokens per second
+- **Next test** · Grade every arrival by its deadline
 
-근거 자료 41쪽부터　
+In the reported 64-node experiment, live updates raised output tokens per second by 46.1%. That rate alone cannot tell us how many more answers were correct. Grade all arrivals, including late and rejected tasks.
 
-# 부록
+### 31:31 · What if only correctness changes?
 
-## 00:00　Relay · 캐시 용량과 사용자별 마감
+**Our teaching example**
 
-### 00:00　R6 · 새 요청을 어디로 보낼까?
+- **Throughput score** · About 1.125 in both cases
+- **Same arrivals** · 100 tasks with 80 baseline wins
 
-- **GPU 두 대**　각각 1.5B와 7B 실행
-- **기존 작업**　각 GPU에 도구 대기 2건
-- **신규 작업**　GSM8K 1건 · 1,060 ms
+The two orders achieve 115% and 110% of baseline throughput in both cases. Both pass the speed check. With 80 timely correct answers today, the second candidate loses 12. These answer counts are hypothetical.
 
-미공개 R6 실험에서는 각 GPU에 기존 작업 두 건이 도구 응답을 기다립니다. 새 수학 문제 하나를 어느 모델로 보내느냐에 따라 같은 장치를 쓰던 두 사용자의 캐시가 달라집니다.
+See slide 29 in the evidence deck.  [RSI-Scale](https://arxiv.org/abs/2612.40527v1)
 
-### 00:16　7B 장치의 여유 공간을 계산한다
+## 31:48 · SKILL-DISCO · Can one call replace many browser actions?
 
-- **사용 가능**　240블록 중 239블록
-- **기존 점유**　94 + 94 = 188블록
-- **남은 공간**　239 − 188 = 51블록
-- **신규 입력**　2,192토큰 ÷ 16 = 137블록
+### 31:48 · What can the browser repeat?
 
-7B 장치에는 기존 작업 두 건이 각각 94블록을 차지해 51블록만 비어 있습니다. 새 요청의 입력을 16토큰씩 나누면 137블록이 필요합니다. 비어 있는 공간만으로는 부족합니다.
+**Our teaching scenario**
 
-### 00:32　부족한 86블록을 회수한다
+- **Input** · Past successful posts
+- **Decision** · Learn reusable actions
+- **Output** · A callable browser skill
 
-- **최소 회수량**　137 − 51 = 86블록
-- **예시로 A 유지**　94블록
-- **B에서 전부 회수**　94 − 86 = 8블록 유지
-- **합계**　94 + 8 + 137 = 239블록
+An agent repeatedly fills in the same website form. The message changes each time, but many clicks stay the same. Can prior successful visits teach it to post a new message with fewer model calls?
 
-기존 사용자 B에게서 부족한 86블록을 모두 회수한다고 가정해 봅시다. 새 요청은 들어가지만 B는 복귀할 때 일부를 다시 계산해야 합니다. B에게만 부담을 지우는 방식은 가능한 예 중 하나입니다.
+### 32:03 · Read successful posting sessions
 
-### 00:50　다섯 사용자의 정시 정답을 합친다
+**Our example · Paper method**
 
-- **R6 표 1**　48개 집단 · 1.5B → 7B
-- **새 사용자**　20 → 31건 · 11건 증가
-- **기존 사용자**　100 → 69건 · 31건 감소
-- **전체 240건**　120 → 100건 · 20건 감소
+- **Example task** · Post a seminar announcement
+- **Training data** · First 406 WebArena tasks
+- **Trace** · Page, action, resulting page
 
-실험은 배정 시점부터 마감까지 중간 계산이나 도구 인자와 최종 답을 모두 확인합니다. 새 요청을 큰 모델에 보내면 신규 사용자 정답은 11건 늘지만 기존 사용자는 31건을 잃어 합계가 20건 줄었습니다.
+Imagine an agent entering a title and message, choosing a forum, then posting. The system starts with successful sessions. For each action, it reads what the page showed before the action and what changed afterward.
 
-### 01:08　용량이 커져도 손해가 남을까?
+### 32:20 · Separate repeated steps from inputs
 
-- **R6 공통 12집단**　같은 60건의 마감 내 정답
-- **240블록**　1.5B 32건 · 7B 32건
-- **512블록**　1.5B 33건 · 7B 39건
-- **주의**　큰 풀은 나중에 실행
+**Our example · Paper method**
 
-공통으로 측정한 12집단만 다시 비교합니다. 512블록에서는 기존 사용자의 정시 정답이 양쪽 모두 31건이라 큰 모델이 6건 앞섭니다. 실험 시점도 달라 용량만의 효과는 아직 분리하기 어렵습니다.
+- **Common steps** · Open editor → fill fields → submit
+- **Parameters** · Title, message and forum
+- **Branch** · Add a link only if supplied
 
-### 01:26　R14 · 읽기와 쓰기가 겹치면?
+The posts differ in content but follow much the same sequence. The system groups repeated actions into a reusable procedure called a skill. Values that vary across tasks become inputs to the procedure.
 
-- **미공개 GPU 실측**　A40 한 대 · 합성 6,144토큰
-- **336 MiB 읽기**　17.845 → 31.927 ms
-- **계산 포함 직렬**　68.786 ms
-- **계산과 중첩**　39.777 ms
+### 32:36 · Bind steps to the current page
 
-후속 R14는 다른 실험입니다. 같은 양을 읽어도 쓰기와 경합하면 읽기 자체는 느려집니다. 반면 계산과 전송을 겹치면 전체 시간은 짧아지므로 개별 복사와 전체 작업을 구분해야 합니다.
+**Our example · Paper method**
 
-### 01:43　R14 · 대기 시간이 짧아진 이유
+- **Current state** · Ready to enter the title
+- **Control name** · Title
+- **Example field ID** · Old page 17 → current page 42
+- **Action** · Enter seminar title in field 42
 
-- **모의실험**　도착 간격 1/8 · 마감 1.1배
-- **Tokens 2K**　3,949건 수락 · 3,844건 완료
-- **Pair**　3,230건 수락 · 3,219건 완료
-- **복귀 대기 p99**　0.613초 → 0.259초
+The model turns the procedure into code. Yesterday’s title field might have been number 17 and today’s might be 42. The code looks up the name on the current page and reads the page again after acting.
 
-TraceBench 모의실험에서 Pair는 더 적은 요청을 받았고, 수락한 작업의 복귀 대기 p99가 짧았습니다. 전체 도착 5,000건을 분모로 보면 단독 시간의 1.1배 안에 끝낸 작업은 오히려 625건 적었습니다.
+### 32:52 · Repair a skill that fails in tests
 
-근거 자료 46쪽부터　
+**Our example · Paper method**
 
-## 02:02　NetGenie · 혼잡 제어
+- **Test example** · One success in four calls
+- **Success rate** · 1 ÷ 4 = 25%
+- **Trigger** · At least 3 calls and below 30%
+- **Repair** · Up to three revisions
 
-### 02:02　영상 전송 속도를 정할 단서
+One success in four calls falls below the acceptance threshold. An unhandled error also triggers repair. The model reads the execution record, revises the code and runs the skill again to check the fix.
 
-- **입력**　WebRTC 통화의 혼잡 신호
-- **출력**　다음에 적용할 비트레이트
-- **탐색 예산**　LLM 대화 최대 1,200회
+### 33:08 · Call once and perform several steps
 
-영상 통화 중에 전송량을 너무 높이면 혼잡해지고 너무 낮추면 화질을 잃습니다. NetGenie는 어떤 신호로 혼잡을 읽을지, 그 신호로 비트레이트를 어떻게 조절할지 나누어 탐색합니다.
+**Our example · Paper method**
 
-### 02:19　안쪽에서는 규칙만 바꾼다
+- **Fresh task** · Announce next week’s seminar
+- **Skill returns** · Status, new page and action log
+- **Paper result** · 10.9 → 8.5 model turns on average
 
-- **고정할 것**　혼잡을 나타내는 입력 변수
-- **바꿀 것**　신호를 비트레이트로 바꾸는 규칙
-- **기록**　후보별 실행 결과와 체감 품질
+A verified skill takes the new title and message, performs several browser actions and returns a record to the agent. In the WebArena evaluation, CodeAct agents using skills needed fewer model turns per task.
 
-먼저 후보들이 모두 같은 혼잡 신호를 보게 합니다. 이 상태에서 전송 속도를 올리거나 낮추는 규칙만 바꾸어 봅니다. 입력이 같으므로 어떤 규칙을 썼을 때 품질이 달라졌는지 비교할 수 있습니다.
+### 33:23 · Fewer turns can still cost more
 
-### 02:36　바깥에서는 신호를 다시 고른다
+**Paper + our explanation**
 
-- **모은 자료**　여러 규칙의 실행 기록
-- **참조값**　모의 망의 실제 가용 대역폭
-- **다음 탐색**　고른 신호에서 규칙 다시 시험
+- **Test set** · Last 406 tasks · CodeAct
+- **Mean input** · 75,962 → 85,649 tokens
+- **Mean cost** · $0.1435 → $0.1606
+- **Success rate** · 20.0% → 22.9%
 
-여러 규칙에서 남긴 기록을 모아 가용 대역폭과 함께 변하는 신호를 찾습니다. 좋은 후보를 골랐다면 그 신호를 안쪽 탐색에 다시 넘겨 새 규칙이 실제로 품질을 높이는지 확인합니다.
+In the same experiment, input length increased and mean inference cost rose 11.9% per task. To explain why, count the tokens used to describe skills, the browser actions and the tasks that actually succeeded.
 
-### 02:52　같은 탐색 한도에서 품질을 비교한다
+See slide 33 in the evidence deck.  [SKILL-DISCO](https://aclanthology.org/2026.findings-emnlp.2260.pdf)
 
-- **그림 9a**　평균 체감 품질 QoE
-- **동시 변경**　1,200회 · 0.23
-- **두 단계 탐색**　513회 · 0.50
+## 33:39 · Agent workloads · How many tools should run at once?
 
-그림 9a에서 변수와 규칙을 한꺼번에 바꾼 방법은 대화 1,200회에 평균 체감 품질 0.23을 기록했습니다. 두 단계로 나눈 방법은 513회에 0.50을 얻었습니다.
+### 33:39 · Why can a GPU wait for a CPU?
 
-### 03:07　새 모델의 답도 기록에 남아 있을까?
+**Our teaching scenario**
 
-- **망 모의실험**　가용 대역폭을 알 수 있음
-- **모델 배정 기록**　선택한 모델의 답만 관측
-- **후속 시험**　다른 모델도 일부 실행해 채점
+- **Input** · Three tools, two cores
+- **Decision** · Limit concurrent tools
+- **Output** · A time for the last result
 
-모의 망에서는 가용 대역폭을 정해 둘 수 있습니다. 에이전트 로그에는 선택하지 않은 모델의 답이 없습니다. 이 방식을 모델 배정에 쓰려면 일부 요청에서 다른 후보도 실행해 직접 채점해야 합니다.
+A server uses CPU cores to run tools that agents call between model requests. A core can work on one computation at a time, yet a tool waiting for data may occupy no core. We compare two mixes of work before setting a limit.
 
-근거 자료 50쪽부터　[NetGenie](https://arxiv.org/abs/2612.15033)
+### 33:56 · Three tool calls share two cores
 
-## 03:25　LUMINA · GPU 설계 탐색
+**Our example · Paper method**
 
-### 03:25　새 GPU 설계의 비교 기준을 잡는다
+- **Example machine** · Two CPU cores
+- **Arrivals** · Calls A, B and C
+- **Compare** · No limit versus two active calls
 
-- **기준 설계**　A100
-- **실험 대상**　GPT-3 한 층 · FP16
-- **실행 조건**　배치 8 · 입력 2,048토큰
-- **텐서 병렬도**　8
+Three agents call tools at almost the same time. Suppose they share a machine with two processor cores. We will compare letting all three calls start with a policy that caps active calls at the core count.
 
-한 층을 더 빨리 계산하면서도 칩 면적을 줄일 수 있을까요? LUMINA는 GPT-3 한 층과 실행 조건을 고정하고 A100의 지연과 면적을 비교 기준으로 사용합니다.
+### 34:12 · Hold a slot until a tool returns
 
-### 03:40　어떤 자원이 지연을 좌우하는지 찾는다
+**Our example · Paper method**
 
-- **LLM이 읽는 것**　시뮬레이터 코드와 자원별 민감도
-- **시험**　자원 예산을 바꾸며 영향 비교
-- **중간 결과**　병목과 다음 설계 후보
+- **Time zero** · A and B start · C waits
+- **A returns** · One execution slot opens
+- **Next state** · B and C are active
 
-자원의 양을 바꾸어도 시간이 거의 변하지 않는다면 그 자원을 더 넣을 이유가 작습니다. 모델은 시뮬레이터 코드와 이런 민감도를 함께 보고 어느 부분의 예산을 조절할지 정합니다.
+A tool can start only when a slot is available. When A finishes, C takes the free slot. Count active tools and busy CPU cores separately, since a tool can keep its slot while waiting for a response.
 
-### 03:56　예상과 모의실험을 대조한다
+### 34:28 · Suppose every call needs the CPU
 
-- **평가 도구**　LLMCompass
-- **측정 대상**　추정 지연과 면적
-- **반복**　예상이 빗나가면 선택 규칙 수정
+**Our example · Paper method**
 
-후보 설계를 LLMCompass에 넣어 지연과 면적을 추정합니다. 앞서 짐작한 병목을 해소해도 효과가 작았다면 모델은 그 차이를 근거로 다음 설계를 고르는 규칙을 수정합니다.
+- **A and B** · Both computing
+- **Admit C too** · Three calls compete for two cores
+- **Limit to two** · Reduce concurrent CPU demand
 
-### 04:12　두 조건을 함께 만족한 후보를 센다
+If every call keeps computing, starting C creates competition for the same two cores. Limiting concurrency may reduce that interference. To tell whether the policy helps, include the time C spent waiting.
 
-- **후보 평가**　약 일주일 동안 20개
-- **동시 개선**　20개 중 6개
-- **별도 지붕선 모형**　표본 효율 17.5배
+### 34:44 · Suppose two calls wait for data
 
-약 일주일에 걸쳐 20개 후보를 평가하자 여섯 설계가 지연과 면적에서 모두 A100을 앞섰습니다. 별도 모형의 17.5배는 좋은 후보를 찾는 표본 효율을 나타냅니다.
+**Our example · Paper method**
 
-### 04:27　입력 길이를 바꿔 순위를 확인한다
+- **Assumption** · A and B wait for the first 2 s
+- **C needs** · 1 s of CPU time
+- **Unrestricted** · C could finish at 1 s
+- **Two slots** · C finishes no earlier than 3 s
 
-- **현재 근거**　한 층을 모의실험한 결과
-- **바꿀 조건**　입력 길이·배치 크기
-- **추가 확인**　다른 비용 모형과 실제 장비
+Now suppose A and B spend two seconds waiting for external responses. They occupy both slots while the CPU sits idle. Without the cap, C could finish its one second of computation during that wait.
 
-한 층에서 지연이 짧았던 설계도 문맥이 길어지면 다른 자원이 부족할 수 있습니다. 같은 후보들의 순위를 다양한 배치와 독립적인 비용 모형으로 대조하고 실장비에서도 확인해야 합니다.
+### 34:59 · One rule gives opposite outcomes
 
-근거 자료 51쪽부터　[LUMINA](https://arxiv.org/html/2603.05904v1)
+**Paper result**
 
-## 04:43　OptiFlow · 통신 스케줄
+- **Paper, Figure 5** · 0.5 requests/s · ReAct agents
+- **Baseline** · Unlimited concurrent tool calls
+- **HotpotQA** · Mean latency ≈ baseline ÷ 3.23
+- **SWE-bench** · Mean latency = 2.76× baseline
 
-### 04:43　모든 GPU가 모든 조각을 모은다
+The paper reports lower latency for HotpotQA and higher latency for SWE-bench when it caps active calls at the core count. These ratios measure mean end-to-end task latency in the study, separate from our two-core example.
 
-- **실험 구성**　A100 32대 · All-Gather
-- **시작 상태**　각 장치에 서로 다른 입력 조각
-- **완료 조건**　모든 장치가 전체 입력 확보
+### 35:16 · What if the task mix changes?
 
-한 입력을 여러 GPU가 나눠 가지고 있습니다. All-Gather가 끝나면 모든 GPU에 전체 조각이 있어야 합니다. 이 조건을 지키면서도 통신 시간이 짧아지는 전송 순서를 찾습니다.
+**Our analysis**
 
-### 05:00　먼저 데이터가 갈 곳을 정한다
+- **Record** · CPU time and external waits
+- **Separate** · Queue delay and tool runtime
+- **Test** · Fixed cores, different task mixes
 
-- **LLM 출력**　전용 언어로 표현한 전송 목록
-- **가상 예시**　A가 가진 조각을 B로 전송
-- **후속 전송**　B에서 C로 같은 조각 전달
+The share of computation and external waiting can change throughout the day. Keep the CPU budget fixed and vary the mix of tasks. This would reveal when a fixed concurrency limit starts to hurt.
 
-예를 들어 A의 조각이 B를 거쳐 C까지 이동한다고 합시다. 모델은 어느 GPU가 어떤 조각을 누구에게 보내는지 전용 언어로 적습니다. 아직 각 전송의 실행 순서는 확정하지 않았습니다.
+See slide 35 in the evidence deck.  [Agent workloads](https://arxiv.org/abs/2609.19947)
 
-### 05:17　받지 않은 조각은 보낼 수 없다
+## 35:31 · Mosaic · Which attention heads need older tokens?
 
-- **필수 순서**　A에서 B로 먼저 전송
-- **실행 조건**　B가 받은 뒤 C로 전달
-- **담당**　결정론적 스케줄러가 순서 확정
+### 35:31 · Where is the useful evidence?
 
-B가 그 조각을 받기 전에 C로 보낼 수는 없습니다. 스케줄러는 이런 의존성을 지키도록 전송 순서를 정합니다. 실장비에서 걸린 시간을 다음 후보 선택에 쓰고 모델 가중치는 유지합니다.
+**Our teaching scenario**
 
-### 05:34　실행 시간의 최대 개선 폭을 읽는다
+- **Input** · A long document
+- **Decision** · Split work across devices
+- **Output** · One combined result
 
-- **NCCL 대비**　최대 3.75배
-- **TACCL 대비**　최대 5.12배
-- **TE-CCL 대비**　최대 3.28배
+A reader asks for a number near the start of a long document. The model has several attention heads, parallel computations that look back at earlier tokens. Some need distant evidence, while others use recent text. The server must divide that work.
 
-저자들은 NCCL 기준으로 최대 3.75배의 가속을 보고했습니다. 비교 대상에 따라 가장 좋았던 조건이 다를 수 있으므로 세 최대값을 같은 환경의 평균처럼 해석하면 안 됩니다.
+### 35:51 · Find a number in a long document
 
-### 05:50　같은 일정을 몇 번 쓸 수 있을까?
+**Our example · Paper method**
 
-- **추가 비용**　새 통신 일정의 탐색 시간
-- **누적 이득**　1회 절감 시간 × 반복 횟수
-- **후속 검증**　구성과 메시지 크기를 통제
+- **Example question** · What amount appeared midway?
+- **Example length** · 4,096 tokens
+- **Work unit** · Attention head for the next token
 
-구성이 바뀔 때마다 탐색을 되풀이한다면 한 번의 통신이 빨라져도 총시간은 길어질 수 있습니다. 동일한 크기의 메시지를 반복해 누적 절감 시간이 탐색비를 넘는 시점을 찾아야 합니다.
+Suppose a reader asks for a figure from the middle of a long document. Each attention head chooses how much weight to give earlier tokens. Some heads rely on recent words, while others need to look much further back.
 
-근거 자료 52쪽부터　[OptiFlow](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/)
+### 36:08 · Keep frequent reads on the GPU
 
-## 06:06　Tutel · 전문가 병렬화
+**Our example · Paper method**
 
-### 06:06　이번 배치에서 가장 바쁜 전문가는?
+- **GPU** · First 64 and latest 256 tokens
+- **Total** · 64 + 256 = 320 tokens
+- **CPU memory** · 4,096 − 320 = 3,776 tokens
 
-- **입력**　SwinV2-MoE의 이미지 배치
-- **라우팅 결과**　전문가별로 배정된 토큰 수
-- **관찰**　특정 전문가에 토큰이 몰림
+The GPU stores attention keys and values, called KV, for the beginning and end of the document. The middle 3,776 tokens reside in CPU memory. Reading selected blocks can save repeated scans of the full document.
 
-전문가 혼합 모델은 입력 토큰을 서로 다른 전문가에게 보냅니다. 이미지 묶음이 바뀌면 가장 바쁜 전문가도 바뀔 수 있습니다. Tutel은 이번 배치에서 각 전문가가 맡은 토큰 수를 봅니다.
+### 36:24 · Identify heads that search history
 
-### 06:23　부하에 맞춰 실행 순서를 바꾼다
+**Our example · Paper method**
 
-- **바꾸는 항목**　병렬화 방식과 파이프라인
-- **유지하는 항목**　텐서의 배치 형식
-- **실행**　새 계획으로 전문가 계산
+- **Streaming head** · Use the GPU-resident range
+- **Retrieval head** · Also search past blocks
+- **Estimate** · Error and memory access cost
+- **Choose** · Block size and budget per head
 
-한 전문가의 일이 크게 늘었다면 다른 전문가가 일찍 끝나도 배치 전체는 기다릴 수 있습니다. Tutel은 텐서 배치 형식을 유지한 채 계산을 병렬화하고 파이프라인을 구성하는 방식을 조절합니다.
+A predictor estimates which heads need older text. For each retrieval head the selector chooses a block size and how much to read. A larger budget can capture more evidence, at the cost of more memory traffic.
 
-### 06:40　초당 처리한 이미지 수를 비교한다
+### 36:40 · Assign larger tasks first
 
-- **표 7**　Fairseq → Tutel
-- **GPU 64대**　429 → 835장/초 · 1.95배
-- **GPU 128대**　375 → 792장/초 · 2.11배
+**Our example · Paper method**
 
-같은 GPU 수를 쓰는 두 시스템을 한 행씩 비교합니다. 64대에서는 초당 429장에서 835장으로 늘었습니다. 128대의 2.11배는 그 행의 Fairseq 처리량을 기준으로 계산한 값입니다.
+- **Work unit** · Heads sharing the same KV
+- **Queue rule** · At least one retrieval head
+- **Expected reads** · Example G1 > G2 > G3
+- **Assignment** · GPU takes G1 · CPU takes G2
 
-### 06:58　스케줄만 바꾸면 얼마나 남을까?
+Query heads that share keys and values form a group. The scheduler puts groups with larger expected reads first in a common queue. The CPU and GPU each take one group. Whoever finishes first can take the next.
 
-- **전체 시스템**　통신을 빠르게 하는 구현도 포함
-- **별도 5.75배**　A100 2,048대 · 단일 MoE 층
-- **대조 실험**　통신 커널을 고정하고 순서 변경
+### 36:57 · Combine the two attention results
 
-전체 시스템에는 통신을 개선한 효과까지 들어 있습니다. 스케줄의 기여도를 보려면 같은 커널에서 실행 순서만 바꿔야 합니다. 단일 층의 5.75배도 전체 추론과 분리해서 읽습니다.
+**Our example · Paper method**
 
-근거 자료 53쪽부터　[Tutel](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf)
+- **GPU subset** · First and most recent tokens
+- **Older text** · Selected middle blocks
+- **Merged result** · Final output of each head
 
-## 07:14　SuperBench · 노드 검사
+Assume the selected blocks contain the requested amount. The model combines their weighted attention result with the result for the tokens that stayed on the GPU. The combined output helps predict the next token.
 
-### 07:14　GPU 노드마다 검사를 얼마나 할까?
+### 37:14 · What if tools share those CPU cores?
 
-- **실험**　30일 모의실험
-- **검사 없음**　노드당 0시간 · 장애 간격 11.59시간
-- **전체 검사**　노드당 100.40시간
+**Our analysis**
 
-모든 GPU 노드에서 모든 검사를 실행하면 고장을 찾는 동안 장비를 쓸 수 없습니다. 30일 모의실험에서 전체 검사는 노드당 100.40시간이 들었습니다. 어떤 검사부터 남겨야 할까요?
+- **Study setup** · One A100 GPU · batch of four
+- **Sparse attention** · 20 CPU cores
+- **Speed at 128K** · 3.4× Quest (16, 0.05)
+- **Further test** · Measure delays under CPU sharing
 
-### 07:32　검사 항목을 고르고 측정값을 판정한다
+The reported 128K result used 20 CPU cores for attention over selected blocks. If agent tools run on those cores too, measure both the delay between generated tokens and the time until each tool returns.
 
-- **Selector**　노드별 위험과 검사 비용 비교
-- **선택된 검사**　노드당 7.96시간
-- **Validator**　측정값을 학습한 기준과 대조
+See slide 36 in the evidence deck.  [Mosaic](https://arxiv.org/abs/2605.07719v3)
 
-먼저 각 노드에서 결함이 생길 위험과 검사에 드는 시간을 살펴 실행할 항목을 고릅니다. 선택한 검사를 실행한 뒤에는 측정값을 과거 데이터에서 배운 기준과 비교해 이상 여부를 판정합니다.
+## 37:29 · EvoRoute · How do past answers affect model choice?
 
-### 07:48　평균 장애 간격을 같은 단위로 본다
+### 37:29 · What can past answers teach us?
 
-- **검사 없음**　11.59시간
-- **전체 검사**　236.26시간
-- **선택 검사**　262.05시간
-- **두 기준의 차이**　무검사 대비 22.61배 · 전체의 1.11배
+**Our teaching scenario**
 
-선택 검사를 적용한 경우 평균 장애 간격은 262.05시간입니다. 검사를 전혀 하지 않던 경우의 22.61배입니다. 비교 대상을 전체 검사로 바꾸면 차이는 1.11배로 줄어듭니다.
+- **Input** · A new request and history
+- **Decision** · Choose a model
+- **Output** · An answer and feedback
 
-### 08:05　장애 간격이 긴데 건수는 늘었다
+A service can send a request to any of several models. It sees the cost and quality of the selected answer. It usually never sees how the other models would have answered. How should it balance using past successes with trying alternatives?
 
-- **모형 가정**　전체 검사는 모든 결함을 검출
-- **선택 검사**　장애 평균 4.79건
-- **전체와 비교**　0.16건 많음
-- **추가 시험**　같은 가동 시간에서 새 고장 평가
+### 37:48 · Pick a model for one step
 
-검사를 줄여 장비를 더 오래 쓰면 장애 사이의 간격이 길어져도 관측 건수는 늘 수 있습니다. 처음 보는 장애에도 잘 대응하는지 확인하려면 가동 시간을 맞춰 놓고 탐지율을 따로 비교해야 합니다.
+**Our example · Paper method**
 
-근거 자료 54쪽부터　[SuperBench](https://www.usenix.org/system/files/atc24-xiong.pdf)
+- **Example request** · Find third-quarter revenue
+- **Current role** · File-reading agent
+- **Models** · A, B and C
+- **Decision** · Who handles the next step?
 
-## 08:22　ClickNP · 패킷 처리
+An agent finds a report, reads a table and then performs a calculation. Focus on the table-reading step. To choose a model, the router looks for earlier steps with similar instructions, roles or tool use.
 
-### 08:22　패킷 필터를 여러 단계로 나눈다
+### 38:04 · Retrieve evidence in three ways
 
-- **입력**　40 Gbps 회선으로 들어오는 패킷
-- **프로그램**　C와 비슷한 언어로 작성한 모듈
-- **예시**　헤더 읽기 → 조건 검사 → 전달
+**Our example · Paper method**
 
-패킷을 받아 헤더를 읽고 조건에 따라 전달하는 필터를 예로 들겠습니다. ClickNP에서는 반복해서 실행하는 처리 과정을 여러 모듈로 나누고, 한 모듈의 출력이 다음 모듈의 입력이 되도록 연결합니다.
+- **Same role** · Records 1, 2
+- **Similar text** · Records 2, 3
+- **Shared tool** · Records 3, 4
+- **Union** · Records 1, 2, 3, 4
 
-### 08:39　앞 패킷과 뒤 패킷을 겹쳐 처리한다
+A past step qualifies if its agent role matches, its instructions are similar or it used a tool expected here. The router takes the union and removes duplicates. In this example, four distinct records remain.
 
-- **컴파일 결과**　FPGA에서 동작하는 파이프라인
-- **앞 패킷**　두 번째 단계에서 조건 검사
-- **뒤 패킷**　첫 단계에서 헤더 읽기
+### 38:20 · Remove clearly inferior choices
 
-컴파일한 모듈들을 FPGA의 파이프라인으로 실행합니다. 예를 들어 앞 패킷의 조건을 확인하는 동안 첫 단계는 다음 패킷을 받을 수 있습니다. 서로 다른 패킷의 작업이 겹치기 시작합니다.
+**Our example · Paper method**
 
-### 08:57　회선 속도를 따라갈 수 있을까?
+- **Example means** · Quality · cost · delay
+- **A** · 0.90 · 0.30 · 0.20
+- **B** · 0.82 · 0.12 · 0.10
+- **C** · 0.80 · 0.20 · 0.15
 
-- **비교 조건**　서로 다른 패킷 크기
-- **프로토타입**　40 Gbps 회선 속도 달성
+Compute each model’s averages over the relevant records. In this scaled example, B is better, cheaper and faster than C, so C drops out. A and B both stay because A scores higher but B is cheaper and faster.
 
-패킷이 작으면 같은 전송량에도 처리할 패킷 수가 늘어납니다. 저자들은 프로토타입에서 시험한 패킷 크기에 관계없이 초당 40기가비트의 회선 속도를 따라갔다고 보고했습니다.
+### 38:37 · Sample uncertain outcomes
 
-### 09:12　규칙을 자주 바꾸는 비용은?
+**Our example · Paper method**
 
-- **에이전트 적용 가설**　규칙 변경이 잦으면 이득 감소
-- **빠진 비용**　재구성과 호스트 상태 갱신
-- **시험**　변경 주기별 처리율과 지연
+- **Example weights** · One for each metric
+- **Draw for A** · 0.92 − 0.28 − 0.19 = 0.45
+- **Draw for B** · 0.80 − 0.13 − 0.14 = 0.53
+- **This choice** · B
 
-이 구조를 에이전트 스케줄링에 쓴다면 정책을 바꾸는 동안 생기는 지연이 중요합니다. 동일한 정책을 CPU와 FPGA에서 실행하고 규칙 변경 주기만 바꿔 재구성 비용을 포함해 비교할 수 있습니다.
+Thompson sampling draws plausible outcomes using the amount and variability of past evidence. In this separate example draw, quality minus cost and delay favors B. The next draw could favor A.
 
-근거 자료 55쪽부터　[ClickNP](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/)
+### 38:52 · Record what the selected model did
 
-## 09:29　KV-Direct · 키와 값 처리
+**Our example · Paper method**
 
-### 09:29　키 하나로 값을 요청한다
+- **Model B** · Example answer $12 million
+- **Log** · Tool used and step success
+- **Also record** · Cost, time and final correctness
+- **Next query** · Search the updated history
 
-- **서비스**　범용 메모리 키·값 저장소
-- **가상 요청**　주문 7의 배송 상태를 조회
-- **처리 주체**　프로그램 가능한 네트워크 카드
+B returns the revenue figure and the agent continues its calculation. The log records the model, tool, cost and time. Once the full task is graded, its outcome becomes evidence for future decisions.
 
-여기서 KV는 메모리 저장소의 키와 값을 뜻합니다. 주문 번호를 보내 배송 상태를 얻는 경우를 생각해 봅시다. 요청을 받은 네트워크 카드가 호스트 CPU가 하던 조회 작업을 맡습니다.
+### 39:07 · What if a model changes?
 
-### 09:46　카드가 주메모리에서 값을 읽는다
+**Our analysis**
 
-- **수신 내용**　요청한 키
-- **메모리 접근**　PCIe를 거쳐 호스트에서 읽기
-- **반환할 내용**　키에 대응하는 값
+- **Paper, Table 3** · GAIA Level 1
+- **Empty history** · 69.81%
+- **Full method** · 83.02%
+- **Further test** · Recovery after a model update
 
-값은 호스트 주메모리에 있습니다. 네트워크 카드가 PCIe를 통해 그 값을 읽고 요청자에게 돌려줍니다. 한 요청의 메모리 접근을 기다리는 동안에도 다른 요청의 접근을 겹쳐 처리할 수 있습니다.
+Starting with an empty history reduced the reported score by 13.21 percentage points. But what if a model update makes older records misleading? Compare recent and full histories on the same sequence of new tasks.
 
-### 10:04　한 장과 열 장의 처리율을 구분한다
+See slide 39 in the evidence deck.  [EvoRoute](https://arxiv.org/abs/2601.02695)
 
-- **카드 한 장**　최대 초당 1억 8천만 연산
-- **한 서버의 열 장**　합산 초당 12억 2천만 연산
+## 39:24 · SHADOWPREFILL · Can a second model prepare in advance?
 
-보고된 수치에서 카드 한 장의 최대 처리량은 초당 1억 8천만 연산입니다. 열 장의 합산 처리량은 초당 12억 2천만 연산입니다. 확장성을 판단하려면 연산 크기와 부하도 같아야 합니다.
+### 39:24 · Can a verifier start early?
 
-### 10:21　LLM 캐시를 읽을 때는 무엇이 다를까?
+**Our teaching scenario**
 
-- **LLM의 KV**　어텐션에 쓰는 키와 값
-- **변경할 조건**　복구하는 블록의 크기
-- **후속 측정**　초당 바이트와 복귀 지연 p99
+- **Input** · A code review in progress
+- **Decision** · Use spare GPU time
+- **Output** · A partly prepared verifier
 
-에이전트의 어텐션 캐시는 복구 한 번에 옮기는 양이 다를 수 있습니다. 이 방식을 적용하려면 PCIe 대역폭을 같게 두고 블록 크기별 전송량과 복귀 요청의 긴 지연을 함께 확인해야 합니다.
+One model reviews a proposed code change. A second model may check the same text. Each needs its own cached computations. If the second model can start reading early, it may answer sooner, but the service could also waste that work.
 
-근거 자료 56쪽부터　[KV-Direct](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/)
+### 39:43 · Prepare for a possible model switch
 
-## 10:38　NetKernel · 코어 공유
+**Our example · Paper method**
 
-### 10:38　세 게이트웨이가 따로 코어를 잡는다
+- **Current call** · Model A reviews code
+- **Shared text** · Assume 4,096 tokens
+- **Next candidate** · Model B may check the patch
 
-- **입력**　실제 게이트웨이 세 곳의 트래픽
-- **기존 방식**　가상 머신마다 TCP 처리
-- **최대 부하 대비**　3 × 4 = 12코어
+A reviews the code, and B might verify the patch next. Even when two models read identical text, their weights produce different attention keys and values, or KV. Could B prepare its own copy ahead of time?
 
-게이트웨이가 셋 있고 각자 가장 바쁜 시간에 맞춰 CPU 네 코어씩 확보한다고 합시다. 모두 열두 코어가 필요합니다. 한쪽이 한가할 때 그 여유를 다른 곳에서 쓸 수 있을까요?
+### 39:59 · Queue background work on B
 
-### 10:54　TCP 처리를 공용 모듈로 옮긴다
+**Our example · Paper method**
 
-- **응용 처리**　가상 머신마다 1코어씩 총 3개
-- **공용 TCP 처리**　5코어
-- **CoreEngine**　1코어
+- **A’s task** · Answer the current question
+- **B’s task** · Read the shared prefix in advance
+- **Waiting traffic** · Defer background work
+- **Goal** · Less work when the model changes
 
-NetKernel은 가상 머신 안에 있던 TCP 처리를 공용 네트워크 모듈에 모읍니다. 응용 프로그램에는 한 코어씩 남기고, 세 곳의 트래픽을 합쳐 처리하는 데 필요한 코어를 따로 셉니다.
+While A answers, B can prefill the prefix, meaning it processes the shared text and stores KV. If regular calls are waiting or admission is blocked, B skips this background work for the current iteration.
 
-### 11:11　같은 트래픽을 재생해 다시 센다
+### 40:14 · Set a budget for this iteration
 
-- **공유 부분**　5 + 1 = 6코어
-- **전체**　응용 3 + 공유 6 = 9코어
-- **절감 비율**　(12 − 9) / 12 = 25%
+**Our example · Paper method**
 
-그림 8의 트래픽 재생에서 공용 부분은 여섯 코어를 썼습니다. 응용에 남은 세 코어를 더하면 아홉 코어입니다. 독립적으로 확보했던 열두 코어보다 세 코어, 즉 25%를 줄였습니다.
+- **Example batch** · Ordinary requests only
+- **Least slack** · Assume 3 ms to spare
+- **Iteration cap** · Assume 2 ms
+- **Allowed time** · At most the smaller value, 2 ms
 
-### 11:27　세 곳이 동시에 붐비면?
+The latency-aware variant checks the smallest margin before an active request would miss its target. Here the cap allows two extra milliseconds. B estimates how many tokens fit both that time and the free memory.
 
-- **실패 가설**　한꺼번에 몰리면 공유 여력 감소
-- **대조 조건**　같은 코어 수와 트래픽 양
-- **후속 측정**　피크 시차별 대기 시간 p99
+### 40:31 · Check how much survived the switch
 
-세 곳의 피크가 겹치면 남는 코어가 부족해질 수 있습니다. 이 가설을 확인하려면 같은 요청 기록에서 도착 시각의 차이만 조절하고, 공유할 때와 분리할 때 긴 대기 시간이 어떻게 달라지는지 봅니다.
+**Our example · Paper method**
 
-근거 자료 57쪽부터　[NetKernel](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
+- **Next input** · 4,096 old + 512 new tokens
+- **Ready on B** · Assume 3,072 tokens
+- **Missing prefix** · 4,096 − 3,072 = 1,024
+- **Tokens to read** · 1,024 + 512 = 1,536
 
-## 11:45　SmartSwitch · 네트워크 서비스
+The router now chooses B. It can reuse the 3,072 tokens already prepared. It reads the missing part of the old prompt and the new text, 1,536 tokens in all. Only an empty cache requires reading the whole input.
 
-### 11:45　정책이 허용하는 동작을 먼저 정한다
+### 40:48 · Measure time to the first token
 
-- **입력**　네트워크 서비스용 패킷
-- **동작 정의**　P4 명세
-- **실행 구조**　고정 순서의 SONiC DASH 단계
+**Paper + our explanation**
 
-스위치에서 정책을 바꾼다고 할 때 패킷에 어떤 처리를 할 수 있을까요? 먼저 P4 명세로 허용되는 동작을 정의합니다. 실제로 패킷이 지나가는 처리 단계의 순서는 고정해 둡니다.
+- **Switch call** · B completes the prefix and replies
+- **Paper, Table 5** · S7/Q72 · replay on 16 H100 GPUs
+- **First token** · 65.9% less latency on switches
 
-### 12:01　한 스위치에서 패킷을 처리한다
+B uses whatever is ready without waiting for background work. In a separate test with Harvest, the fixed-credit variant, the reported delay to the first output token fell sharply for calls that changed models.
 
-- **장비**　T1 스위치 한 대
-- **구성**　네트워크 처리 장치와 데이터 처리 장치
-- **실행**　고정된 경로에서 허용된 처리 수행
+### 41:03 · Why did total time barely change?
 
-한 대의 T1 스위치에 네트워크 처리 장치와 데이터 처리 장치를 함께 둡니다. 들어온 패킷은 정해진 순서로 각 단계를 거칩니다. 정책이 요구한 동작을 그 단계에서 표현할 수 있어야 합니다.
+**Paper result**
 
-### 12:18　서비스 처리량과 전력 효율을 읽는다
+- **Switched model** · 13% of calls in this experiment
+- **Same model** · 87% of calls
+- **Main cost** · Generating the answer
+- **Overall result** · Little change in model time per task
 
-- **배포 환경**　Azure 네트워크 서비스
-- **처리량**　1.53 Tbps
-- **전력 효율**　이전 세대의 약 1.8배
+Only 13% of calls changed models in this experiment, and generating output took most of the time. Faster first tokens on those switches therefore had little effect on total model execution time per task.
 
-저자들은 Azure 네트워크 서비스에서 초당 1.53테라비트를 처리했다고 보고했습니다. 이전 세대 대비 약 1.8배라는 숫자는 같은 전력으로 처리하는 양을 비교한 전력 효율입니다.
+See slide 40 in the evidence deck.  [SHADOWPREFILL](https://arxiv.org/abs/2611.13176)
 
-### 12:35　표현할 수 없는 규칙은 어디로 갈까?
+## 41:19 · Unified AI Gateway · Where should a conversation resume?
 
-- **적용 가설**　허용한 상태와 연산만 변경
-- **예외**　고정 경로 밖에서 처리할 요청
-- **추가 검증**　예외 비율과 예외 처리 지연
+### 41:19 · Where should a chat resume?
 
-이 구조를 에이전트 정책에 응용한다면 생성된 규칙이 바꿀 수 있는 상태를 먼저 정해야 합니다. 그 범위를 벗어난 요청이 늘어날 때 예외 처리에 걸리는 시간과 전체 처리율을 재봐야 합니다.
+**Our teaching scenario**
 
-근거 자료 58쪽부터　[SmartSwitch](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng)
+- **Input** · A user changes location
+- **Decision** · Compare model and site
+- **Output** · A route and a startup time
 
-## 12:51　Forerunner · 사전 실행
+A traveler continues a conversation on a new connection. A nearby server can respond quickly but lacks the saved context. A remote server already has it. The gateway must decide whether to move state, rebuild it or leave the conversation where it is.
 
-### 12:51　실행 순서가 정해지기 전에 거래가 온다
+### 41:38 · Resume a conversation on the move
 
-- **관측 대상**　이더리움 실제 거래 1,300만 건
-- **수신 시점**　합의 전 전파 단계
-- **불확실한 정보**　실행 시점의 실제 상태
+**Our example · Paper method**
 
-거래가 전파되는 동안 미리 계산해 두면 나중에 시간을 아낄 수 있습니다. 문제는 실행 순서에 따라 읽어야 하는 상태가 바뀐다는 점입니다. Forerunner는 가능한 여러 상태에서 거래를 먼저 실행합니다.
+- **Request** · Summarize a document read earlier
+- **Sites** · Device, nearby edge server, cloud
+- **Example target** · First token within 200 ms
+- **Saved context** · Previous conversation KV in cloud
 
-### 13:10　경로마다 재사용 조건을 저장한다
+A user moves to a new location and asks about an earlier document. Its cached attention keys and values, or KV, remain in the cloud. We will use assumed times and sizes to illustrate the gateway’s choices.
 
-- **사전 실행**　가능한 상태별로 거래 계산
-- **기록**　실행 경로·조건·중간 결과
-- **합의 이후**　실제 상태와 조건 대조
+### 41:54 · Evaluate each model and site
 
-미리 실행한 경로의 중간 결과와 그 결과를 다시 써도 되는 조건을 한 쌍으로 보관합니다. 합의 뒤 실제 상태를 알게 되면 조건을 확인하고, 일치하는 경로만 골라 계산을 재사용합니다.
+**Our example · Paper method**
 
-### 13:26　미리 본 거래와 전체 거래를 구분한다
+- **Small on-device** · Below the example quality target
+- **Edge model A** · Same model and version as before
+- **Cloud model A** · 220 ms expected · too slow
+- **Options left** · Transfer KV or recompute at edge
 
-- **전파 때 관측**　전체의 95.71%
-- **미리 본 거래**　평균 8.39배 가속
-- **전체 거래**　평균 6.06배 가속
+The gateway checks quality, cost and latency for each model and site. In this example, the device misses the quality target and the cloud is too slow. We must check whether the edge model can use the saved context.
 
-전파 과정에서 볼 수 있던 거래만 모으면 평균 8.39배 빨랐습니다. 미리 받지 못해 사전 계산을 활용하기 어려운 거래까지 포함하면 전체 가속비는 6.06배입니다. 두 결과의 분모가 다릅니다.
+### 42:11 · Estimate transfer and setup time
 
-### 13:44　에이전트가 같은 문서를 다시 읽는다면?
+**Our example · Paper method**
 
-- **전이 예시**　같은 검색어로 문서를 불러옴
-- **확인할 조건**　문서 버전과 질의 문맥
-- **후속 시험**　잘못 재사용한 비율과 판정 비용
+- **Verify** · Access, version and matching text
+- **Example size** · 8 MB
+- **Bandwidth** · 100 MB/s
+- **Restore time** · 80 ms transfer + 20 ms setup
 
-에이전트가 같은 검색어를 보내도 원본 문서가 바뀌었을 수 있습니다. 에이전트에 적용하기 전에는 문서 버전과 대화 문맥을 일부러 바꿔 잘못된 재사용이 얼마나 생기는지 시험해야 합니다.
+Assume the user can access the saved prefix and the model versions match. At 100 megabytes per second, copying 8 megabytes takes 80 milliseconds. Adding 20 milliseconds for connection and setup gives 100 milliseconds.
 
-근거 자료 59쪽부터　[Forerunner](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+### 42:28 · Compare two ways to start at edge
 
-## 14:00　EpiCoder · 코드 합성
+**Our example · Paper method**
 
-### 14:00　코드가 하는 일을 트리로 정리한다
+- **Transfer** · 100 + 30 = 130 ms
+- **Recompute** · 150 + 30 = 180 ms
+- **Target** · Both within 200 ms
+- **Choice** · Transfer at equal cost and quality
 
-- **입력**　기존 프로그램의 소스 코드
-- **상위 기능 예시**　작업 목록 처리
-- **하위 기능 예시**　요청 읽기·정렬·결과 반환
+Suppose reading the document again on the edge server takes 150 milliseconds. Each option needs another 30 milliseconds to produce a token. At equal cost and quality, transferring the cache saves 50 milliseconds.
 
-하나의 프로그램을 읽고 큰 기능을 작은 기능으로 나누어 봅시다. 가령 작업 목록 처리는 요청을 읽고 정렬하고 결과를 반환하는 일로 나뉩니다. EpiCoder는 이런 기능의 관계를 트리로 만듭니다.
+### 42:45 · Send the request and plan ahead
 
-### 14:18　트리의 깊이와 폭으로 새 문제를 만든다
+**Our example · Paper method**
 
-- **폭 변경**　한 문제에 포함할 기능 수 조절
-- **깊이 변경**　하위 기능을 따라가는 범위 조절
-- **출력**　서로 다른 요구 조건의 훈련 문제
+- **Decision** · Model A · edge · transfer cache
+- **Result** · A reply using prior context
+- **First token** · 130 ms expected
+- **Next decision** · Where and how long to keep copies
 
-정렬 하나만 요구하는 문제에서 시작해 입력 검증과 결과 반환까지 시킬 수 있습니다. 선택한 부분 트리의 깊이와 폭을 바꿔 다양한 훈련 문제를 만들고, 학습한 모델이 처음 생성한 코드를 평가합니다.
+The gateway sends the model, destination and cache action together. The edge server resumes the conversation. Available storage and the expected location of future requests influence which copies to keep.
 
-### 14:35　평가 문제에 따라 순위가 바뀐다
+### 43:01 · A slower link reverses the choice
 
-- **비교 순서**　Qwen2.5-Coder → EpiCoder
-- **어려운 문제**　20.3% → 27.7%
-- **HumanEval+**　84.1% → 82.3%
-- **평가 방식**　두 7B 모델의 탐욕 생성 pass@1
+**Our example · Paper method**
 
-BigCodeBench-Hard Complete에서 EpiCoder가 7.4%포인트 앞섭니다. HumanEval+에서는 오히려 1.8%포인트 낮습니다. 한 번에 맞히는 비율이 어떤 문제로 시험하느냐에 따라 달라집니다.
+- **Change one input** · 100 → 40 MB/s
+- **Transfer path** · 200 + 20 + 30 = 250 ms
+- **Recompute path** · Still 180 ms
+- **Paper evidence** · Eight simulated workload profiles
 
-### 14:55　스케줄러 코드를 평가하려면?
+At 40 megabytes per second, transferring the same data misses the deadline. Only the link speed changed in this calculation. The paper’s eight analytical scenarios also need validation on mobile devices in service.
 
-- **후속 시험**　새로운 메모리 제약 부여
-- **실패 상황**　정책을 이전 상태로 복구
-- **비교 지표**　동일 생성 예산에서 위반 횟수
+See slide 43 in the evidence deck.  [Gateway](https://arxiv.org/abs/2609.06940)
 
-일반 코드 문제를 잘 푼 모델이 메모리 제한을 항상 지킬지는 별도로 확인해야 합니다. 같은 생성 토큰 예산을 주고 처음 보는 메모리 한도와 실패 후 복구 과정을 실행해 위반 횟수를 비교할 수 있습니다.
+## 43:17 · Open questions · Which parts of a run must we repeat?
 
-근거 자료 60쪽부터　[EpiCoder](https://arxiv.org/html/2501.04694v3)
+### 43:17 · What did the log capture?
+
+**Our analysis · Proposed tests**
+
+- **Chosen model** · Requested order 42
+- **Alternative** · Never tried on this invoice
+- **Unknown** · Which tool would it call?
+
+Return to Alice’s invoice. The log records a lookup for order 42. A different model might pick the same record, ask for more detail or even read the wrong order ID. The old log cannot tell those outcomes apart.
+
+### 43:34 · Which times can we reuse?
+
+**Our analysis · Proposed tests**
+
+- **Original call** · Ends at 4 s + 2 s lookup = 6 s
+- **Slower call** · Ends at 7 s + 2 s lookup = 9 s
+- **Assumption** · Same lookup and duration
+
+Suppose only the model’s speed changes. A two-second lookup that starts at seven seconds returns at nine. We can reuse its duration, but we must recompute the queue and cache state that Alice sees at her new return time.
+
+### 43:51 · Which actions must run again?
+
+**Our analysis · Proposed tests**
+
+- **Change** · Model, prompt or tool arguments
+- **Path A** · Correct order, no retry
+- **Path B** · Wrong order, a second lookup
+
+A different order ID can create a new tool path. Run both candidates on a sample of the same invoices and compare the predicted change with the observed retries, completion times and verified answers.
+
+### 44:06 · Who else loses time?
+
+**Our analysis · Proposed tests**
+
+- **New arrivals** · One more timely answer
+- **Existing users** · Two fewer timely answers
+- **Net change** · 1 − 2 = −1
+
+Suppose admitting Bob helps him meet his deadline but displaces two other users. Counting only Bob suggests a benefit. Across all arrivals the server delivers one fewer timely answer. Compare users who share the resource as a group.
+
+### 44:25 · Does the simulator rank correctly?
+
+**Our analysis · Proposed tests**
+
+- **Current** · Predicted and actual 100 ms
+- **Candidate** · Predicted 95 ms, actual 105 ms
+- **Loss** · 105 − 100 = 5 ms
+
+In this constructed example the simulator predicts the current policy perfectly but chooses a slower replacement. Test some rejected candidates at random as well. Otherwise we cannot see good policies the simulator discarded.
+
+### 44:42 · What counts as success?
+
+**Our analysis · Proposed tests**
+
+- **Denominator** · All arrivals, including refusals
+- **Numerator** · Correct answers by the deadline
+- **Also report** · Group delays and search cost
+
+A system can generate more tokens or show the first token faster without solving more tasks. Count timely correct answers over every arrival. Also report the 99th percentile of delays in each user group and the GPU time spent searching.
+
+### 45:01 · Design a fair test
+
+**Our analysis · Proposed tests**
+
+- **Hold fixed** · Initial state, arrivals, hardware
+- **Change** · One policy decision at a time
+- **Measure** · New paths and wrong rankings
+
+The open question is where replay remains trustworthy. Separate the effect of changing the work an agent does from the effect of sharing memory. The Limits menu gives a concrete test for each paper.
+
+See slide 44 in the evidence deck.  [Topic 26](https://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%AC%EC%86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%A5%EC%9D%84-%EC%9C%84%ED%95%9C/?lang=ko) · [AgentServeSim](https://arxiv.org/abs/2606.09613v3) · [ShadowSched](https://arxiv.org/abs/2612.14428v1) · [RSI-Scale](https://arxiv.org/abs/2612.40527v1) · [EvoRoute](https://arxiv.org/abs/2601.02695) · [Gateway](https://arxiv.org/abs/2609.06940)
+
+# Optional appendix
+
+## 00:00 · Relay · How does one admission affect other users?
+
+### 00:00 · Our R6 study · Who gets the GPU?
+
+**Our experiment · R6 setup**
+
+- **Two GPUs** · One 1.5B model and one 7B model
+- **Existing users** · Two waiting for tools on each GPU
+- **New user** · One GSM8K math task · 1,060 ms
+
+In our unpublished R6 experiment, a fifth user asks a math question while four people wait for tools. Should we send it to the larger model if doing so might displace the saved work of two other users?
+
+### 00:15 · Count the room on the 7B GPU
+
+**Our experiment · R6 arithmetic**
+
+- **Usable cache** · 239 of 240 blocks
+- **Already held** · 94 + 94 = 188 blocks
+- **Space left** · 239 − 188 = 51 blocks
+- **New prompt** · 2,192 tokens ÷ 16 = 137 blocks
+
+In our R6 setup the cache stores prior model computations in blocks. Each existing user holds 94 blocks. Only 51 remain free. At 16 tokens per block the incoming prompt needs 137 blocks.
+
+### 00:30 · Find the missing 86 blocks
+
+**Our illustration · R6 eviction**
+
+- **Minimum to free** · 137 − 51 = 86 blocks
+- **Keep A intact** · 94 blocks
+- **Take from B** · 94 − 86 = 8 blocks left
+- **New total** · 94 + 8 + 137 = 239 blocks
+
+For illustration, take the entire shortfall from user B. The new request fits, but B must rebuild work on return. The arithmetic gives the minimum space required. It leaves open whose cache to evict.
+
+### 00:46 · Count timely answers for all five
+
+**Our experiment · R6 GPU**
+
+- **Our R6 Table 1** · 48 groups · 1.5B → 7B
+- **New users** · 20 → 31 correct on time · +11
+- **Existing users** · 100 → 69 correct on time · −31
+- **All 240 tasks** · 120 → 100 correct on time · −20
+
+We measured deadlines from assignment and checked both the intermediate work and the final answer. Routing new users to 7B gained 11 timely answers for them but lost 31 for their peers. The group lost 20 overall.
+
+### 01:03 · Does the loss survive a bigger pool?
+
+**Our experiment · R6 GPU**
+
+- **Our R6 subset** · 12 matched groups · 60 tasks
+- **240 blocks** · 1.5B 32 · 7B 32 timely answers
+- **512 blocks** · 1.5B 33 · 7B 39 timely answers
+- **Caution** · We ran the larger pool later
+
+We compared only the same 12 groups here. At 512 blocks existing users recorded 31 timely answers under either route. The 7B route led by six overall. The runs occurred at different times, so other conditions may have changed too.
+
+### 01:21 · Our R14 study · Reads and writes
+
+**Our experiment · R14 GPU**
+
+- **GPU measurement** · One A40 · 6,144 synthetic tokens
+- **336 MiB read** · 17.845 → 31.927 ms
+- **With computation** · Sequential total 68.786 ms
+- **With overlap** · Combined total 39.777 ms
+
+Our separate R14 GPU experiment measured a slower read when writes competed for bandwidth. Yet overlapping transfers with computation reduced total time. The timing of one copy cannot predict the time for the whole task.
+
+### 01:38 · Our R14 simulation · Who waits?
+
+**Our simulation · R14**
+
+- **TraceBench** · Arrival gaps ÷ 8 · 1.1× solo time
+- **Tokens 2K** · 3,949 admitted · 3,844 on time
+- **Pair** · 3,230 admitted · 3,219 on time
+- **Return wait p99** · 0.613 s → 0.259 s
+
+Our simulation set deadlines at 1.1 times each task’s solo runtime. Pair admitted fewer tasks. The 99th percentile of their return wait fell, yet across all 5,000 arrivals Pair finished 625 fewer tasks on time.
+
+See slide 49 in the evidence deck.
+
+## 01:55 · NetGenie · How should a video call respond to congestion?
+
+### 01:55 · How much video can we send?
+
+**Paper + teaching example**
+
+- **Input** · Congestion signals in a WebRTC call
+- **Output** · Video bits to send per second
+- **Search budget** · Up to 1,200 conversations with an AI
+
+Imagine two callers who want sharp video without long pauses. A stream that sends too many bits can congest the link. NetGenie searches for useful signs of congestion and a rule that sets the sending rate.
+
+### 02:11 · Test rules on the same signals
+
+**Paper + teaching example**
+
+- **Hold fixed** · Signals that describe congestion
+- **Change** · How each signal affects the rate
+- **Record** · Call history and perceived quality
+
+In the paper’s inner loop, every rule sees the same set of signals. Only the rule for raising or lowering the rate changes. The system records which choices improve the quality of the call.
+
+### 02:26 · Choose which signals to keep
+
+**Paper + teaching example**
+
+- **Outer loop** · Combine results from several rules
+- **Reference** · Known capacity in the simulated link
+- **Next trial** · Retest rules on the revised signals
+
+The outer loop compares the recorded signals with the capacity available in the network simulation. It passes a revised set of signals back to the inner loop, which tests new rules using those signals.
+
+### 02:41 · Compare average call quality
+
+**Paper + teaching example**
+
+- **Figure 9a** · Mean quality of experience, or QoE
+- **Change both** · 1,200 conversations · QoE 0.23
+- **Nested loops** · 513 conversations · QoE 0.50
+
+In Figure 9a, changing signals and rules together gave a mean quality score of 0.23 after 1,200 conversations. Searching in two loops reached 0.50 after 513 conversations under the same search limit.
+
+### 02:56 · What would another model say?
+
+**Our analysis · Transfer test**
+
+- **Network study** · Link capacity known in simulation
+- **Agent log** · Only the chosen answer is visible
+- **Proposed test** · Sample and score other models
+
+To apply this idea to model selection, we need a way to check decisions. An agent log usually lacks the answer an unchosen model would have given. A useful follow-up would run other models on a sample of tasks.
+
+See slide 53 in the evidence deck.  [NetGenie](https://arxiv.org/abs/2612.15033)
+
+## 03:12 · LUMINA · How can we compare GPU designs?
+
+### 03:12 · Can a smaller chip run faster?
+
+**Paper + teaching example**
+
+- **Reference chip** · A100
+- **Workload** · One GPT-3 layer · 16-bit floats
+- **Batch** · 8 inputs of 2,048 tokens
+- **Tensor split** · 8 parallel partitions
+
+A chip designer wants to reduce both chip area and the time to run a model layer. LUMINA uses a language model to choose which designs to simulate. The study fixes one GPT-3 layer and uses the A100 as its reference.
+
+### 03:29 · Find the bottleneck
+
+**Paper + teaching example**
+
+- **Model reads** · Simulator code and sensitivity data
+- **Test** · Vary one resource budget
+- **Intermediate** · A bottleneck and a proposed change
+
+Suppose increasing one resource hardly changes the runtime. That offers little reason to add more of it. LUMINA reads how each resource affects performance and uses the simulator code to propose a design change.
+
+### 03:46 · Check each design in a simulator
+
+**Paper + teaching example**
+
+- **Evaluator** · LLMCompass chip simulator
+- **Estimates** · Latency and chip area
+- **Feedback** · Update the rule after a mismatch
+
+The paper runs each proposed design in LLMCompass. If removing the suspected bottleneck saves less time than expected, the model uses that mismatch to revise how it picks the next candidate.
+
+### 04:00 · Count designs that improve both
+
+**Paper + teaching example**
+
+- **Evaluation time** · About a week for 20 candidates
+- **Beat A100** · 6 of 20 on both measures
+- **Separate model** · 17.5× search sample efficiency
+
+Six of the 20 simulated designs reduced both latency and area relative to the A100. A separate study with a simpler performance model reported a 17.5-fold gain in how efficiently the search found good designs.
+
+### 04:16 · Will the ranking hold?
+
+**Our analysis · Transfer test**
+
+- **Current evidence** · One layer in a simulator
+- **Vary next** · Input length and batch size
+- **Cross-check** · Independent model and hardware
+
+A longer input can make a different resource scarce. A follow-up would test the same designs across workloads, check their ranking with an independent cost model and validate the predictions on real hardware.
+
+See slide 54 in the evidence deck.  [LUMINA](https://arxiv.org/html/2603.05904v1)
+
+## 04:31 · OptiFlow · When should each GPU send data?
+
+### 04:31 · Give every GPU the full input
+
+**Paper + teaching example**
+
+- **Operation** · All-Gather on 32 A100 GPUs
+- **Before** · Each GPU owns a different chunk
+- **After** · Every GPU has all chunks
+
+A team running a model across many GPUs needs every device to see the full input. Each starts with only one piece. This exchange is called All-Gather. OptiFlow searches for a faster way to move the pieces.
+
+### 04:48 · Plan where each chunk goes
+
+**Paper + teaching example**
+
+- **Model output** · Transfers in a specialized language
+- **Example hop 1** · A sends its chunk to B
+- **Example hop 2** · B forwards that chunk to C
+
+Suppose a chunk travels from A to C through B. The language model describes which device sends each chunk to which destination. In the paper, a separate scheduler decides when each transfer may begin.
+
+### 05:04 · Wait until the sender has the data
+
+**Paper + teaching example**
+
+- **Dependency** · A must send to B first
+- **Ready to send** · B can now forward to C
+- **Scheduler** · Order transfers by their dependencies
+
+In our example B must receive the chunk before it can forward it. OptiFlow orders transfers to honor such dependencies. Hardware timings guide the next proposal while the model weights remain fixed.
+
+### 05:19 · Read each best case separately
+
+**Paper + teaching example**
+
+- **Against NCCL** · Up to 3.75× faster
+- **Against TACCL** · Up to 5.12× faster
+- **Against TE-CCL** · Up to 3.28× faster
+
+The authors report a peak speedup of 3.75 times over NCCL, a communication library. Each row shows the largest gain against one alternative. Different configurations can produce those peaks.
+
+### 05:34 · How often will this schedule run?
+
+**Our analysis · Transfer test**
+
+- **Upfront cost** · Time spent searching for a schedule
+- **Accumulated gain** · Time saved per use × uses
+- **Proposed test** · Fix topology and message size
+
+If the hardware layout changes frequently, repeated searches may consume the time saved by faster communication. A follow-up would count how often a schedule must run to recover its search cost.
+
+See slide 55 in the evidence deck.  [OptiFlow](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/)
+
+## 05:49 · Tutel · What if one expert gets more work?
+
+### 05:49 · Which expert has the most work?
+
+**Paper + teaching example**
+
+- **Input** · An image batch in SwinV2-MoE
+- **Router output** · Token count for each expert
+- **Potential delay** · One expert receives most tokens
+
+An image service uses a mixture of experts, a model whose router sends each input token to a specialized network. A busy expert can delay the entire batch. Tutel checks how many tokens each expert receives before assigning work.
+
+### 06:07 · Adapt to this batch
+
+**Paper + teaching example**
+
+- **Adjust** · Parallel work and pipeline stages
+- **Keep fixed** · How tensors are laid out
+- **Execute** · Run the selected expert schedule
+
+An expert with many tokens may still be working after the rest finish. Tutel changes how work runs in parallel and how stages overlap while keeping the layout of the underlying data arrays fixed.
+
+### 06:21 · Count images processed per second
+
+**Paper + teaching example**
+
+- **Table 7** · Fairseq → Tutel
+- **64 GPUs** · 429 → 835 images/s · 1.95×
+- **128 GPUs** · 375 → 792 images/s · 2.11×
+
+The paper compares the two systems at each device count. With 64 GPUs, throughput rises from 429 to 835 images per second. The 2.11-fold gain uses the Fairseq result on 128 GPUs as its denominator.
+
+### 06:37 · How much came from scheduling?
+
+**Our analysis · Transfer test**
+
+- **System change** · Faster communication also included
+- **Separate 5.75×** · One expert layer on 2,048 A100s
+- **Proposed test** · Hold communication code fixed
+
+The full system also changes communication code. To isolate scheduling, keep that code fixed and vary only the schedule. The separate 5.75-fold result covers just one layer and leaves the full inference gain open.
+
+See slide 56 in the evidence deck.  [Tutel](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf)
+
+## 06:53 · SuperBench · How much testing is enough?
+
+### 06:53 · How much testing can we afford?
+
+**Paper + teaching example**
+
+- **Study** · 30-day simulation
+- **No tests** · 0 hours · 11.59 h between incidents
+- **All tests** · 100.40 hours of testing per node
+
+A cluster operator needs to find failing GPUs while keeping machines available for jobs. In the paper’s simulation, testing every item takes 100.40 hours per machine. SuperBench decides which tests deserve that time.
+
+### 07:10 · Select tests and inspect results
+
+**Paper + teaching example**
+
+- **Selector** · Compare risk and test cost per node
+- **Selected tests** · 7.96 hours per node
+- **Validator** · Compare readings to learned limits
+
+SuperBench first weighs each machine’s risk against the time needed for each test. The validator then compares the measurements with thresholds learned from earlier data to decide whether a result looks abnormal.
+
+### 07:26 · Compare the time between failures
+
+**Paper + teaching example**
+
+- **No tests** · 11.59 hours
+- **All tests** · 236.26 hours
+- **Selected tests** · 262.05 hours
+- **Relative to** · 22.61× no tests · 1.11× all tests
+
+The simulation reports a mean gap of 262.05 hours between incidents under selective testing. That is 22.61 times the gap with no tests. Compared with full testing, the ratio is only 1.11.
+
+### 07:41 · Why did the incident count rise?
+
+**Our analysis · Transfer test**
+
+- **Assumption** · Full testing catches every fault
+- **Selected tests** · 4.79 incidents on average
+- **Versus all tests** · 0.16 more incidents
+- **Proposed test** · Match uptime and inject new faults
+
+A machine that spends less time in testing can run long enough to accumulate more incidents despite a longer gap between them. A fair follow-up would match operating hours and compare detection of previously unseen faults.
+
+See slide 57 in the evidence deck.  [SuperBench](https://www.usenix.org/system/files/atc24-xiong.pdf)
+
+## 07:57 · ClickNP · How does a packet filter run?
+
+### 07:57 · Split a packet filter into stages
+
+**Paper + teaching example**
+
+- **Input** · Packets on a 40 Gbps link
+- **Program** · Modules written in a C-like language
+- **Example** · Read header → check rule → forward
+
+A network operator wants to filter packets as fast as they arrive. ClickNP lets the operator express the filter in small modules. In our example, the first module reads an address and the next checks a rule.
+
+### 08:14 · Overlap consecutive packets
+
+**Paper + teaching example**
+
+- **Compile to** · A pipeline on a programmable chip
+- **First packet** · Check its address against a rule
+- **Next packet** · Read its header at the same time
+
+ClickNP compiles the modules for an FPGA, a chip whose circuits can be reconfigured. In our example the first stage reads the next packet while the second checks the previous one. Both stages stay busy.
+
+### 08:29 · Can the filter keep up?
+
+**Paper + teaching example**
+
+- **Test condition** · Different packet sizes
+- **Prototype** · Sustained the 40 Gbps line rate
+
+Smaller packets mean more packets to process for the same number of bits per second. The authors report that the prototype kept up with a 40-gigabit-per-second link across the packet sizes they tested.
+
+### 08:45 · What if rules change often?
+
+**Our analysis · Transfer test**
+
+- **Agent hypothesis** · Frequent updates may erase savings
+- **Extra work** · Reconfiguration and host updates
+- **Proposed test** · Vary the time between rule changes
+
+An agent scheduler might change policies frequently. We could run identical rules on a CPU and an FPGA, vary the update interval and count both reconfiguration and state updates in the time per decision.
+
+See slide 58 in the evidence deck.  [ClickNP](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/)
+
+## 09:00 · KV-Direct · Where should a lookup execute?
+
+### 09:00 · Look up a value by its key
+
+**Paper + teaching example**
+
+- **Service** · In-memory key-value store
+- **Example request** · Find shipping status for order 7
+- **Handler** · A programmable network card
+
+A customer wants the shipping status of order 7. In this illustration the order number is a key and its status is a value. KV-Direct lets a network card handle this lookup to remove work from the server CPU.
+
+### 09:16 · Read the value from host memory
+
+**Paper + teaching example**
+
+- **Received** · The requested key
+- **Memory path** · Network card → PCIe → host memory
+- **Reply** · Return the value for that key
+
+The card reaches the server’s main memory over PCIe, the link connecting devices to the host. It reads the matching value and returns it. KV-Direct can overlap memory accesses from several lookups.
+
+### 09:31 · Separate card and server totals
+
+**Paper + teaching example**
+
+- **One card** · Up to 180 million operations/s
+- **Ten cards** · 1.22 billion operations/s in total
+
+The authors report a peak of 180 million operations per second for one card. Ten cards in one server delivered 1.22 billion operations per second in aggregate. Scaling comparisons require matching operation sizes and load.
+
+### 09:49 · Would this help an attention cache?
+
+**Our analysis · Transfer test**
+
+- **Model cache** · Keys and values used by attention
+- **Vary next** · Size of each restored block
+- **Measure** · Bytes/s and 99th percentile wait
+
+A language model may move far more data when restoring an attention cache than a database moves for a small lookup. A follow-up would fix PCIe bandwidth and compare transfer volume and return delays at different block sizes.
+
+See slide 59 in the evidence deck.  [KV-Direct](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/)
+
+## 10:05 · NetKernel · Can gateways share processor cores?
+
+### 10:05 · Three gateways reserve CPU cores
+
+**Paper + teaching example**
+
+- **Input** · Traffic from three real gateways
+- **Original design** · One network stack per virtual machine
+- **Peak reservation** · 3 × 4 = 12 cores
+
+An operator runs three gateways that relay application traffic. Each needs four CPU cores at its busiest time. If those peaks occur at different times, can NetKernel share the networking work and reserve fewer cores?
+
+### 10:22 · Move network work into one pool
+
+**Paper + teaching example**
+
+- **Applications** · 1 core per machine · 3 in total
+- **Shared TCP** · 5 cores for network processing
+- **CoreEngine** · 1 additional core
+
+NetKernel moves TCP, the protocol that manages reliable data delivery, into a shared network module. In the paper’s example each virtual machine keeps one application core. The rest of the work serves all three gateways.
+
+### 10:39 · Count cores on the same traffic
+
+**Paper + teaching example**
+
+- **Shared portion** · 5 + 1 = 6 cores
+- **New total** · 3 application + 6 shared = 9 cores
+- **Reduction** · (12 − 9) / 12 = 25%
+
+Figure 8 replays recorded traffic. The shared stack and its coordinator use six cores. Adding the three application cores gives nine in total. Compared with the twelve cores reserved before, the operator saves three cores, or 25%.
+
+### 10:58 · What if all three peak together?
+
+**Our analysis · Transfer test**
+
+- **Hypothesis** · Less spare capacity to share
+- **Hold fixed** · Traffic volume and total CPU cores
+- **Proposed test** · Shift peaks and compare tail delays
+
+If bursts arrive together, each gateway may need its full share at once. To test that hypothesis, shift only the timing of each recorded stream and compare the 99th percentile delay under shared and separate processing.
+
+See slide 60 in the evidence deck.  [NetKernel](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
+
+## 11:14 · SmartSwitch · Which actions can a policy change?
+
+### 11:14 · Which operations can a rule change?
+
+**Paper + teaching example**
+
+- **Input** · Packets for a network service
+- **Specification** · Permitted actions written in P4
+- **Execution** · A fixed sequence of DASH stages
+
+A cloud operator needs to change how a switch treats traffic without losing speed. SmartSwitch uses P4, a language for describing packet processing, to define which actions can run inside a fixed sequence of stages.
+
+### 11:30 · Process a packet on one switch
+
+**Paper + teaching example**
+
+- **Hardware** · A single T1 switch
+- **Devices** · Network and data processing units
+- **Execution** · Run allowed actions in stage order
+
+In the paper’s design, one switch combines network and data processing units. Packets pass through the stages in order. The operations available at each stage determine which policies fit this hardware path.
+
+### 11:46 · Read the two hardware results
+
+**Paper + teaching example**
+
+- **Deployment** · Azure network services
+- **Throughput** · 1.53 Tbps
+- **Power efficiency** · About 1.8× the previous generation
+
+The authors report a throughput of 1.53 trillion bits per second for network services in Azure. The separate 1.8-fold comparison describes how much work the switch handles per unit of power relative to the previous generation.
+
+### 12:03 · Where do exceptions go?
+
+**Our analysis · Transfer test**
+
+- **Proposed use** · Limit changes to approved operations
+- **Exception** · A request needs an unsupported action
+- **Measure** · Exception frequency and delay
+
+For a scheduler that generates new rules, we could limit the state and operations that each rule can change. The next test would vary how often requests need special handling and measure the resulting delay.
+
+See slide 61 in the evidence deck.  [SmartSwitch](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng)
+
+## 12:19 · Forerunner · When is a previous result reusable?
+
+### 12:19 · A transaction arrives early
+
+**Paper + teaching example**
+
+- **Study** · 13 million Ethereum transactions
+- **Timing** · Before the final order is agreed
+- **Unknown** · State when execution begins
+
+A transaction processor wants to use the time before the network agrees on an order. Earlier transactions might change the state it reads. Forerunner tries several possible states and decides later which work can be reused.
+
+### 12:36 · Save the conditions for reuse
+
+**Paper + teaching example**
+
+- **Before agreement** · Execute against possible states
+- **Save** · Path, conditions and partial results
+- **After agreement** · Compare the actual state with each
+
+Forerunner records each execution path with its intermediate results and the conditions that make them valid. After the order is known, it checks the actual state and reuses a path only if its conditions hold.
+
+### 12:52 · Compare early and overall results
+
+**Paper + teaching example**
+
+- **Seen early** · 95.71% of transactions
+- **Early subset** · Mean speedup of 8.39×
+- **All transactions** · Mean speedup of 6.06×
+
+The study reports an average speedup of 8.39 times among transactions observed early. Including those that arrived too late for advance work brings the overall speedup to 6.06 times. The two averages cover different groups.
+
+### 13:09 · Could an agent reuse a search?
+
+**Our analysis · Transfer test**
+
+- **Example** · Repeat the same document search
+- **Check first** · Document version and task context
+- **Measure** · Incorrect reuse and checking cost
+
+An agent may repeat a query after a source document changes. To test whether the idea transfers, vary the document version and conversation history. Measure both the cost of validation and the rate of incorrect reuse.
+
+See slide 62 in the evidence deck.  [Forerunner](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+
+## 13:26 · EpiCoder · Which training data improves code?
+
+### 13:26 · Turn program features into a tree
+
+**Paper + teaching example**
+
+- **Input** · Source code from existing programs
+- **Example task** · Process a list of jobs
+- **Subtasks** · Read, sort and return requests
+
+A team training a coding assistant wants exercises of different difficulty. EpiCoder extracts a hierarchy of features from programs. For example, processing a job list can involve reading requests, sorting them and returning the result.
+
+### 13:44 · Generate exercises from subtrees
+
+**Paper + teaching example**
+
+- **Breadth** · Include more operations in one task
+- **Depth** · Include more detailed substeps
+- **Output** · Training problems of different scope
+
+Our first exercise might require sorting alone. A larger subtree could also require input checks and output formatting. EpiCoder varies the breadth and depth of these subtrees to generate new training problems.
+
+### 14:00 · The ranking flips across tests
+
+**Paper + teaching example**
+
+- **Comparison** · Qwen2.5-Coder → EpiCoder
+- **Hard Complete** · 20.3% → 27.7%
+- **HumanEval+** · 84.1% → 82.3%
+- **Metric** · First-try success · both models 7B
+
+The paper scores the first program each model generates. EpiCoder leads by 7.4 percentage points on BigCodeBench-Hard Complete but trails by 1.8 on HumanEval+. The choice of test suite changes which model wins.
+
+### 14:17 · How should we test scheduler code?
+
+**Our analysis · Transfer test**
+
+- **Proposed test** · Enforce a new memory budget
+- **Failure case** · Restore the last working policy
+- **Compare** · Violations at equal token budgets
+
+A general coding score leaves open whether a generated scheduler respects a new memory limit. A follow-up could give each model the same number of output tokens, trigger policy failures and check recovery and memory use.
+
+See slide 63 in the evidence deck.  [EpiCoder](https://arxiv.org/html/2501.04694v3)

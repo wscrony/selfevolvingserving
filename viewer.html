@@ -13,9 +13,9 @@ dialog{background:var(--paper);color:var(--ink);max-width:94vw;width:960px;max-h
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:680px){nav{font-size:11px;max-width:97vw;overflow-x:auto}nav button{padding:8px 6px}#details{padding:15px}#details .links{grid-template-columns:1fr}}
 __PLAYER_STYLE__
 </style></head><body>
-<div id="film" lang="ko"></div>
+<div id="film" lang="en"></div>
 <main id="stage" aria-label="Interactive research slides" tabindex="0"><div id="slide"></div></main>
-<nav id="bar" class="on"><button id="watch">강의로 돌아가기</button><button id="prev" aria-label="Previous step">‹</button><span id="where"></span><button id="next" aria-label="Next step">›</button><button id="play">Play</button><button id="overview">Overview</button><button id="lab">실험</button><button id="notes">노트</button><button id="limits">한계</button><button id="sources">Sources</button><button id="full">Full screen</button></nav>
+<nav id="bar" class="on"><button id="watch">Lecture</button><button id="prev" aria-label="Previous step">‹</button><span id="where"></span><button id="next" aria-label="Next step">›</button><button id="play">Play</button><button id="overview">Overview</button><button id="lab">Change inputs</button><button id="notes">Notes</button><button id="limits">Limits</button><button id="sources">Sources</button><button id="full">Full screen</button></nav>
 <dialog id="pop"><header><span id="pt"></span><button id="close">Close ×</button></header><div id="details"></div></dialog>
 <script id="material" type="application/json">__DATA__</script>
 <script>
@@ -44,14 +44,14 @@ case 'tool':case 'ttl':{
  cap(ttl?'KV protection and tool execution':'One agent, two model calls',37,teal);
  a+=line(55,222,603,222);
  for(let v of (ttl?[4,5.2,5.5,6]:[4,6]))a+=line(x(v),215,x(v),231)+t(x(v),257,v+' s',ink,19);
- a+=rec(64,71,460,48,pale,'Tool running',20)+rec(64,136,ttl?276:s>0?238:460,48,teal,ttl?'Protected KV':'Cached prefix',20);
+ a+=rec(64,71,460,48,pale,'Tool running',20)+rec(64,136,ttl?276:s>0?345:460,48,teal,ttl?'Protected KV':'Cached prefix',20);
  if(ttl){a+=rec(340,136,69,48,pale,'',15)+line(340,125,340,221,teal,2,'4 4');if(s>0)a+=rec(409,136,115,48,red,'Evicted',18,true)}
- else if(s>0)a+=rec(302,136,222,48,red,'Other job',20,true);
+ else if(s>0)a+=rec(409,136,115,48,red,'Bob',20,true);
  if(s===2)a+=line(524,52,524,221,red,2,'4 4')+rec(524,71,100,48,red,'Next call',18,true);
- cap(s===2?(ttl?'The returning agent must prefill again.':'4 + 2 = 6 s       or, if delayed,       7 + 2 = 9 s'):ttl?(s?'Pressure at 5.5 s forces eviction.':'Expiry alone leaves the blocks in place.'):(s?'A new request takes the space.':'The model is idle during the tool call.'));break}
+ cap(s===2?(ttl?'The returning agent must prefill again.':'With eviction, Alice replies at 6 + 0.3 + 1 = 7.3 s.'):ttl?(s?'Pressure at 5.5 s forces eviction.':'Expiry alone leaves the blocks in place.'):(s?'A new request takes the space.':'Alice waits. The server can run other requests.'));break}
 case 'branch':{
- a+=t(22,52,'Original run',teal,21,true,'start')+line(100,103,552,103)+node(98,103,'A')+node(302,103,'Fail',red,40)+node(542,103,'Retry',teal,45);
- if(s>0)a+=t(22,212,'New run',red,21,true,'start')+node(98,272,'B',red)+line(130,272,315,272,red,2,'6 6')+node(323,272,'?',pale);
+ a+=t(22,52,'Logged model · wrong order number',teal,21,true,'start')+line(100,103,552,103)+node(98,103,'A')+node(302,103,'Bad ID',red,45)+node(542,103,'Retry',teal,45);
+ if(s>0)a+=t(22,212,'Other model · unknown outcome',red,21,true,'start')+node(98,272,'B',red)+line(130,272,315,272,red,2,'6 6')+node(323,272,'?',pale);
  if(s===2)a+=line(350,259,493,205,teal)+line(350,285,493,325,red)+t(548,210,'Done',teal,24,true)+t(548,332,'Retry',red,24,true);
  break}
 case 'mask':cap('Expected work in token equivalents',36,teal);bar(106,'Saved','800',800/1100);if(s>0)bar(181,'Risk 10%','342.4',342.4/1100,teal,s===1);if(s>1)bar(256,'Risk 30%','1,027.2',1027.2/1100,red,true);cap(s===2?'Break-even probability ≈ 23.4%':'One re-fetch costs 3,424 units.');break;
@@ -110,9 +110,9 @@ function draw(n=i,j=s){
  i=Math.max(0,Math.min(D.length-1,n));let d=D[i],k=total(d);s=Math.max(0,Math.min(k-1,j));
  let r=d.rows,body='',sec=(i>=DATA.main?'Appendix   /   ':i<5?'MSRA 26   /   ':'')+(i<4?'Agentic serving':i===4?'Prior work':d.key),pg=pad(i+1)+'  /  '+D.length;
  let state=(q)=>q>s?'hide':q===s?'now appear':'past';
- if(!i)body='<section class="cover"><img alt="Interleaved paths of requests, traced in thread" src="data:image/png;base64,__ART__"><div class="top">MSRA &nbsp; / &nbsp; Research Topic 26</div><h1>Self-Evolving<br>Scheduling for<br><em>Agentic AI</em></h1><p>'+E(d.setup)+'<br><span style="font-size:19px">Research seminar &nbsp;&nbsp;/&nbsp;&nbsp; December 2026</span></p><footer>'+['CARTA','Murakkab','SymbioSys','AgentServeSim','ShadowSched','RSI-Scale'].map((x,h)=>'<span style="color:'+(h>2?red:ink)+'">'+x+'<small>'+['Context','Placement','Workflows','Simulation','Routing','Live updates'][h]+'</small></span>').join('')+'</footer></section>';
+ if(!i)body='<section class="cover"><img alt="Interleaved paths of requests, traced in thread" src="data:image/png;base64,__ART__"><div class="top">MSRA &nbsp; / &nbsp; Research Topic 26 · SURVEY</div><h1>Self-Evolving<br>Scheduling for<br><em>Agentic AI</em></h1><p>'+E(d.setup)+'<br><span style="font-size:19px">Research seminar &nbsp;&nbsp;/&nbsp;&nbsp; December 2026</span></p><footer>'+['CARTA','Murakkab','SymbioSys','AgentServeSim','ShadowSched','RSI-Scale'].map((x,h)=>'<span style="color:'+(h>2?red:ink)+'">'+x+'<small>'+['Context','Placement','Workflows','Simulation','Routing','Live updates'][h]+'</small></span>').join('')+'</footer></section>';
  else{
- body='<div class="top"><span>'+E(sec)+'</span><span class="progress">'+(d.mode==='scene'?E(r[s+1][0]):d.mode==='flow'?E(r[s+1][0]):'')+' &nbsp;&nbsp; '+(s+1)+' / '+k+' &nbsp; '+(s===k-1?'':'▸')+'</span><span class="page">'+pg+'</span></div><h1 class="line title">'+E(d.title)+'</h1><div class="line sub">'+E(d.setup)+'</div>';
+ body='<div class="top"><span>'+E(sec)+'</span><span class="wherefrom '+(d.key==='Relay'?'ours':'')+'">'+E(d.origin)+'</span><span class="progress">'+(d.mode==='scene'?E(r[s+1][0]):d.mode==='flow'?E(r[s+1][0]):'')+' &nbsp;&nbsp; '+(s+1)+' / '+k+' &nbsp; '+(s===k-1?'':'▸')+'</span><span class="page">'+pg+'</span></div><h1 class="line title">'+E(d.title)+'</h1><div class="line sub">'+E(d.setup)+'</div>';
  if(d.mode==='scene')body+='<div class="stage">'+figure(d.extra,s)+'<div class="steps">'+r.slice(1).map(([l,v,c],q)=>'<div class="step '+state(q)+'"><b>'+E(l)+'</b><strong>'+E(v)+'</strong><span>'+E(c)+'</span></div>').join('')+'</div></div>';
  else if(d.mode==='flow')body+='<div class="flow">'+r.slice(1).map(([l,v,c],q)=>'<div class="frow '+state(q)+'"><i>'+pad(q+1)+'</i><b>'+E(l)+'</b><strong>'+E(v)+'</strong><span>'+E(c)+'</span></div>').join('')+'</div>';
  else{let {W,f,h,rh}=tableDims(r);body+='<div class="matrix"><table style="--fs:'+f+'px;--rh:'+rh+'px"><colgroup>'+W.map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup>'+r.map((u,q)=>'<tr class="'+(q>s+1?'later':q===s+1?'focus':'')+'">'+u.map(v=>q?'<td>'+E(v)+'</td>':'<th style="font-size:'+h+'px">'+E(v)+'</th>').join('')+'</tr>').join('')+'</table></div>'}
@@ -133,13 +133,13 @@ function panel(kind,specific){
  stop();let d=D[i],v='',label='',keys=d.refs,risks=DATA.risks;
  const links=ks=>ks.map(k=>{let [tag,url]=DATA.refs[k];return url?'<a target="_blank" rel="noopener" href="'+url+'">'+E(tag)+'</a>':'<p>'+E(tag)+'</p>'}).join('');
  if(kind==='overview'){label='Overview    /    '+D.length+' slides';v='<input id="filter" aria-label="Filter slides" placeholder="Find a paper or topic"><div class="links">'+D.map((d,q)=>'<button data-goto="'+q+'"><b>'+pad(q+1)+' &nbsp; '+E(d.key)+'</b><br>'+E(d.title)+'</button>').join('')+'</div>'}
- if(kind==='notes'){label='발표자 노트    /    '+pad(i+1);v='<h2>'+E(d.title)+'</h2><p lang="ko">'+E(d.note)+'</p><small>'+E(d.cite)+'</small><section>'+links(keys)+'</section>'}
- if(kind==='limits'){label='한계와 대조 실험';let key=specific||(risks[d.key]?d.key:'Open questions');v='<p>관측은 연구에서 보고한 결과입니다. 범위는 실험이 다룬 조건입니다. 가설과 검증 방법은 후속 연구를 위한 제안입니다.</p><select id="pick" style="padding:7px;font:inherit;background:white">'+Object.keys(risks).map(k=>'<option '+(k===key?'selected':'')+'>'+k+'</option>').join('')+'</select><div id="risklist"></div>'}
+ if(kind==='notes'){label='Speaker notes    /    '+pad(i+1);v='<h2>'+E(d.title)+'</h2><p lang="en">'+E(d.note)+'</p><small>'+E(d.cite)+'</small><section>'+links(keys)+'</section>'}
+ if(kind==='limits'){label='Limitations and tests';let key=specific||(risks[d.key]?d.key:'Open questions');v='<p>Observations report what the study found. Scope describes the conditions it tested. Hypotheses and proposed tests are our analysis.</p><select id="pick" style="padding:7px;font:inherit;background:white">'+Object.keys(risks).map(k=>'<option '+(k===key?'selected':'')+'>'+k+'</option>').join('')+'</select><div id="risklist"></div>'}
  if(kind==='sources'){label='Sources and notes';v='<h2>'+E(d.title)+'</h2><p>'+E(d.cite)+'</p>'+links(keys)+'<section><h3>All references</h3>'+links(Object.keys(DATA.refs).filter(x=>!keys.includes(x)))+'</section><small>The thread illustration was generated for the cover. Diagrams reconstruct the cited algorithms and examples.</small>'}
  $('pt').textContent=label;$('details').innerHTML=v;$('pop').showModal();$('pop').scrollTop=0;
  if($('pick')){let update=()=>{let k=$('pick').value;
- let intro=k==='Relay R14'?'<h3>미공개 후속 실험 &nbsp; / &nbsp; Relay R14</h3><p>Verifiable KV Capacity Planning and Admission for Agent Workflows, 2026. 12. 26.</p><p>앞의 세 항목은 GPU 실측, 마지막은 이산사건 모의실험입니다. 46–49쪽의 R6와는 평가 기준이 다릅니다.</p>':k==='Relay'?'<button id="later" style="font-weight:bold;color:#8b2c39;text-decoration:underline">R14 후속 실험 보기 →</button>':'';
- $('risklist').innerHTML=intro+risks[k].map(([tag,l,h,c],q)=>'<section><b>'+pad(q+1)+' &nbsp; '+E(tag)+' &nbsp; / &nbsp; '+E(l)+'</b><p>'+E(h)+'</p><p style="color:#205c58">검증 &nbsp; '+E(c)+'</p></section>').join('');if($('later'))$('later').onclick=()=>{$('pick').value='Relay R14';update()};$('pop').scrollTop=0};$('pick').onchange=update;update()}
+ let intro=k==='Relay R14'?'<h3>Our unpublished study &nbsp; / &nbsp; Relay R14</h3><p>Verifiable KV Capacity Planning and Admission for Agent Workflows, 2026. 12. 26.</p><p>Our first three results are GPU measurements. The last is a discrete-event simulation. The metrics differ from those in our R6 study on slides 49–52.</p>':k==='Relay'?'<button id="later" style="font-weight:bold;color:#8b2c39;text-decoration:underline">R14 follow-up results →</button>':'';
+ $('risklist').innerHTML=intro+risks[k].map(([tag,l,h,c],q)=>'<section><b>'+pad(q+1)+' &nbsp; '+E(tag)+' &nbsp; / &nbsp; '+E(l)+'</b><p>'+E(h)+'</p><p style="color:#205c58">Proposed test &nbsp; '+E(c)+'</p></section>').join('');if($('later'))$('later').onclick=()=>{$('pick').value='Relay R14';update()};$('pop').scrollTop=0};$('pick').onchange=update;update()}
  if($('filter')){$('filter').oninput=e=>{for(let b of document.querySelectorAll('[data-goto]'))b.style.display=b.textContent.toLowerCase().includes(e.target.value.toLowerCase())?'block':'none'};for(let b of document.querySelectorAll('[data-goto]'))b.onclick=()=>go(+b.dataset.goto)}
 }
 async function full(){try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{reveal()}}

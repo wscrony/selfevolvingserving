@@ -1,55 +1,66 @@
-// A course is a set of chapters. Each scene has a title, state rows, timed Korean narration and a role.
-const TRACES={},OVER='전체 흐름',ENDING='남은 문제';
+// Input fields are [caption, unit, minimum, maximum, step, optional labels].
+const TRACES={},OVER='One request',ENDING='Open questions';
 const COURSE=[
- [OVER,0,2,'한 요청이 답으로 돌아오기까지','입력부터 검증까지'],
- ['Murakkab',1,11,'도구는 CPU와 GPU 중 어디에서 돌릴까?','작업과 장치 배치'],
- ['SymbioSys',1,14,'작업 순서와 모델을 어떻게 함께 고를까?','모델과 실행 계획'],
- ['CARTA',2,6,'다음 호출에서 어떤 기록을 지워도 될까?','문맥 압축과 캐시'],
- ['AgentServeSim',2,18,'도구를 기다리는 동안 캐시를 지킬 수 있을까?','복귀 시점과 축출'],
- ['OasisKV',2,34,'긴 문맥에서 어느 블록을 GPU로 가져올까?','블록 선택과 전송'],
- ['Tandem',2,38,'다시 들어온 요청 중 무엇을 먼저 실행할까?','캐시와 우선순위'],
- ['ShadowSched',3,23,'새 정책을 적용하기 전에 어떻게 시험할까?','운영 로그와 후보 검증'],
- ['RSI-Scale',3,26,'운영 도중 스케줄러를 어떻게 바꿀까?','코드 탐색과 정책 교체'],
- ['SKILL-DISCO',4,30,'도구 호출 하나로 어떤 작업을 묶을까?','반복 행동의 재사용'],
- ['Agent workloads',4,32,'CPU 코어 수만큼만 도구를 실행하면 될까?','도구와 CPU 경합'],
- ['Mosaic',4,33,'어떤 헤드가 과거 문맥을 다시 읽을까?','CPU와 GPU의 분담'],
- ['EvoRoute',4,36,'지난 답의 품질로 다음 모델을 고를 수 있을까?','모델 선택과 피드백'],
- ['SHADOWPREFILL',4,37,'다음 모델의 캐시를 언제 미리 만들까?','모델 전환과 사전 계산'],
- ['Unified AI Gateway',4,40,'모델과 캐시를 어디에 두는 게 좋을까?','모델과 캐시의 공동 선택'],
- [ENDING,5,41,'어떤 결과를 다시 실행해 확인해야 할까?','증거와 미해결 문제']
+ [OVER,0,2,'What happens while an agent waits?','Follow one request'],
+ ['Murakkab',1,11,'Which tool can move to the CPU?','Place tools on devices'],
+ ['SymbioSys',1,14,'Which steps need a larger model?','Choose a workflow'],
+ ['CARTA',2,6,'Which parts of a tool result can we drop?','Shorten a prompt'],
+ ['AgentServeSim',2,18,'Will the cache survive a tool call?','Replay a return'],
+ ['OasisKV',2,34,'Which blocks should reach the GPU?','Fetch selected blocks'],
+ ['Tandem',2,38,'Which returning task runs first?','Order waiting requests'],
+ ['ShadowSched',3,23,'How can we test a router on live traffic?','Test a routing rule'],
+ ['RSI-Scale',3,26,'Can we change the policy during service?','Replace scheduling code'],
+ ['SKILL-DISCO',4,30,'Can one call replace many browser actions?','Reuse a skill'],
+ ['Agent workloads',4,32,'How many tools should run at once?','Share CPU cores'],
+ ['Mosaic',4,33,'Which attention heads need older tokens?','Split attention across devices'],
+ ['EvoRoute',4,36,'How do past answers affect model choice?','Learn from outcomes'],
+ ['SHADOWPREFILL',4,37,'Can a second model prepare in advance?','Anticipate a model switch'],
+ ['Unified AI Gateway',4,40,'Where should a conversation resume?','Pick a model and a location'],
+ [ENDING,5,41,'Which parts of a run must we repeat?','Design a decisive experiment']
 ];
-const SECTIONS=['요청 한 건','실행 계획','캐시와 순서','정책 갱신','관련 연구','남은 문제'];
+const SECTIONS=['One request','Plan the work','Manage state','Revise the policy','Related work','Open questions'];
 const DEMO={
- p:['공간이 충분할 때','복귀 전에 축출','도구가 늦어질 때','미리 보호할 때'],
+ p:['Room to spare','Evict before return','Slower lookup','Longer protection'],
  v:[[4,2,0,1.2,7.1],[4,2,1,1.2,7.1],[4,3,1,1.2,7.1],[4,2,1,2,7.1]],
- fields:[['첫 호출 종료','초',3,6,.1],['도구 실행','초',1,4,.1],['5.5초에 공간 압박','',0,1,1,['없음','있음']],['보호 기간','초',.5,3,.1],['전체 마감','초',5,12,.1]],
- ref:'한 번의 공간 압박과 대체 가능한 다른 캐시를 가정한 설명용 예입니다. 첫 호출 중이거나 이미 복귀한 요청은 밀어내지 않습니다. 같은 시각이면 복귀부터 처리합니다. 보호 종료와 압박이 같을 때는 보호가 먼저 끝납니다.',
+ fields:[['First model call','s',3,6,.1],['Order lookup','s',1,4,.1],['Bob needs space at 5.5 s','',0,1,1,['No','Yes']],['Protection period','s',.5,3,.1],['End-to-end deadline','s',5,12,.1]],
+ ref:'This is a teaching example. Bob’s request can arrive at 5.5 seconds. Only idle state can be reclaimed. A return at that instant takes precedence. Protection ending at that instant no longer applies. Another cache can be used if A is protected.',
  run([t,d,p,l,b]){
  const end=+(t+l).toFixed(1),back=+(t+d).toFixed(1),lost=!!p&&end<=5.5&&back>5.5,ready=+(back+(lost?.3:0)).toFixed(1),finish=+(ready+1).toFixed(1);
- return {end,back,lost,ready,finish,bad:finish>b,out:fmt(finish)+'초 완료 · '+(finish>b?'마감 초과':'마감 내 정답'),why:'같은 답이라도 복구가 늦으면 마감을 놓칩니다.'}
+ return {end,back,lost,ready,finish,bad:finish>b,out:fmt(finish)+' s total · '+(finish>b?'Correct but late':'Correct and on time'),why:'The agent still finds the $20 mismatch. Rebuilding lost state adds 0.3 seconds and can make the same answer late.'}
  }};
 TRACES[OVER]=function([t,d,p,l,b],{end,back,lost,ready,finish,bad}){
- const cost=lost?'0.3초':'0초',sec=v=>fmt(v)+'초';
+ const sec=v=>fmt(v)+' s';
  return [
- ['의뢰부터 검증까지',[['사용자 요청','빈 목록의 평균을 0으로 처리'],['검증 조건','mean([]) = 0, mean([2,4]) = 3'],['서비스 목표',sec(b)+' 안에 두 테스트 통과']],'빈 목록을 넣으면 멈추는 평균 함수를 고쳐 달라는 요청이 왔습니다. 코드가 바뀌고 시험 결과가 돌아오는 과정을 따라가겠습니다. 마지막에는 답이 맞았는지와 시간을 지켰는지를 함께 봅니다.','input'],
- ['입력과 성공 기준',[['코드','return sum(xs) / len(xs)'],['입력','xs = [] → 0 / 0'],['기대 출력','오류 대신 숫자 0']],'모델에 전달하는 것은 오류 설명과 현재 코드, 그리고 두 가지 테스트입니다. 빈 목록에서는 분모가 0입니다. 그 경우만 고치고 일반 목록의 평균은 그대로 보존해야 합니다.','input'],
- ['첫 모델 호출',[['생성한 코드','if not xs: return 0'],['검증 요청','run_tests(patch)'],['모델 실행','0 → '+sec(t)]],'모델은 빈 목록을 먼저 검사하는 한 줄을 제안합니다. 답변을 바로 보내면 회귀 오류를 확인할 수 없습니다. '+sec(t)+'에 첫 호출이 끝나면 패치와 테스트 이름을 도구에 넘깁니다.','compute'],
- ['도구 호출과 대기',[['도구 입력','패치와 테스트 2개'],['실행 시간',sec(d)],['예정 복귀',sec(t)+' + '+sec(d)+' = '+sec(back)]],'테스트 중에는 이 요청이 모델을 쓰지 않습니다. 하지만 이전 토큰을 처리하며 만든 키와 값, 즉 KV 캐시는 GPU 메모리를 계속 차지합니다. 같은 도구라도 첫 호출이 늦어지면 복귀 시각도 밀립니다.','compute'],
- ['캐시 보호와 공간 회수',[['보호 기한',sec(t)+' + '+sec(l)+' = '+sec(end)],['공간 압박',p?'5.5초에 한 번':'없음'],['복귀 직전',lost?'접두부가 밀려남':'접두부가 남아 있음']],
- (!p?'공간이 충분합니다. 우선 보호 기간이 끝나더라도 그 순간 캐시를 지우지는 않습니다.':back<=5.5?'5.5초까지 이미 작업이 돌아왔습니다. 이 예에서는 복귀한 작업의 캐시를 유지합니다.':t>5.5?'공간이 필요한 순간에는 첫 호출을 아직 실행 중입니다. 실행 중인 항목은 회수 대상이 아닙니다.':lost?'5.5초에는 우선 보호가 끝났고 아직 테스트를 기다리고 있습니다. 다른 작업이 공간을 요구하므로 이 작업의 캐시를 회수합니다.':'5.5초에도 이 캐시는 보호 중입니다. 이 예에서는 다른 항목에서 공간을 가져옵니다.')+' 보호 기한과 실제 축출 시각을 구별해야 합니다.','decision'],
- ['테스트 결과로 재진입',[['도구 출력','빈 목록 0 · 일반 목록 3'],['다시 처리할 시간',cost],['다음 호출 준비',sec(back)+' + '+cost+' = '+sec(ready)]],
- '두 테스트가 모두 통과했습니다. '+(lost?'이전 문맥의 캐시를 잃었기 때문에 동일한 토큰을 다시 처리합니다. 이 예에서 그 시간은 0.3초입니다.':'저장해 둔 접두부를 읽고 새 테스트 결과만 이어 붙이면 됩니다. 추가 복구 시간은 없습니다.')+' 다음 모델 호출은 '+sec(ready)+'에 준비됩니다.','compute'],
- ['최종 응답과 판정',[['응답','빈 목록 수정 · 테스트 2건 통과'],['완료',sec(ready)+' + 1초 = '+sec(finish)],['판정',sec(b)+' 마감 · '+(bad?sec(finish-b)+' 초과':'성공')]],
- '최종 설명을 작성하는 데 1초를 더 썼습니다. '+sec(finish)+'에 정답을 돌려주었으므로 '+(bad?'답은 맞아도 마감 내 성공 건수에는 들어가지 않습니다.':'정답과 마감 두 조건을 모두 만족합니다.')+' 위의 조건을 바꾸면 코드가 같아도 완료 시각이 어떻게 달라지는지 알 수 있습니다.','output'],
- ['결정이 달라지는 세 곳',[['실행 전','작업 순서, 모델, 장치 선택'],['대기와 복귀','문맥 보존, 전송, 실행 순서'],['여러 작업 후','정책 시험과 교체']],
- '방금 본 요청을 세 부분으로 나눠 보겠습니다. 첫째는 실행할 모델과 장치를 고르는 일입니다. 둘째는 도구가 끝날 때까지 상태를 관리하는 일이고, 셋째는 누적 기록을 보고 정책 자체를 바꾸는 일입니다. 각 논문은 이 중 다른 지점을 다룹니다.','limit']
+ ['Why does a tool call matter?',[['Goal','Check invoice against order 42'],['Inputs','$120 invoice and an order ID'],['Success','Correct reply by '+sec(b)]],
+ 'Alice handles invoices. Before paying $120, she asks an AI assistant to check what the company agreed to pay. The assistant must look up the purchase order. Another user, Bob, may need the same server while it waits. Can that delay Alice’s answer?','input'],
+ ['What can Alice’s agent see?',[['User A','Alice, an accounts clerk'],['Invoice','$120, linked to order 42'],['Missing input','The approved order amount'],['Time limit',sec(b)+' from the initial request']],
+ 'An agent is a program that calls a model, uses tools and then calls the model again. Alice supplied the invoice. The approved amount is still in a database, so a model cannot yet say whether the two match.','input'],
+ ['The model asks for a record',[['Model input','Invoice and Alice’s question'],['Model output','Look up purchase order 42'],['Time on GPU','0 to '+sec(t)]],
+ 'A graphics processor, or GPU, runs the model. At '+fmt(t)+' seconds the model asks the agent to fetch order 42. That output is an instruction to a tool. Alice is still waiting for the answer.','compute'],
+ ['The server can serve Bob',[['Tool input','Order ID 42'],['Lookup time',sec(d)],['Return time',sec(t)+' + '+sec(d)+' = '+sec(back)]],
+ 'While the database looks up order 42, the GPU can work for Bob. It keeps Alice’s earlier calculations in memory, in a key–value or KV cache. We protect this cache for '+fmt(l)+' seconds so the model can reuse its work when the order arrives.','compute'],
+ ['Keep or evict Alice’s cache?',[['Protection ends',sec(t)+' + '+sec(l)+' = '+sec(end)],['Bob needs space',p?'At 5.5 s':'No'],['Alice’s cache',lost?'Evicted':'Still available']],
+ (!p?'Nobody needs the space. Alice’s cache can stay even after its protection expires.':back<=5.5?'Alice has already returned when Bob needs space. The server keeps her active state.':t>5.5?'Alice’s first call is still running when Bob arrives. Its active cache cannot be reclaimed.':lost?'At 5.5 seconds Alice is still waiting. Her protection has ended, so the server gives the memory to Bob.':'At 5.5 seconds Alice is still protected. We assume the server can reclaim a different cache for Bob.')+' Eviction frees memory. It does not erase the invoice from the agent’s records.','decision'],
+ ['The database returns $100',[['Tool output','Order 42 was approved for $100'],['Rebuild cost',lost?'0.3 s':'0 s'],['Model ready',sec(back)+(lost?' + 0.3 s':' + 0 s')+' = '+sec(ready)]],
+ 'Order 42 is for $100. '+(lost?'The model must process the original invoice again because Bob took the cache space. We assume this adds 0.3 seconds.':'The GPU still holds Alice’s state. It can reuse the earlier work and process just the new result.')+' The final call can proceed at '+fmt(ready)+' seconds.','compute'],
+ ['What does Alice receive?',[['Reply','Invoice exceeds order by $20'],['Total time',sec(ready)+' + 1 s = '+sec(finish)],['Deadline',sec(b)+' · '+(bad?'late by '+sec(finish-b):'met')]],
+ 'The model compares $120 with $100 and reports a $20 discrepancy. We allow one second for this last call. At '+fmt(finish)+' seconds the answer is correct '+(bad?'but arrives after the deadline.':'and meets the deadline.')+' This is why we time the whole task.','output'],
+ ['Where do the papers fit?',[['Before execution','Choose steps, models and devices'],['Between calls','Keep, move or rebuild state'],['Across requests','Test and update decisions']],
+ 'Alice’s request gives us three questions. Which model and device should handle each step? What should happen to cached state while a tool runs? When more logs arrive, should the server change the policy it uses?','limit']
  ]};
 TRACES[ENDING]=()=>[
- ['무엇이 기록에 남았나',[['기존 모델 A','패치 오류 → 테스트 실패 → 재시도'],['대체 모델 B','선택하지 않아 응답을 모름'],['비교할 출력','도구 경로 · 정답 · 총시간']],'첫 예시와 달리 첫 패치가 실패한 로그를 하나 보겠습니다. 기존 기록에는 A가 실패하고 재시도한 과정만 있습니다. 더 큰 모델 B로 바꿔도 똑같이 재시도한다고 두면, 새 모델이 할 수 있는 일을 미리 정해 버립니다.','input'],
- ['어떤 시간을 다시 계산하나',[['이전 호출','4초에 종료 + 도구 2초 = 6초'],['느려진 호출','7초에 종료 + 도구 2초 = 9초'],['조건','같은 호출과 같은 도구 시간']],'도구가 그대로라면 도구에 걸린 2초를 다시 쓸 수 있습니다. 모델의 종료 시각이 3초 늦어졌으므로 복귀는 9초입니다. 바뀐 시간에 맞춰 다른 요청과의 대기 순서와 캐시 상태도 다시 계산해야 합니다.','compute'],
- ['어떤 행동을 다시 실행하나',[['갈림길','모델, 입력 문맥, 도구 인자'],['경로 1','첫 패치 성공 → 재시도 없음'],['경로 2','추가 오류 → 테스트 한 번 더']],'모델이나 문맥이 달라져 다른 패치를 쓰면 이후 도구 호출도 달라질 수 있습니다. 같은 입력에서 후보 둘을 직접 실행하고, 재생으로 예측한 차이와 실제 재시도 수 및 정답 차이를 대조해야 합니다.','decision'],
- ['다른 사용자의 손해를 세자',[['새 요청','마감 내 정답 1건 증가'],['기존 요청','캐시 축출로 2건 감소'],['같은 도착 집단','1 − 2 = 전체 1건 감소']],'가상의 GPU 한 대에서 새 요청 하나를 빨리 처리해 성공했지만 두 사용자가 마감을 넘겼다고 합시다. 한 요청만 보면 이득이고, 도착한 사람 전체로 보면 한 건 손해입니다. 따라서 서로 영향을 주는 요청을 한 묶음으로 평가해야 합니다.','compute'],
- ['정책의 순위를 검증하자',[['현행 정책','예측 100 ms · 실제 100 ms'],['후보 정책','예측 95 ms · 실제 105 ms'],['추천 손실','105 − 100 = 5 ms']],'현행 지연을 완벽하게 맞히는 모형도 후보에서는 틀릴 수 있습니다. 추천한 후보만 실행하면 놓친 좋은 후보를 알 수 없습니다. 탈락한 후보의 일부도 임의로 골라 직접 비교하는 것이 대조 실험의 핵심입니다.','compute'],
- ['실험 결과를 읽는 기준',[['분모','거절까지 포함한 전체 도착 건수'],['분자','정답이며 마감도 지킨 작업 수'],['함께 볼 값','사용자별 p99 · 탐색 GPU 시간']],'연구마다 토큰 처리율, 첫 토큰 지연, GPU 수와 정답률을 서로 다르게 보고합니다. 공통 실험에서는 전체 도착 중 제때 맞힌 비율을 먼저 재고, 어느 사용자에게 손해가 집중되는지와 정책 탐색에 쓴 GPU 시간도 함께 보고합니다.','output'],
- ['다음 실험의 질문',[['고정할 것','입력 집단 · 장비 · 최초 상태'],['바꿀 것','한 번에 정책 한 가지'],['검증할 것','경로 변화와 후보 순위의 오차']],'끝까지 남는 질문은 어떤 구간까지 기존 로그로 비교하고, 어디부터 다시 실행해야 새 정책의 영향을 믿을 수 있는가입니다. 정답이 바뀌는 분기와 자원 경합을 나눠 측정하는 것이 다음 단계입니다. 각 논문별 검증안은 한계 메뉴에 있습니다.','limit']
+ ['What did the log capture?',[['Chosen model','Requested order 42'],['Alternative','Never tried on this invoice'],['Unknown','Which tool would it call?']],
+ 'Return to Alice’s invoice. The log records a lookup for order 42. A different model might pick the same record, ask for more detail or even read the wrong order ID. The old log cannot tell those outcomes apart.','input'],
+ ['Which times can we reuse?',[['Original call','Ends at 4 s + 2 s lookup = 6 s'],['Slower call','Ends at 7 s + 2 s lookup = 9 s'],['Assumption','Same lookup and duration']],
+ 'Suppose only the model’s speed changes. A two-second lookup that starts at seven seconds returns at nine. We can reuse its duration, but we must recompute the queue and cache state that Alice sees at her new return time.','compute'],
+ ['Which actions must run again?',[['Change','Model, prompt or tool arguments'],['Path A','Correct order, no retry'],['Path B','Wrong order, a second lookup']],
+ 'A different order ID can create a new tool path. Run both candidates on a sample of the same invoices and compare the predicted change with the observed retries, completion times and verified answers.','decision'],
+ ['Who else loses time?',[['New arrivals','One more timely answer'],['Existing users','Two fewer timely answers'],['Net change','1 − 2 = −1']],
+ 'Suppose admitting Bob helps him meet his deadline but displaces two other users. Counting only Bob suggests a benefit. Across all arrivals the server delivers one fewer timely answer. Compare users who share the resource as a group.','compute'],
+ ['Does the simulator rank correctly?',[['Current','Predicted and actual 100 ms'],['Candidate','Predicted 95 ms, actual 105 ms'],['Loss','105 − 100 = 5 ms']],
+ 'In this constructed example the simulator predicts the current policy perfectly but chooses a slower replacement. Test some rejected candidates at random as well. Otherwise we cannot see good policies the simulator discarded.','compute'],
+ ['What counts as success?',[['Denominator','All arrivals, including refusals'],['Numerator','Correct answers by the deadline'],['Also report','Group delays and search cost']],
+ 'A system can generate more tokens or show the first token faster without solving more tasks. Count timely correct answers over every arrival. Also report the 99th percentile of delays in each user group and the GPU time spent searching.','output'],
+ ['Design a fair test',[['Hold fixed','Initial state, arrivals, hardware'],['Change','One policy decision at a time'],['Measure','New paths and wrong rankings']],
+ 'The open question is where replay remains trustworthy. Separate the effect of changing the work an agent does from the effect of sharing memory. The Limits menu gives a concrete test for each paper.','limit']
 ];

@@ -1,358 +1,414 @@
-# 어떤 경우에 문제가 생기는가
+# Where can a serving decision go wrong?
 
-관측은 각 연구가 보고한 현상, 범위는 결론을 적용할 수 있는 조건, 가설은 직접 검증해야 할 예상이다. 각 표의 마지막 열은 후속 실험 제안이다. 같은 원인이 여러 연구에서 반복될 수 있다.
+An **Observed** entry reports a result under the conditions described. **Scope** identifies what the comparison can establish. A **Hypothesis** is a possible failure that needs a test. The last column proposes a way to check each claim. The same issue may affect several systems.
 
-관측 28건 · 범위 37건 · 가설 32건
+**Observed** 28 · **Scope** 37 · **Hypothesis** 32
 
-[슬라이드별 설명과 원문](evidence.md)
+[Watch the lecture](https://selfserving.streamlit.app/) · [Evidence and sources](evidence.md) · [Transcript](transcript.md)
 
-[CARTA](#method-1)  ·  [Murakkab](#method-2)  ·  [SymbioSys](#method-3)  ·  [AgentServeSim](#method-4)  ·  [ShadowSched](#method-5)  ·  [RSI-Scale](#method-6)  ·  [SKILL-DISCO](#method-7)  ·  [Agent workloads](#method-8)  ·  [Mosaic](#method-9)  ·  [OasisKV](#method-10)  ·  [EvoRoute](#method-11)  ·  [SHADOWPREFILL](#method-12)  ·  [Tandem](#method-13)  ·  [Unified AI Gateway](#method-14)  ·  [Open questions](#method-15)  ·  [Relay](#method-16)  ·  [NetGenie](#method-17)  ·  [LUMINA](#method-18)  ·  [OptiFlow](#method-19)  ·  [Tutel](#method-20)  ·  [SuperBench](#method-21)  ·  [ClickNP](#method-22)  ·  [KV-Direct](#method-23)  ·  [NetKernel](#method-24)  ·  [SmartSwitch](#method-25)  ·  [Forerunner](#method-26)  ·  [EpiCoder](#method-27)  ·  [Relay R14](#method-28)
+## Find a method
+
+[CARTA](#method-1) · [Murakkab](#method-2) · [SymbioSys](#method-3) · [AgentServeSim](#method-4) · [ShadowSched](#method-5) · [RSI-Scale](#method-6) · [SKILL-DISCO](#method-7) · [Agent workloads](#method-8) · [Mosaic](#method-9) · [OasisKV](#method-10) · [EvoRoute](#method-11) · [SHADOWPREFILL](#method-12) · [Tandem](#method-13) · [Unified AI Gateway](#method-14) · [Open questions](#method-15) · [Relay](#method-16) · [NetGenie](#method-17) · [LUMINA](#method-18) · [OptiFlow](#method-19) · [Tutel](#method-20) · [SuperBench](#method-21) · [ClickNP](#method-22) · [KV-Direct](#method-23) · [NetKernel](#method-24) · [SmartSwitch](#method-25) · [Forerunner](#method-26) · [EpiCoder](#method-27) · [Relay R14](#method-28)
 
 <a id="method-1"></a>
 
 ## CARTA
 
-슬라이드 6, 7, 8, 9, 10쪽 · [Shi et al., CARTA, arXiv 2612.14381v1](https://arxiv.org/abs/2612.14381v1)
+Slides [09](evidence.md#slide-9), [10](evidence.md#slide-10), [11](evidence.md#slide-11), [12](evidence.md#slide-12), [13](evidence.md#slide-13)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Shi et al., CARTA, arXiv 2612.14381v1](https://arxiv.org/abs/2612.14381v1)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 품질 하락 가능성 | §5.5에서 학습에 쓰지 않은 70개 분기의 해결률은 68.6%, 무압축은 72.9%였다. 차이의 95% 구간은 −13.0~+3.6%p다. | 허용 하락 폭을 먼저 정하고 과제 단위로 짝지어 비열등성을 검정한다. |
-| 관측 | 메모리에 따른 효과 차이 | §5.2에서 9B의 동일 엔진 Concur 대비 처리량 이득은 캐시 10.9 GiB에서 24%, 23.6 GiB에서 3%였다. | 동일한 도착 시각과 문제로 캐시 크기별 해결 건수와 GPU 시간을 잰다. |
-| 관측 | 복귀 시 재계산 | 표 2의 2개 시드에서는 4.51에서 5.78요청/초로 늘었지만 프롬프트 적중률 5% 미만으로 복귀한 비율도 0%에서 5.7%로 늘었다. | 도구 복귀 직후의 p99 지연과 마감 실패를 캐시 유무별로 집계한다. |
-| 관측 | 축출 순서의 순효과 | 부록 E.3의 시간 모형에서 기본 조건의 축출 순서만 바꾸면 LRU 대비 이득은 1.6%다. 도구 대기가 길면 단순 절감량 순서가 앞서기도 한다. | 동일 엔진에 같은 압축·입장 정책을 두고 세 가지 축출 순서를 GPU에서 비교한다. |
-| 관측 | 도구 재호출 증가 | 표 12의 27B 실험에서 무압축 대비 도구 호출 100회당 반복 호출이 4.7회 늘었다. 95% 구간은 +2.9~+6.6회다. | 반복 호출의 시간과 과금액을 문맥 절감분과 합산해 성공 건당 비용을 비교한다. |
-| 범위 | 분리된 성능·품질 실험 | §§5.2~5.5에서 처리량 재생은 후속 요청을 고정했다. 별도 품질 실험은 실제 KV 손실 시각 대신 표본 시점에 마스킹했다. | 마스킹한 문맥으로 도구 호출을 다시 생성하고 같은 실행에서 마감 내 성공을 측정한다. |
-| 범위 | 공유 블록과 계획의 차이 | §3.3과 §7에 따르면 복제된 분기가 결과를 공유하면 마스킹을 보류할 수 있다. 계획한 절감량과 실제 확보량이 달라진다. | 동일 접두부에서 갈라지는 분기 수를 늘려 입장 직전의 예약량과 실제 여유량을 대조한다. |
-| 범위 | 초 단위 도구 기록 | 부록 A에서 도구 시간 기록의 53%가 0초다. 짧은 대기 사이에 일어나는 축출과 재사용의 순서가 불확실하다. | 밀리초 단위로 다시 수집한 기록과 같은 기록을 초 단위로 줄인 결과를 비교한다. |
-| 가설 | 재조회 확률과 정보 가치 | 마지막 답에 필요한 한 줄이 과거 도구 결과에만 있으면, 다시 조회할 확률이 낮아도 가리는 순간 답이 달라질 수 있다. | 정답의 유일한 근거를 포함하는 출력을 표시하고 재조회율과 최종 오답률을 함께 본다. |
+| Observed | Quality loss remains plausible | In §5.5, 68.6% of 70 held-out branches were solved with compaction versus 72.9% without. The 95% interval for the difference spans −13.0 to +3.6 percentage points. | Set the acceptable loss in advance and run a paired noninferiority test by task. |
+| Observed | Cache capacity changes the gain | In §5.2 the 9B model gained 24% throughput over Concur on the same engine with a 10.9 GiB cache, but only 3% with 23.6 GiB. | Replay identical arrivals and problems at each capacity. Count solved tasks and GPU hours. |
+| Observed | Recomputation on return | Across two seeds in Table 2, throughput rose from 4.51 to 5.78 requests/s. Returns with less than 5% of the prompt cached also rose from 0% to 5.7%. | Report the 99th percentile of latency after tool return and deadline misses by cache status. |
+| Observed | Isolating eviction order | In the timing model of Appendix E.3, changing only the eviction order gained 1.6% over least recently used (LRU) eviction under default conditions. Ranking by savings alone sometimes won with long tool waits. | Compare all three orders on GPUs with a common engine, compaction rule and admission policy. |
+| Observed | Extra tool calls | The 27B experiment in Table 12 reported 4.7 more repeat calls per 100 tool calls than without compaction. The 95% interval was +2.9 to +6.6. | Include repeat lookup time and fees alongside context savings. Compare cost per successful task. |
+| Scope | Separate speed and quality tests | Sections 5.2–5.5 fixed subsequent requests during throughput replay. The quality test masked results at sampled points rather than at the actual loss of cached keys and values (KV). | Regenerate tool calls from the masked context and measure timely success in the same run. |
+| Scope | Shared blocks can prevent edits | Sections 3.3 and 7 describe how another branch that shares a result can delay masking. The predicted saving may never become free space. | Vary the number of branches sharing a prefix. Compare reserved and available memory just before admission. |
+| Scope | Coarse tool timestamps | Appendix A records 53% of tool durations as zero seconds. This obscures the order of eviction and reuse during short waits. | Capture a millisecond trace, round a copy to seconds and compare both replays. |
+| Hypothesis | Rarely requested evidence | One old tool result might hold the only line needed to answer correctly. Masking it can change the answer even if the agent rarely looks it up again. | Label outputs that contain unique evidence. Track repeat lookups and final errors together. |
 
 <a id="method-2"></a>
 
 ## Murakkab
 
-슬라이드 11, 12, 13쪽 · [Chaudhry et al., Murakkab, OSDI 2026](https://www.usenix.org/system/files/osdi26-chaudhry.pdf)
+Slides [14](evidence.md#slide-14), [15](evidence.md#slide-15), [16](evidence.md#slide-16)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Chaudhry et al., Murakkab, OSDI 2026](https://www.usenix.org/system/files/osdi26-chaudhry.pdf)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 도구별 병목 차이 | §4.6 그림 12에서 OmDet과 Whisper를 모두 CPU로 옮기면 GPU 4장으로 줄지만 30초를 넘는다. Whisper만 옮기면 5장으로 통과한다. | CPU 부하를 달리하며 두 도구의 대기 시간과 전체 작업의 임계 경로를 추적한다. |
-| 관측 | 공유 효과의 분모 | §4.3 표 2에서 개별 최적화는 GPU 1,164장, 공동 최적화는 912장이다. LangGraph의 2,568장과 비교하면 개별 최적화 효과도 섞인다. | 같은 지연·품질 달성 조건과 자동 증설 정책에서 자원 공유만 켜고 끈다. |
-| 범위 | 도착 기록의 대응 관계 | §4.3은 Azure 채팅과 코딩 요청의 도착 시각을 영상 질의와 코드 생성에 각각 대응시켰다. | 실제 영상 길이와 도착 시각의 관계를 보존한 기록을 무작위로 섞은 경우와 비교한다. |
-| 범위 | 긴 인스턴스 준비 시간 | §4.7은 준비 시간 20분을 가정한다. 기본 60분 재계획 사이에도 자동 증설과 조기 재계획이 가능하다. | 준비 시간과 부하 급증 길이를 독립적으로 바꾸고 예비 GPU 비용까지 포함한다. |
-| 범위 | 전이 실험의 범위 | §4.8의 Math-500과 MathEval은 같은 수학 영역이다. 도구 실행 방식이 달라졌을 때도 프로필이 맞는지는 별도 문제다. | 수학에서 만든 프로필을 검색·코딩 워크플로에 적용하고 재측정 후의 오차와 비교한다. |
-| 범위 | 세션별 KV 가치 | §3.3의 계획은 워크플로와 서비스 목표 단위다. 도착 순간 어떤 유휴 세션의 KV를 남길지는 직접 고르지 않는다. | 동일한 실행 계획과 자동 증설 조건에 복귀 시점별 KV 보존만 추가한다. |
-| 가설 | 평균 품질의 사각지대 | 쉬운 문제가 95개면 어려운 5개를 모두 틀려도 평균 정답률 95%를 달성할 수 있다. | 평균 품질 제약과 난이도별 최소 품질 제약에서 필요한 GPU 수를 비교한다. |
-| 가설 | 피크의 동시 발생 | 여러 워크플로가 같은 시간에 긴 입력을 받으면, 평소 여유 용량을 공유하던 GPU에서 대기열이 동시에 길어질 수 있다. | 총요청 수를 맞추고 피크 시점만 정렬하거나 분산해 마감 준수율을 비교한다. |
+| Observed | Different tools create different bottlenecks | Moving OmDet and Whisper to the CPU reduces demand to four GPUs but misses 30 s. Moving only Whisper meets the target with five GPUs (§4.6, Figure 12). | Vary CPU load and trace each tool’s wait and the workflow’s longest dependent path. |
+| Observed | Which baseline isolates sharing? | Separate optimization needs 1,164 GPUs and joint optimization 912 (§4.3, Table 2). Using LangGraph at 2,568 GPUs as the baseline also credits gains from separate optimization. | Toggle resource sharing alone while matching latency, quality and autoscaling. |
+| Scope | Mapping arrival traces | Section 4.3 maps Azure chat arrival times to video queries and coding arrivals to code generation. | Compare real video durations and arrival times with a shuffled version of the same trace. |
+| Scope | Slow instance startup | Section 4.7 assumes 20 minutes to start an instance. Autoscaling and early replanning can occur between the default hourly planning runs. | Vary startup time and burst duration independently. Include standby GPU costs. |
+| Scope | Transfer within one domain | Math-500 and MathEval in §4.8 both cover mathematics. A performance profile may change when tools run differently. | Apply the math profile to retrieval and coding workflows. Compare errors before and after profiling again. |
+| Scope | Session-specific cache value | Section 3.3 plans workflows against service targets. It does not directly choose which idle session keeps its KV at an arrival. | Hold the plan and autoscaling fixed. Add only retention decisions based on expected return time. |
+| Hypothesis | Average quality masks hard tasks | With 95 easy tasks out of 100, a system can achieve 95% accuracy while missing all five difficult tasks. | Compare GPU requirements under an average target and separate minimum targets by difficulty. |
+| Hypothesis | Coincident peaks | If several workflows receive long prompts together, queues may grow simultaneously on GPUs that usually share spare capacity. | Keep request counts constant. Align or stagger peaks and compare deadline attainment. |
 
 <a id="method-3"></a>
 
 ## SymbioSys
 
-슬라이드 14, 15, 16, 17쪽 · [Du et al., SymbioSys, arXiv 2612.32668v2](https://arxiv.org/abs/2612.32668v2)
+Slides [17](evidence.md#slide-17), [18](evidence.md#slide-18), [19](evidence.md#slide-19), [20](evidence.md#slide-20)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Du et al., SymbioSys, arXiv 2612.32668v2](https://arxiv.org/abs/2612.32668v2)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 구조 변경의 추가 이득 | 표 4의 중부하에서 모델과 추론 강도 등을 조정하면 품질 63%, 평균 33초다. 모든 변경을 허용하면 66%, 34초다. | 같은 품질에서 실행 시간을, 같은 시간에서 품질을 각각 비교한다. |
-| 관측 | 계획 생성 지연 | 표 A6의 중부하에서 계획 생성 자체에 평균 2.3초, p95 5.8초가 걸렸다. 전체 완료 시간에 이미 포함된 수치다. | 짧은 질의에서 미리 만든 계획 조회와 매번 새로 작성하는 방식을 비교한다. |
-| 관측 | 학습비 회수 조건 | 표 2에서 앱 6개에 로컬 호출 14,262회와 교사 호출 164회가 들었다. 42.3달러는 로컬 비용을 제외한 금액이다. | 로컬 GPU 시간과 재학습비를 더해 작업당 절약액으로 손익분기 건수를 구한다. |
-| 범위 | 품질 지표의 혼합 | 표 A9의 66.1%는 벤치마크 6개의 성공률·F1 등 서로 다른 지표를 평균한 값이다. | 벤치마크별 점수와 마감 내 검증 성공 건수를 각각 제시한다. |
-| 범위 | 시간 초과의 처리 | 표 A9에서는 900초 내에 끝나지 않은 작업을 품질 0, 완료 시간 900초로 처리한다. | 시간 초과율과 완료한 작업의 품질을 분리하고 제한 시간을 바꿔 순위를 확인한다. |
-| 범위 | 평균 품질 제약 | §§3.3~3.5에서 앱당 20개 학습 문제로 얻은 평균 품질을 기준으로 하락 폭을 제한한다. 새 요청별 보장은 없다. | 학습에서 뺀 문제 유형과 난이도별로 허용 하락 폭을 넘긴 비율을 잰다. |
-| 가설 | 상태 관측 지연 | 최근 60초 평균이 같은 두 서버도 한쪽은 막 과부하가 시작됐고 다른 쪽은 해소됐을 수 있다. | 같은 모델과 학습 예산에서 최근 부하 기울기와 실행 중 재계획을 하나씩 추가한다. |
-| 가설 | 다른 작업의 KV 손실 | 입력 길이와 모델 부하가 같아도 한 서버에는 곧 복귀하는 세션의 긴 접두부가 남아 있을 수 있다. | 복귀 예정 세션의 KV 손실 비용만 추가해 신규·기존 작업의 마감 내 성공을 따로 잰다. |
+| Observed | Benefit of changing the workflow | Under medium load in Table 4, adjusting models and reasoning effort yielded 63% quality in 33 s on average. Allowing all changes yielded 66% in 34 s. | Compare time at equal quality and quality at equal time. |
+| Observed | Planning delay | Under medium load in Table A6, plan generation itself took 2.3 s on average and 5.8 s at the 95th percentile. These times are already included in completion time. | For short queries, compare retrieving a stored plan with generating one each time. |
+| Observed | Recovering the cost of learning | Table 2 reports 14,262 local calls and 164 teacher calls for six applications. The $42.30 figure excludes local execution. | Add local GPU time and retraining expenses. Divide by savings per task to find the break-even workload. |
+| Scope | Mixed quality metrics | The 66.1% score in Table A9 averages different metrics, including success rate and F1, across six benchmarks. | Report each benchmark score and the number of verified successes before the deadline. |
+| Scope | Timeout accounting | Table A9 assigns zero quality and 900 s completion time to tasks unfinished after 900 s. | Separate timeout rates from quality on finished tasks. Check rankings at several time limits. |
+| Scope | Average quality constraint | Sections 3.3–3.5 limit losses relative to the mean over 20 training tasks per application. This provides no guarantee for each new request. | Measure how often losses exceed the margin by difficulty and held-out task type. |
+| Hypothesis | Delayed load observations | Two servers can share a 60-second average while one becomes overloaded and the other recovers. | With identical models and learning budgets, add recent load trends and mid-run replanning one at a time. |
+| Hypothesis | Losses for other sessions | Two servers with equal input lengths and load may differ because one retains a long prefix for an agent about to return. | Add only the cost of evicting returning sessions. Report timely successes for new and existing work separately. |
 
 <a id="method-4"></a>
 
 ## AgentServeSim
 
-슬라이드 18, 19, 20, 21, 22쪽 · [Rajib et al., AgentServeSim, arXiv 2606.09613v3](https://arxiv.org/abs/2606.09613v3)
+Slides [21](evidence.md#slide-21), [22](evidence.md#slide-22), [23](evidence.md#slide-23), [24](evidence.md#slide-24), [25](evidence.md#slide-25)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Rajib et al., AgentServeSim, arXiv 2606.09613v3](https://arxiv.org/abs/2606.09613v3)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 고정된 후속 작업량 | §3은 완료 시각에 도구 간격을 더해 다음 요청 시각을 다시 계산한다. 도구 간격 자체와 입출력 길이는 기록에서 가져온다. | 모델 교체 뒤 도구를 실제 호출해 다음 요청 길이와 단계 수가 유지되는지 확인한다. |
-| 범위 | 서버 선택 검증 | §5.1과 그림 2의 실측 대조 20조건은 모두 단일 인스턴스다. 다른 복제본으로 보낼 때의 캐시 손실은 검증하지 않았다. | 서버 두 대의 접두부 배치를 서로 바꾸고 동일 입력의 라우팅 결과를 대조한다. |
-| 관측 | 작은 후보 간 차이 | §5.3 표 2에서 보존 규칙 탐색 이득은 모의 평균 완료 시간의 0.5%다. 부록 F에서는 후보 48개 중 40개가 0.5% 이내에 모였다. | 상위 후보와 기준선을 같은 GPU에서 교차 실행해 차이의 신뢰구간과 순위 역전율을 구한다. |
-| 관측 | 순서와 보존의 상호작용 | 표 1에서 압력 기반 TTL은 FCFS와 조합하면 LRU보다 0.4% 느렸다. PLAS와 조합하면 공동 기준선인 LRU와 FCFS보다 5.0% 빨랐다. | 순서와 보존 규칙을 교차한 네 조합에 같은 탐색 예산을 쓴다. |
-| 관측 | 개별 작업 오차 | §5.1과 부록 B에서 RTX의 평균 완료 시간 오차는 최대 5.2%지만 개별 프로그램의 평균 절대 백분율 오차는 11.2%까지 나왔다. | 마감 직전 작업에서 실제 성공·실패를 모의 결과와 교차 집계한다. |
-| 관측 | 탐색 소요 시간 | §5.3에서 정책 후보 한 건을 평가하는 데 단일 CPU 코어로 중앙값 19분이 걸렸다. 두 축을 각각 50회 탐색했다. | 동일한 CPU 총시간과 병렬도에서 단순 매개변수 탐색이 먼저 찾는 해와 비교한다. |
-| 범위 | 보호와 상주의 차이 | 부록 F의 Listing 4는 KV 보호 플래그를 쓴다. 보호 시한이 지나도 메모리 압박이 없으면 KV가 남아 있을 수 있다. | 보호만 끝난 경우와 실제 축출된 경우를 분리해 우선순위와 재계산량을 기록한다. |
-| 가설 | 도구 간 경합 | 정책이 여러 CPU 집약적 도구의 시작을 한 시점에 모으면, 기존 기록의 짧은 도구 간격이 더는 맞지 않을 수 있다. | 도구 간격을 고정한 재생과 동일 코어 수에서 도구를 직접 실행한 결과를 비교한다. |
+| Scope | Fixed work after a call | Section 3 recomputes the next arrival from the completion time plus the tool gap. It reads that gap and input and output lengths from the trace. | Execute tools after switching models. Check whether next-call length and step count stay the same. |
+| Scope | Server selection remains untested | All 20 comparisons with live hardware in §5.1 and Figure 2 used one instance. They did not test cache losses when moving between replicas. | Swap cached prefixes between two servers. Compare routing outcomes on identical inputs. |
+| Observed | Narrow gaps between policies | In §5.3, Table 2, the search for a retention rule cut simulated mean job time 0.5%. In Appendix F, 40 of 48 candidates fell within a 0.5% band. | Alternate leading candidates and the baseline on the same GPU. Estimate paired confidence intervals and rank reversal rates. |
+| Observed | Ordering interacts with retention | Pressure-aware protection with first-come, first-served scheduling took 0.4% longer than LRU. Paired with least attained service first (PLAS), it took 5.0% less time than LRU with arrival order (Table 1). | Give each of the four combinations of scheduling and retention an equal search budget. |
+| Observed | Errors on individual jobs | On RTX, error in mean completion time reached 5.2%, while mean absolute percentage error across individual programs reached 11.2% (§5.1 and Appendix B). | For near-deadline jobs, cross-tabulate simulated and actual deadline outcomes. |
+| Observed | Policy search time | One evaluation took a median 19 minutes on one CPU core (§5.3). Each of two policy dimensions received 50 iterations. | Match total CPU time and parallelism. Compare the best solution found so far with simple parameter search. |
+| Scope | Protection and residence | Listing 4 in Appendix F reads a protection flag. KV may remain in memory after expiry when no other request needs space. | Distinguish expired entries from evicted ones. Log queue priority and recomputation for each group. |
+| Hypothesis | Contention between tools | A new policy can start many CPU-intensive tools together, invalidating the short tool gaps in the old trace. | Compare fixed-gap replay with actual tool execution at the same CPU core count. |
 
 <a id="method-5"></a>
 
 ## ShadowSched
 
-슬라이드 23, 24, 25쪽 · [Wang et al., ShadowSched, arXiv 2612.14428v1](https://arxiv.org/abs/2612.14428v1)
+Slides [26](evidence.md#slide-26), [27](evidence.md#slide-27), [28](evidence.md#slide-28)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Wang et al., ShadowSched, arXiv 2612.14428v1](https://arxiv.org/abs/2612.14428v1)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 급증 구간의 예측 오차 | §6.3 그림 21에서는 KV 저장 실패율 5~17%를 반영한 뒤에도 수요 급증 구간의 오차가 48%에 달했다. | 정상·포화·회복 구간을 분리해 대기열 길이와 첫 토큰 지연을 검증한다. |
-| 관측 | 코드 생성 결과의 검증 범위 | §6.2 그림 20의 추가 개선은 기존 조정 정책 대비 모의 평균 8%, p95 13%다. 실제로 배포한 정책과 다르다. | 같은 요청에서 조정 정책과 생성 코드를 소규모로 병행 배포해 평균과 p95를 맞춰 비교한다. |
-| 범위 | 후보 하나의 배포 결과 | 그림 17의 실측 평균 13%, p90 27% 개선은 Qwen-Plus short의 212개 조합 중 고른 한 후보에 해당한다. | 성능이 비슷한 후보 여러 개를 별도 기간과 모델에서 평가해 선택 오류를 잰다. |
-| 범위 | 평균 오차 통과 기준 | §4의 통과 기준은 6시간에 걸친 5분 단위 평균 첫 토큰 지연의 백분율 오차다. 짧은 꼬리 지연을 직접 제한하지 않는다. | 분 단위 p99와 긴 입력의 마감 초과율을 추가 통과 조건으로 시험한다. |
-| 범위 | 사람의 배포 판단 | §4와 그림 8에서 검증한 정책을 엔지니어에게 추천한다. 자동 배포와 자동 복구가 모두 검증된 것은 아니다. | 추천에서 적용까지 걸린 시간과 배포 보류 사유, 복구 시간을 기록한다. |
-| 범위 | 모델 변경의 영향 | §2의 주된 대상은 클러스터 안에서의 실행 서버 선택이다. 다른 모델의 응답과 도구 경로를 관측하는 설계는 별도로 필요하다. | 같은 모델의 복제본 이동과 모델 교체를 분리해 도구 호출 수와 최종 정답을 확인한다. |
-| 가설 | 현행 모형과 후보 순위 | 현행 실측과 예측이 모두 100 ms여도 후보 예측이 95 ms, 실측이 105 ms라면 순위가 뒤집힌다. | 현행 오차와 후보별 차이의 오차를 따로 보고, 우열이 불분명한 후보를 실측한다. |
-| 가설 | 고정 입력의 한계 | 첫 답이 늦어진 사용자가 재시도하거나 취소하면 다음 도착 자체가 달라진다. 같은 요청열을 복제하면 이 차이가 사라진다. | 고정 도착 재생과 응답 시각에 따라 다음 요청을 생성하는 부하 시험을 대조한다. |
+| Observed | Errors during bursts | In §6.3, Figure 21, error during a demand spike reached 48% even after accounting for 5–17% failed cache writes. | Check queue length and time to first token separately during normal traffic, saturation and recovery. |
+| Observed | Generated code tested in simulation | Figure 20 in §6.2 reports another 8% drop in simulated mean delay and 13% at the 95th percentile against the tuned policy. The deployed policy was different. | Run a small live comparison of the tuned policy and generated code with matched traffic. Report mean and 95th percentile. |
+| Scope | Live evidence for one candidate | The 13% mean and 27% 90th-percentile improvements in Figure 17 came from one candidate chosen from 212 settings on Qwen-Plus short. | Test multiple close candidates on other models and periods to estimate how often selection fails. |
+| Scope | An average error threshold | Section 4 checks percentage errors in five-minute mean time to first token over six hours. It places no direct bound on short spikes in tail latency. | Test additional thresholds for one-minute p99 latency and deadline misses on long inputs. |
+| Scope | Human deployment decisions | Section 4 and Figure 8 describe recommendations to engineers. Fully automated deployment and recovery remain unverified. | Log time from recommendation to rollout, reasons for deferral and recovery time. |
+| Scope | Model changes | Section 2 focuses on server selection within a cluster. Observing another model’s answers and tool path needs a separate design. | Distinguish replica moves from model switches. Measure tool calls and final correctness. |
+| Hypothesis | Current fit and candidate ranking | A perfect 100 ms prediction for the current policy can still give the wrong ordering if the candidate is predicted at 95 ms and takes 105 ms. | Report errors in the baseline and in each candidate difference separately. Measure close calls on hardware. |
+| Hypothesis | Fixed arrivals | Users may retry or cancel when an answer is late. Duplicating the same request stream removes this change in subsequent arrivals. | Compare fixed-arrival replay with a workload where reply times affect future requests. |
 
 <a id="method-6"></a>
 
 ## RSI-Scale
 
-슬라이드 26, 27, 28, 29쪽 · [Lan et al., RSI-Scale, arXiv 2612.40527v1](https://arxiv.org/abs/2612.40527v1)
+Slides [29](evidence.md#slide-29), [30](evidence.md#slide-30), [31](evidence.md#slide-31), [32](evidence.md#slide-32)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Lan et al., RSI-Scale, arXiv 2612.40527v1](https://arxiv.org/abs/2612.40527v1)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 비교군의 조기 중단 | §6.6 표 4에서 ThunderAgent는 674초에 중단됐다. 같은 15분 조건에서 끝까지 실행한 llm-d 대비 처리량 이득은 31.5%였다. | 공통 실행 구간의 처리량과 전체 구간의 가용성·실패율을 분리해 보고한다. |
-| 관측 | 역할 전환의 역전 사례 | §6.3 표 2의 전환비 2초 모의실험에서 처리량은 854.4토큰/초로 Evolving Infra의 862.0보다 낮았다. | 실제 역할 변경에 드는 시간과 KV 이동 비용을 재고 전환 빈도별 손익을 구한다. |
-| 관측 | 정책을 찾는 시간 | §6.5의 초기 탐색은 18~25분, 증분 갱신은 중앙값 12~40초다. 밀리초 단위 코드 전환은 이 과정의 일부다. | 부하 변화부터 새 정책의 이득이 탐색비를 회수할 때까지의 누적 비용을 잰다. |
-| 범위 | 처리량과 최종 정답 | §6.6의 처리량은 잘리지 않고 완료한 호출의 출력 토큰 수 기준이다. 긴 응답이 늘어도 이 지표가 커질 수 있다. | 같은 입력 집합에서 최종 검증을 통과한 작업 수와 사용자별 마감 준수율을 잰다. |
-| 범위 | 모델별 분기 변화 | §4.1은 호출 의존성과 입출력 길이를 보존한다. 모델이 바뀌어 추가 검색이나 재시도가 생기는 경우는 포착하지 않는다. | 모델을 바꾼 첫 호출부터 실제 출력을 사용해 후속 분기를 다시 실행한다. |
-| 범위 | 코드 변경의 기여도 | 부록 A 그림 19의 매개변수 조정 대비 11% 개선은 8노드의 KV 여유 조건이다. 표 4의 64노드 조건과 다르다. | 같은 64노드 환경과 탐색 예산에서 매개변수 조정과 코드 변경을 대조한다. |
-| 범위 | 클러스터와 제어 범위 | §7.2에서 고정 규모의 동종 클러스터를 다룬다. 엔진 내부의 KV 교체 규칙이나 커널을 직접 바꾸지 않는다. | 서로 다른 GPU와 복제본 추가·제거 조건에 걸쳐 엔진 내부 규칙의 효과를 따로 측정한다. |
-| 가설 | 긴 작업의 기아 | KV 압력이 높을 때 짧은 입력만 계속 받으면 처리량이 높아져도 긴 입력의 대기 시간이 끝없이 늘 수 있다. | 긴 입력을 일정 비율로 계속 넣고 대기 시간 가중치 유무에 따라 최장 대기와 거절률을 비교한다. |
+| Observed | Early baseline termination | ThunderAgent stopped at 674 s (§6.6, Table 4). Against llm-d, which completed the same 15-minute interval, the throughput gain was 31.5%. | Compare throughput over the shared interval and report availability and failure rates over the full period. |
+| Observed | Role-switch costs can reverse rankings | At a simulated switch cost of 2 s, throughput was 854.4 tokens/s versus 862.0 for Evolving Infra (§6.3, Table 2). | Measure role-switch duration and KV migration costs on hardware. Find the break-even switch frequency. |
+| Observed | Time to find a policy | Initial search took 18–25 minutes and incremental updates took a median 12–40 s (§6.5). The millisecond code switch accounts for only part of that work. | Track cumulative costs from a workload change until gains recover search expenses. |
+| Scope | Throughput and correct answers | Section 6.6 counts output tokens from calls that finish without truncation. Longer replies can also raise this metric. | For identical inputs, count tasks passing final verification and report deadline attainment per user. |
+| Scope | Changes to the call path | Section 4.1 preserves call dependencies and token lengths. It cannot capture extra searches or retries caused by a model change. | Execute the first changed model call and use its actual output to rerun later branches. |
+| Scope | Contribution of code changes | The 11% gain over parameter tuning in Appendix A, Figure 19, used eight nodes with ample cache. Table 4 used 64 nodes. | Compare parameter tuning and code changes on the same 64 nodes with equal search budgets. |
+| Scope | Cluster and control boundaries | Section 7.2 covers fixed-size homogeneous clusters. Policies do not directly change engine-level KV replacement or kernels. | Isolate engine policies on mixed GPUs and while adding or removing replicas. |
+| Hypothesis | Starvation of long tasks | Under cache pressure, admitting only short inputs may increase throughput while long requests wait indefinitely. | Keep a fixed share of long requests. Measure maximum waits and rejection rates with and without an age-based priority term. |
 
 <a id="method-7"></a>
 
 ## SKILL-DISCO
 
-슬라이드 30, 31쪽 · [Guo et al., SKILL-DISCO, Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.2260.pdf)
+Slides [33](evidence.md#slide-33), [34](evidence.md#slide-34)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Guo et al., SKILL-DISCO, Findings of EMNLP 2026](https://aclanthology.org/2026.findings-emnlp.2260.pdf)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 같은 사이트 안에서의 재사용 | WebArena의 앞 406개 과제로 스킬을 만들고 뒤 406개로 평가했다. 이 분할만으로는 사이트 개편 이후에도 같은 절차가 통하는지 알 수 없다. | 동일한 과제를 개편 전후 화면에서 실행해 새 스킬을 만들기 전의 성공률을 비교한다. |
-| 가설 | 버튼은 찾았지만 다른 일을 하는 경우 | ‘제출’ 버튼의 이름을 유지한 채 검토 단계가 추가되면 클릭은 성공해도 저장이 끝나지 않을 수 있다. | 식별자만 바뀐 화면과 검토 단계가 추가된 화면을 나눠 최종 저장 여부와 복구에 든 호출 수를 기록한다. |
+| Scope | Reuse on the same sites | The first 406 WebArena tasks supplied skills and the remaining 406 served for evaluation. This split cannot establish whether the same procedure works after a site redesign. | Repeat the same tasks before and after a redesign. Measure success before creating any new skills. |
+| Hypothesis | A familiar button with a new effect | A button can keep its Submit label while a new review step prevents the click from saving the result. | Compare screens with changed IDs against screens with an extra review step. Record final saves and recovery calls. |
 
 <a id="method-8"></a>
 
 ## Agent workloads
 
-슬라이드 32쪽 · [Choi et al., Not All AI Agents Are Equal, arXiv 2609.19947](https://arxiv.org/abs/2609.19947)
+Slide [35](evidence.md#slide-35)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Choi et al., Not All AI Agents Are Equal, arXiv 2609.19947](https://arxiv.org/abs/2609.19947)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 고정된 작업 구성 | 그림 6의 코어 재배정은 세 작업이 각각 초당 0.5건씩 들어오는 조건에서 평가했다. 작업 구성이 시간에 따라 달라질 때의 배정은 별도 문제다. | 총 도착률과 CPU 수를 고정하고 작업별 도착 비율을 주기적으로 바꿔 고정 배정과 재배정을 비교한다. |
-| 가설 | 외부 응답을 기다리는 동안의 빈 코어 | 도구의 대부분이 외부 응답을 기다리면 코어 수만큼만 실행하는 정책이 새 작업을 막아 CPU가 비어도 대기열이 늘 수 있다. | 동일한 CPU 연산에 외부 대기만 추가한다. 동시 실행 한도별로 CPU 유휴 시간과 도구 대기 시간의 99백분위를 잰다. |
+| Scope | Fixed traffic mixture | Figure 6 evaluates core reassignment with three workloads each arriving at 0.5 requests/s. The best allocation may differ under changing traffic. | Hold total arrivals and CPU cores constant. Periodically change the mix and compare fixed and adaptive allocation. |
+| Hypothesis | Idle cores during external waits | Limiting active tools to the core count can leave cores idle and queues growing when tools wait for external replies. | Add external waits to fixed amounts of CPU work. Measure idle time and the 99th percentile of tool waits at each concurrency limit. |
 
 <a id="method-9"></a>
 
 ## Mosaic
 
-슬라이드 33쪽 · [Yao et al., Mosaic, arXiv 2605.07719v3](https://arxiv.org/abs/2605.07719v3)
+Slide [36](evidence.md#slide-36)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Yao et al., Mosaic, arXiv 2605.07719v3](https://arxiv.org/abs/2605.07719v3)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 희소 연산 전용 CPU | 그림 7~8에서 인용한 단일 A100 조건은 희소 어텐션에 CPU 20코어를 배정한다. 같은 코어에서 에이전트 도구까지 실행하는 비용은 이 수치에 들어 있지 않다. | 전체 코어 수를 맞춘 뒤 도구와 어텐션이 코어를 공유할 때와 분리할 때의 토큰당 지연 및 도구 완료 시간을 잰다. |
-| 가설 | 검색과 도구 실행의 메모리 경합 | 긴 문맥을 읽는 시점에 도구도 대량의 데이터를 읽으면 코어를 분리해도 메모리 대역폭 경합으로 디코딩이 느려질 수 있다. | 같은 코어 배정에서 계산 위주 도구와 메모리 읽기 위주 도구를 번갈아 실행해 대역폭과 토큰 간 지연의 99백분위를 비교한다. |
+| Scope | Dedicated CPU cores for attention | The single-A100 case in Figures 7–8 assigns 20 CPU cores to sparse attention. Its timing excludes agent tools competing on those cores. | Hold total cores fixed. Compare per-token latency and tool completion time with shared and dedicated cores. |
+| Hypothesis | Memory bandwidth contention | If a tool reads a large dataset while attention reads a long context, memory bandwidth contention could slow decoding even on separate cores. | Keep the same core allocation. Alternate compute-heavy tools with memory-heavy ones and measure bandwidth and p99 inter-token gaps. |
 
 <a id="method-10"></a>
 
 ## OasisKV
 
-슬라이드 34, 35쪽 · [Xiao et al., OasisKV, arXiv 2608.08097v2](https://arxiv.org/abs/2608.08097v2)
+Slides [37](evidence.md#slide-37), [38](evidence.md#slide-38)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Xiao et al., OasisKV, arXiv 2608.08097v2](https://arxiv.org/abs/2608.08097v2)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 보유량과 교체량의 차이 | K는 GPU에 유지하는 블록 수다. 첫 적재 이후에는 한 단계에서 새로 가져올 블록 수를 기본적으로 예산의 5%로 제한한다. 예측한 블록이 모두 즉시 교체되지는 않는다. | K를 고정하고 교체 한도만 바꿔 실제로 들어온 블록 수와 전송 대기, 정답률을 함께 측정한다. |
-| 가설 | 근거가 갑자기 바뀌는 질문 | 연속된 두 답변이 문서의 서로 먼 구간을 참조하면 새 근거를 제때 가져오지 못해 두 번째 답변에서 오답이 늘 수 있다. | 같은 길이의 문서에서 연속 질문의 근거를 같은 구간과 다른 구간에 배치한다. 밀집 방식 대비 두 번째 답변의 정답률 차이를 비교한다. |
+| Scope | Retention and replacement differ | K counts blocks held on the GPU. After the initial load, the default cap replaces at most 5% of the budget in a step. Some predicted blocks can remain absent. | Keep K fixed and vary the replacement cap. Count admitted blocks, transfer stalls and correct answers. |
+| Hypothesis | Evidence moves abruptly | When two successive answers need distant parts of a document, blocks for the second answer may arrive too late. | Place evidence for successive questions in the same or different sections of equal-length documents. Compare second-answer accuracy with dense attention. |
 
 <a id="method-11"></a>
 
 ## EvoRoute
 
-슬라이드 36쪽 · [Zhang et al., EvoRoute, arXiv 2601.02695](https://arxiv.org/abs/2601.02695)
+Slide [39](evidence.md#slide-39)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Zhang et al., EvoRoute, arXiv 2601.02695](https://arxiv.org/abs/2601.02695)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 같은 초기 이력에서의 비교 | 표 3의 GAIA Level 1 실험에는 초기 경험을 비운 조건과 선택 규칙을 바꾼 조건이 함께 있다. 두 행 간 격차를 표집 방식 하나의 효과로 해석하기 어렵다. | 같은 초기 기록과 과제 순서에서 Thompson 표집과 탐욕적 선택만 바꾸고 여러 시드의 결과를 비교한다. |
-| 가설 | 과거의 강점이 사라진 모델 | 비슷한 과제에서 우세했던 모델의 성능이 갑자기 낮아지면 누적 이력 때문에 다른 모델로 옮겨 가는 데 시간이 걸릴 수 있다. | 중간에 한 모델의 버전을 교체한 뒤 전체 이력과 최근 이력을 쓰는 두 정책이 정답률을 회복하는 데 걸린 요청 수를 비교한다. |
+| Scope | Starting history matters | Table 3 on GAIA Level 1 includes runs that remove initial history and runs that change the selection rule. A difference between those two rows mixes the effects. | Match initial records and task order. Change only Thompson sampling versus greedy choice and repeat with multiple random seeds. |
+| Hypothesis | Past strengths can disappear | If a formerly reliable model degrades on familiar tasks, accumulated history may delay a switch to another model. | Change one model version midway. Compare requests to accuracy recovery under full and recent history. |
 
 <a id="method-12"></a>
 
 ## SHADOWPREFILL
 
-슬라이드 37쪽 · [Qiu et al., SHADOWPREFILL, arXiv 2611.13176](https://arxiv.org/abs/2611.13176)
+Slide [40](evidence.md#slide-40)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Qiu et al., SHADOWPREFILL, arXiv 2611.13176](https://arxiv.org/abs/2611.13176)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 전환한 호출과 전체 작업의 차이 | 표 5의 S7/Q72에서는 호출의 13%만 모델을 바꿨다. 전환한 호출의 첫 토큰 지연은 65.9% 줄었지만 작업당 모델 실행 시간은 거의 그대로였다. | 같은 경로를 재생해 전환과 비전환 호출의 대기, 프리필, 디코딩 시간을 나눠 합산한다. |
-| 가설 | 미리 채워 둔 캐시를 쓰기 전의 축출 | 다음 호출까지 도구 대기가 길고 다른 요청이 몰리면 미리 만든 KV가 사용 전에 밀려나 GPU 연산만 늘어날 수 있다. | 모델 전환 순서를 고정하고 도구 대기와 부하를 바꾼다. 미사용 축출 토큰, GPU 시간, 전체 완료 시간을 사전 계산을 끈 경우와 비교한다. |
+| Scope | Switch delay and total time differ | In Table 5 for S7/Q72, only 13% of calls switched models. Time to first token fell 65.9% on switches, but total model time per task barely changed. | Replay the same path. Sum queue, prompt-processing and generation times separately for switches and other calls. |
+| Hypothesis | Eviction before reuse | Long tool waits and competing requests may evict precomputed keys and values before use, consuming extra GPU work. | Fix the switch sequence. Vary tool duration and load. Compare unused evicted tokens, GPU time and completion time with precomputation off and on. |
 
 <a id="method-13"></a>
 
 ## Tandem
 
-슬라이드 38, 39쪽 · [Namboori et al., Tandem, arXiv 2612.14344](https://arxiv.org/abs/2612.14344)
+Slides [41](evidence.md#slide-41), [42](evidence.md#slide-42)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Namboori et al., Tandem, arXiv 2612.14344](https://arxiv.org/abs/2612.14344)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 실험 종료 시 미완료 작업 | 그림 9의 최장 완료 시간은 실험 중 끝난 프로그램에서 구한다. 종료 시점에도 대기 중인 프로그램은 나이를 따로 집계한다. | 같은 시점에 신규 도착을 멈추고 남은 프로그램까지 완료시켜 등급별 최장 완료 시간과 마감 초과율을 다시 계산한다. |
-| 가설 | 라우터와 워커가 보는 순위의 역전 | 프리미엄 가중치가 2이고 일반 작업에 300토큰이 남으면 경계는 600토큰이다. 두 곳의 미캐시 길이 추정값이 경계 양쪽에 있으면 서로 다른 순서를 예상한다. | 캐시 상태의 전달 지연만 늘리며 순위 불일치 비율과 등급별 완료 시간을 잰다. 두 추정값이 같은 쪽인 경우도 대조한다. |
+| Scope | Work still waiting at the end | Figure 9 calculates maximum completion time over programs that finished during the run. It tracks the age of unfinished programs separately. | Stop new arrivals at the same time, let the queue drain, then recompute maximum completion time and deadline misses by service class. |
+| Hypothesis | Router and worker rankings disagree | With premium weight 2 and 300 uncached standard tokens, the premium threshold is 600 tokens. Estimates on opposite sides imply different queue orders. | Increase only cache-report delay. Record disagreement rates and completion times by class. Include estimates on the same side of the threshold. |
 
 <a id="method-14"></a>
 
 ## Unified AI Gateway
 
-슬라이드 40쪽 · [Lu et al., Unified AI Gateway, arXiv 2609.06940](https://arxiv.org/abs/2609.06940)
+Slide [43](evidence.md#slide-43)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Lu et al., Unified AI Gateway, arXiv 2609.06940](https://arxiv.org/abs/2609.06940)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 분석 모형이 가정한 연결 조건 | 여덟 조건에서 추정한 첫 토큰 지연은 분석적 시뮬레이션 결과다. 실제 이동 중에 단말과 엣지 사이의 대역폭이 얼마나 자주 달라지는지는 이 결과로 알 수 없다. | 실제 연결에서 수집한 대역폭과 왕복 시간 기록으로 각 조건을 재생해 예측 지연과 관측 지연을 비교한다. |
-| 가설 | 전송 도중의 대역폭 급락 | 배정할 때는 원격 KV를 가져오는 편이 빨라도 전송 중 대역폭이 낮아지면 현지에서 다시 계산했을 때보다 늦게 첫 토큰이 나올 수 있다. | 같은 모델과 접두부에서 대역폭을 낮추는 시점을 바꾸고 KV 전송과 재계산의 첫 토큰 지연이 역전되는 조건을 찾는다. |
+| Scope | Connectivity assumptions | Time to first token across eight settings comes from analytical simulation. It does not reveal how often bandwidth between a moving device and an edge server varies. | Replay real bandwidth and round-trip traces for each setting. Compare predicted and observed delays. |
+| Hypothesis | Bandwidth falls mid-transfer | Fetching remote KV may initially look faster than local recomputation. Falling bandwidth during transfer can reverse the choice. | Hold the model and prefix fixed. Vary when bandwidth drops and find where fetching and recomputing exchange ranks for first-token delay. |
 
 <a id="method-15"></a>
 
 ## Open questions
 
-슬라이드 44, 45쪽 · [Microsoft Research Asia, 2027 joint research call, Topic 26](https://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%AC%EC%86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%A5%EC%9D%84-%EC%9C%84%ED%95%9C/?lang=ko) · [Rajib et al., AgentServeSim, arXiv 2606.09613v3](https://arxiv.org/abs/2606.09613v3) · [Wang et al., ShadowSched, arXiv 2612.14428v1](https://arxiv.org/abs/2612.14428v1) · [Lan et al., RSI-Scale, arXiv 2612.40527v1](https://arxiv.org/abs/2612.40527v1) · [Zhang et al., EvoRoute, arXiv 2601.02695](https://arxiv.org/abs/2601.02695) · [Lu et al., Unified AI Gateway, arXiv 2609.06940](https://arxiv.org/abs/2609.06940)
+Slides [47](evidence.md#slide-47), [48](evidence.md#slide-48)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Microsoft Research Asia, 2027 joint research call, Topic 26](https://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%AC%EC%86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%A5%EC%9D%84-%EC%9C%84%ED%95%9C/?lang=ko) · [Rajib et al., AgentServeSim, arXiv 2606.09613v3](https://arxiv.org/abs/2606.09613v3) · [Wang et al., ShadowSched, arXiv 2612.14428v1](https://arxiv.org/abs/2612.14428v1) · [Lan et al., RSI-Scale, arXiv 2612.40527v1](https://arxiv.org/abs/2612.40527v1) · [Zhang et al., EvoRoute, arXiv 2601.02695](https://arxiv.org/abs/2601.02695) · [Lu et al., Unified AI Gateway, arXiv 2609.06940](https://arxiv.org/abs/2609.06940)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 선택하지 않은 모델의 결과 | 기존 정책이 어려운 문제를 모두 대형 모델에 보냈다면 그 집단에서 소형 모델이 낼 답은 기록에 없다. | 안전한 표본에서 후보 모델을 무작위로 실행하고 관측하지 못한 구간은 별도 표시한다. |
-| 가설 | 결정 뒤 정보의 누출 | 모델 배정 후에 드러난 잘못된 도구 인자를 같은 배정의 입력으로 쓰면 재생 점수가 부풀려진다. | 관측 시각을 기록하고 각 결정 직전까지 공개된 신호로만 재생한다. |
-| 가설 | 늦거나 누락되는 정답 | 답이 빠른 작업만 갱신 시점에 채점되면 느리고 어려운 작업의 손실이 다음 정책에 반영되지 않을 수 있다. | 같은 도착 구간을 끝까지 추적해 마감 실패, 채점 대기, 취소를 구별한다. |
-| 가설 | 공유 GPU의 간섭 | 한 요청만 새 정책으로 바꾸면 배치와 KV 축출이 변해 기존 정책을 쓰는 이웃 요청의 성능까지 달라진다. | 서로 독립된 GPU 풀을 비교하거나 상태가 남지 않도록 구간을 나누고 집단 단위로 오차를 구한다. |
-| 가설 | 값싼 재생의 선택 편향 | 예측 순위가 높은 후보만 계속 GPU에서 검증하면 모형이 잘못 탈락시킨 후보를 발견할 기회가 없다. | 탈락 후보도 일부 무작위 검증해 우수 후보 누락률과 추가 비용을 공개한다. |
-| 가설 | 탐색 중 평가 자료 재사용 | 같은 실행 기록으로 규칙을 고치고 최종 점수도 매기면 후보 수가 늘수록 우연히 좋은 규칙이 선택될 수 있다. | 탐색·보정·최종 검증 구간을 시간순으로 분리하고 최종 검증 전에는 규칙을 고정한다. |
-| 가설 | 부하 변화와 성능 회귀 | 코딩 작업으로 보정한 규칙이 검색 위주의 부하로 바뀐 뒤에도 긴 도구 대기를 가정하면 불필요하게 KV를 비울 수 있다. | 부하 전환 직후의 손실과 회복 시간을 재고 이전 정책으로 복귀하는 조건을 미리 정한다. |
-| 가설 | 특정 사용자에게 집중되는 손실 | 전체 마감 내 정답이 늘어도 신규 작업이나 긴 문맥 사용자에게 오답과 시간 초과가 몰릴 수 있다. | 그룹별 허용 손실을 미리 정하고 전체 이득과 최악 그룹의 변화를 함께 검정한다. |
-| 가설 | 규칙 생성의 추가 가치 | 고정 수식의 가중치만 다시 맞추거나 한 단계 앞선 축출 피해를 계산해도 새 코드와 같은 결정을 내릴 수 있다. | 동일한 신호와 검증 예산에서 가중치 조정·단기 예측·코드 생성을 비교하고 탐색비를 차감한다. |
+| Hypothesis | Outcomes for unchosen models | If every hard task went to the large model, the log contains no small-model answers for that group. | Randomize candidate runs on a suitable sample. Flag parts of the workload with no observations. |
+| Hypothesis | Information from the future | Using an invalid tool argument discovered after model assignment to make that same assignment can inflate replay scores. | Timestamp observations. Replay each decision using only signals available immediately beforehand. |
+| Hypothesis | Late or missing labels | If only fast tasks have grades when the policy updates, failures on slow and difficult tasks may never influence its next version. | Track each arrival cohort through completion. Separate missed deadlines, pending grades and cancellations. |
+| Hypothesis | Interference on shared GPUs | Switching one request can change batches and cache eviction, affecting neighbors that remain on the old policy. | Compare independent GPU pools or use intervals with no state carryover. Estimate errors at the group level. |
+| Hypothesis | Selection bias in replay | Testing only high-ranked candidates on GPUs hides good candidates that the simulator rejected. | Randomly audit some rejected policies. Report missed winners and the added cost. |
+| Hypothesis | Reusing evaluation data | When the same trace guides edits and final scoring, a larger search can select a policy that performed well by chance. | Split search, calibration and final testing chronologically. Freeze the rule before final testing. |
+| Hypothesis | Regression after a workload change | A policy calibrated on coding tasks may expect long tool waits after traffic shifts to retrieval, causing unnecessary eviction. | Measure immediate losses and recovery time after a shift. Define rollback conditions in advance. |
+| Hypothesis | Losses concentrated on a few users | More timely correct answers overall can coexist with more errors or timeouts for newcomers or users with long contexts. | Set acceptable group losses in advance. Test the overall gain and the change in the worst affected group together. |
+| Hypothesis | Value of generating code | Retuning a fixed equation or estimating the next eviction cost may produce the same decisions as new code. | Match signals and evaluation budgets across weight tuning, short-term prediction and code generation. Deduct search costs. |
 
 <a id="method-16"></a>
 
 ## Relay
 
-슬라이드 46, 47, 48, 49쪽 · Relay R6, Which Returning Agent Should Keep Its Cache? Internal manuscript
+Slides [49](evidence.md#slide-49), [50](evidence.md#slide-50), [51](evidence.md#slide-51), [52](evidence.md#slide-52)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+Relay R6, Which Returning Agent Should Keep Its Cache? Internal manuscript
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 강한 기준선과의 차이 | R6 표 2의 새 180문제에서 마감 내 정답은 Relay 97건, Route first 100건이었다. 기존 작업 2건을 더 얻고 신규 작업 5건을 잃었다. | 동일한 추정기와 KV 할당기를 두고 모델과 보존 대상을 동시에 선택하는 효과만 비교한다. |
-| 관측 | 학습의 추가 효과 | R6 표 3의 별도 240문제에서 공동 결정은 126건, 순차 결정은 122건이다. 두 방식 모두 복귀 순서 학습을 꺼도 총점이 같다. | 학습이 실제 결정을 바꾼 경우만 표시하고 바뀐 결정의 순이득을 새 입력에서 검증한다. |
-| 관측 | 용량에 따른 결론 역전 | R6 §3.1의 60문제 대조에서 240블록일 때 두 기본 배정 모두 32건, 512블록에서는 대형 39건, 소형 33건이었다. 큰 풀은 나중에 실행했다. | 용량 조건을 교차 무작위화하고 실제 서비스에서 임계 용량 근처의 도착 비중을 측정한다. |
-| 관측 | 적중률과 마감의 불일치 | R6 §3의 대형 모델 기존 작업 96건에서 늦게 복귀하는 쪽을 보호하면 완전 적중은 48건에서 29건으로 줄고 마감 내 정답은 32건에서 50건으로 늘었다. | 실제 복귀 순서를 미리 아는 비교군과 배정 시 관측값만 쓰는 정책을 분리한다. |
-| 관측 | 평가 단위에 따른 순위 | R6 표 4의 연속 4턴에서 Relay는 65건, Route first는 67건을 맞췄지만 초당 마감 내 정답 수는 각각 2.32건과 2.29건이다. | 고정 요청 집합과 고정 시간 예산에서 각각 비교하고 대화 전체의 성공도 집계한다. |
-| 범위 | 피드백 하한의 적용 조건 | R6 §7 표 5에서 48개 집단의 기존 사용자 순이득이 양수인지 정확히 판정할 때, 다섯 비교의 최악 배치 기준 기대 쌍 질의 수는 41.94~48.00회다. | 같은 로그에서 정확 판정과 오류 확률을 정한 통계 판정을 나눠 실제 GPU 시간으로 환산한다. |
-| 범위 | 복제본 선택 누락 | R6 §§2·9의 두 모델은 각각 독립 GPU 한 장에서 실행된다. 같은 모델 안에서 서버 선택으로 축출을 피할 여지가 없다. | 모델당 복제본 두 개 이상에서 접두부·대기열을 모두 고려하는 라우터와 비교한다. |
-| 범위 | 구성한 부하와 마감 | R6 §§2·9는 기존 작업 4개와 신규 1개, 인위적인 복귀 시각, 배정 순간부터 잰 마감을 쓴다. 사용자 간 접두부 공유도 막았다. | 실제 도구 지연과 취소·공유를 허용한 연속 부하에서 최초 도착부터 마감을 잰다. |
+| Observed | Comparison with a strong baseline | In 180 fresh tasks in R6 Table 2, Relay delivered 97 timely correct answers versus 100 for Route first. It gained two existing jobs and lost five new ones. | Keep the estimator and KV allocator fixed. Isolate the effect of choosing a model and retention set together. |
+| Observed | Incremental value of learning | On a separate 240 tasks in R6 Table 3, joint decisions scored 126 and sequential decisions 122. Disabling return-order learning left both totals unchanged. | Identify decisions that learning actually changed. Verify their net gain on fresh inputs. |
+| Observed | Capacity changes the conclusion | In the 60-task comparison in R6 §3.1, both default routes scored 32 at 240 blocks. At 512 blocks, the large model scored 39 and the small model 33. The larger pool ran later. | Randomize capacity order in paired runs. Measure the share of production arrivals near the critical capacity. |
+| Observed | Hits and deadlines diverge | For 96 existing large-model jobs in R6 §3, protecting the later return reduced full hits from 48 to 29 and raised timely correct answers from 32 to 50. | Separate an oracle that knows return order from a policy using only signals available at assignment. |
+| Observed | Rankings depend on the unit | Over four consecutive turns in R6 Table 4, Relay answered 65 correctly and Route first 67. Their timely correct answers per second were 2.32 and 2.29 respectively. | Compare fixed request sets and fixed time budgets separately. Count successful full conversations too. |
+| Scope | Limits of the feedback bound | R6 §7, Table 5 asks whether existing users gain overall across 48 groups. For five exact comparisons, the worst arrangement requires 41.94–48.00 expected paired queries. | On the same log, compare exact decisions with a statistical test at a fixed error probability. Convert each cost to GPU time. |
+| Scope | No replica choice | In R6 §§2 and 9 each of two models runs on its own GPU. Routing among replicas of one model cannot avoid eviction in this setup. | Use at least two replicas per model and compare a router that considers both queues and prefix reuse. |
+| Scope | Constructed workload and deadlines | R6 §§2 and 9 use four existing jobs plus one arrival, artificial return times and deadlines starting at assignment. Users cannot share prefixes. | Start the clock at first arrival under continuous traffic with real tool delays, cancellations and sharing. |
 
 <a id="method-17"></a>
 
 ## NetGenie
 
-슬라이드 50쪽 · [Xiao et al., arXiv 2612.15033 (2026), Fig. 9a](https://arxiv.org/abs/2612.15033)
+Slide [53](evidence.md#slide-53)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Xiao et al., arXiv 2612.15033 (2026), Fig. 9a](https://arxiv.org/abs/2612.15033)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 상관관계가 바뀐 망 | 학습할 때 대역폭과 함께 움직인 신호가 새 망에서는 무관하면 비트레이트 선택이 나빠질 수 있다. | 과거 망에서 규칙을 고정하고 다른 망에서 재버퍼링 시간과 체감 품질을 잰다. |
+| Hypothesis | Changing network correlations | A signal that tracked bandwidth during training may lose predictive value on a different network and lead to poor bitrate choices. | Freeze the rule learned on the original network. Measure rebuffering and perceived quality on a different one. |
 
 <a id="method-18"></a>
 
 ## LUMINA
 
-슬라이드 51쪽 · [Zhang et al., arXiv 2603.05904v1 (2026), §§5.2–5.3, Tables 3–4](https://arxiv.org/html/2603.05904v1)
+Slide [54](evidence.md#slide-54)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Zhang et al., arXiv 2603.05904v1 (2026), §§5.2–5.3, Tables 3–4](https://arxiv.org/html/2603.05904v1)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 다른 입력 길이 | FP16과 텐서 병렬도 8에서 앞선 하드웨어가 더 긴 입력과 큰 배치에서 같은 순위를 유지할지는 별도로 검증해야 한다. | 후보를 고정한 뒤 길이와 배치를 바꾸고 독립적인 비용 모형으로 순위를 대조한다. |
+| Scope | Different input lengths | A hardware design that leads with FP16 and eight-way tensor parallelism may rank differently on longer inputs or larger batches. | Hold candidates fixed. Change length and batch size and check rankings with an independent cost model. |
 
 <a id="method-19"></a>
 
 ## OptiFlow
 
-슬라이드 52쪽 · [Long et al., APNet 2026, abstract](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/)
+Slide [55](evidence.md#slide-55)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Long et al., APNet 2026, abstract](https://www.microsoft.com/en-us/research/publication/optiflow-towards-llm-driven-optimization-of-collective-communication-algorithms/)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 탐색비를 회수하기 전의 구성 변경 | 토폴로지가 자주 바뀌면 통신 시간을 아껴도 매번 새 스케줄을 찾는 총비용이 더 클 수 있다. | 메시지 크기를 고정한 채 스케줄별 반복 횟수에 탐색 시간을 더하고 손익분기점을 계산한다. |
+| Hypothesis | Topology changes before payback | Frequent topology changes can make repeated scheduling searches cost more than the communication time saved. | Fix message size. Add search time to the cost of repeated executions and find the break-even repetition count. |
 
 <a id="method-20"></a>
 
 ## Tutel
 
-슬라이드 53쪽 · [Hwang et al., MLSys 2023, Fig. 1 and Table 7](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf)
+Slide [56](evidence.md#slide-56)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Hwang et al., MLSys 2023, Fig. 1 and Table 7](https://proceedings.mlsys.org/paper_files/paper/2023/file/5616d34cf8ff73942cfd5aa922842556-Paper-mlsys2023.pdf)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 층별 가속과 전체 가속 | 2,048개 A100의 5.75배는 한 MoE 층에서 관측한 수치다. 다른 층과 통신 비용을 포함한 전체 추론의 개선 폭을 정하지 않는다. | 같은 커널을 유지한 채 스케줄만 바꾸고 층별 시간과 처음부터 끝까지의 시간을 함께 잰다. |
+| Scope | Layer speed and full inference | The 5.75× gain on 2,048 A100 GPUs refers to one mixture-of-experts layer. It cannot establish the gain for the full model, including other layers and communication. | Keep kernels fixed and vary only scheduling. Measure both layer time and end-to-end time. |
 
 <a id="method-21"></a>
 
 ## SuperBench
 
-슬라이드 54쪽 · [Xiong et al., USENIX ATC 2024, Table 4 and Fig. 8](https://www.usenix.org/system/files/atc24-xiong.pdf)
+Slide [57](evidence.md#slide-57)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Xiong et al., USENIX ATC 2024, Table 4 and Fig. 8](https://www.usenix.org/system/files/atc24-xiong.pdf)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 드문 신규 장애 | 과거 위험이 낮은 장치에서 새로운 고장 유형이 나타나면 검사 항목을 줄이는 과정에서 탐지가 늦어질 수 있다. | 한 종류의 고장 기록을 학습에서 빼고 전체 검사와 선택 검사의 탐지 지연 및 검사 시간을 비교한다. |
+| Hypothesis | Rare new faults | Selecting fewer tests might delay detection when new fault types appear on devices historically considered low risk. | Hold out one fault type from training. Compare detection delay and testing time under selective and full testing. |
 
 <a id="method-22"></a>
 
 ## ClickNP
 
-슬라이드 55쪽 · [Li et al., SIGCOMM 2016, abstract](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/)
+Slide [58](evidence.md#slide-58)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Li et al., SIGCOMM 2016, abstract](https://www.microsoft.com/en-us/research/publication/clicknp-highly-flexible-high-performance-network-processing-reconfigurable-hardware/)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 규칙 변경이 잦은 서비스 | 고정된 처리 경로에서 선속도를 얻어도 규칙을 자주 갱신하면 재구성 대기 때문에 패킷 지연이 증가할 수 있다. | 패킷 크기와 도착률을 고정하고 갱신 주기를 바꾸며 손실과 지연의 99백분위를 잰다. |
+| Hypothesis | Frequent rule changes | A fixed path may process packets at line rate while frequent reconfiguration increases packet latency. | Fix packet size and arrival rate. Vary update frequency and measure packet loss and p99 latency. |
 
 <a id="method-23"></a>
 
 ## KV-Direct
 
-슬라이드 56쪽 · [Li et al., SOSP 2017, abstract](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/)
+Slide [59](evidence.md#slide-59)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Li et al., SOSP 2017, abstract](https://www.microsoft.com/en-us/research/publication/kv-direct-high-performance-memory-key-value-store-programmable-nic/)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 더 큰 KV 블록 | 일반 키·값 연산의 처리율은 LLM 캐시 복구 속도와 직접 대응하지 않는다. 호스트 메모리 접근과 PCIe 비용이 다르다. | PCIe 대역폭을 통제하고 블록 크기별 처리량과 복귀 지연의 99백분위를 비교한다. |
+| Scope | Larger cache blocks | General key-value operation rates do not directly predict language model cache recovery. Host memory accesses and PCIe transfer costs differ. | Control PCIe bandwidth. Compare throughput and p99 return latency by block size. |
 
 <a id="method-24"></a>
 
 ## NetKernel
 
-슬라이드 57쪽 · [Niu et al., USENIX ATC 2020, §6.1, Fig. 8](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
+Slide [60](evidence.md#slide-60)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Niu et al., USENIX ATC 2020, §6.1, Fig. 8](https://www.usenix.org/system/files/atc20-niu_0.pdf#page=11)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 겹치는 트래픽 피크 | 세 게이트웨이의 피크가 겹치면 코어를 공유해도 총피크가 줄지 않아 격리의 이점만 사라질 수 있다. | 재생하는 요청의 상대 위상을 바꾸며 같은 코어 수에서 공유 방식과 분리 방식의 대기 시간을 비교한다. |
+| Hypothesis | Traffic peaks coincide | When all three gateways peak together, sharing cores might leave peak demand unchanged while reducing isolation. | Shift traffic streams in time. Compare p99 latency with shared and isolated cores at the same core count. |
 
 <a id="method-25"></a>
 
 ## SmartSwitch
 
-슬라이드 58쪽 · [Wu et al., NSDI 2026, abstract](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng)
+Slide [61](evidence.md#slide-61)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Wu et al., NSDI 2026, abstract](https://www.usenix.org/conference/nsdi26/presentation/wu-shaofeng)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 가설 | 파이프라인이 다루지 못하는 요청 | 고정 경로 밖에서 별도 처리를 해야 하는 요청이 많으면 빠른 경로의 이득이 줄 수 있다. | 입력 부하는 유지한 채 예외 비율을 바꿔 예외 처리 지연과 전체 처리율을 함께 잰다. |
+| Hypothesis | Requests outside the pipeline | If many requests need handling outside the fixed pipeline, gains on the fast path may shrink. | Keep total load constant. Vary the exception rate and measure exception latency and aggregate throughput. |
 
 <a id="method-26"></a>
 
 ## Forerunner
 
-슬라이드 59쪽 · [Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+Slide [62](evidence.md#slide-62)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Guo et al., SOSP 2021, abstract](https://www.microsoft.com/en-us/research/publication/forerunner-constraint-based-speculative-transaction-execution-for-ethereum/)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 사전 실행의 재사용 조건 | 실제 상태가 미리 계산한 경로의 조건과 다르면 계산 결과를 재사용할 수 없다. 미리 본 거래와 전체 거래에서 가속비가 다르다. | 상태 변경 빈도별로 사전 실행 비용과 검사 비용을 포함한 총실행 시간을 집계한다. |
+| Scope | Conditions for reusing early work | An earlier execution cannot be reused if the final state violates its path conditions. Speedups differ for transactions seen early and for the entire set. | Vary the rate of state changes. Include early execution and validation costs in total execution time. |
 
 <a id="method-27"></a>
 
 ## EpiCoder
 
-슬라이드 60쪽 · [Wang et al., ICML 2025, Table 1](https://arxiv.org/html/2501.04694v3)
+Slide [63](evidence.md#slide-63)
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+[Wang et al., ICML 2025, Table 1](https://arxiv.org/html/2501.04694v3)
+
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 범위 | 생성 코드의 새로운 제약 | 일반 코드 평가의 성공률만으로는 처음 보는 메모리 한도를 지키거나 실패한 정책을 복구할 수 있는지 알기 어렵다. | 생성 토큰 예산을 고정한 뒤 숨겨 둔 메모리 제한과 복구 테스트에서 위반 횟수를 비교한다. |
+| Scope | Unseen constraints on generated code | General coding success says little about satisfying a new memory limit or recovering from a failed policy. | Match the generation token budget. Count violations on hidden memory and recovery tests. |
 
 <a id="method-28"></a>
 
 ## Relay R14
 
-*Verifiable KV Capacity Planning and Admission for Agent Workflows*, Relay R14, 2026년 12월 26일 미공개 연구 요약. 첫 세 행은 GPU 실측이고 마지막 행은 이산사건 모의실험이다. R6와 실험 조건 및 성공 판정이 다르다.
+*Verifiable KV Capacity Planning and Admission for Agent Workflows*, Relay R14, unpublished experimental summary dated December 26, 2026. The first three entries cover GPU measurements. The final entry uses discrete-event simulation. R6 and R14 have different workloads and success criteria.
 
-| 분류 | 쟁점 | 관측 결과 또는 예상 조건 | 어떻게 검증할까 |
+| Evidence | Issue | Finding or possible failure | Proposed test |
 | --- | --- | --- | --- |
-| 관측 | 읽기와 쓰기의 간섭 | §8.1 그림 4. A40 한 대에서 Qwen2.5-7B-Instruct와 vLLM으로 합성 토큰을 처리했다. 6,144토큰에 해당하는 336 MiB를 읽는 CUDA 이벤트 시간은 단독 17.845 ms, 쓰기와 경합할 때 31.927 ms였다. 계산까지 포함한 직렬 실행은 68.786 ms, 중첩 실행은 39.777 ms였다. | 읽기와 쓰기의 비율과 블록 크기를 바꾸며 단독 대역폭으로 예측한 시간과 실제 완료 시간을 비교한다. |
-| 관측 | 전송 예약과 완료 시점 | §8.2. 같은 읽기 계획을 짝지은 75회 합계는 전송 시점을 바꾸자 53.210초에서 44.101초로 17.1% 줄었다. 호출당 복사 두 건을 초과해야 하는 9회 중 제한을 풀고 스텝 직후 미완료 복사를 확인한 경우는 2회였다. | 호스트 코드 실행 도중 끝난 복사도 타임스탬프로 추적한다. 예약이 부족했던 횟수와 실제 마감을 놓친 횟수를 분리한다. |
-| 관측 | GPU에서 두 턴을 통과한 건수 | §8.4 그림 5. 36개 요청군에 각각 6건을 넣고 두 번 실행했다. 두 턴 모두 준비 마감과 출력 토큰 일치를 요구하고 거절도 실패로 셌다. 2차 탐색적 비교에서 Open 198/432, OLS 300/432, Fit 312/432였다. 공개 길이를 투영한 부분에서는 Fit 258/324, OLS 252/324로 차이가 1.85%p였다. | 반복 실행을 독립 표본으로 간주하지 않고 요청군별로 짝짓는다. 실제 도구 호출과 최종 답의 정답 여부도 따로 채점한다. |
-| 관측 | 꼬리 대기와 마감 내 완료 수 | §9 표 3. TraceBench 순차 세션 간격을 1/8로 줄이고 단독 시간의 1.1배를 마감으로 둔 이산사건 모의실험이다. Tokens 2K는 3,949건을 받아 3,844/5,000건을 제때 끝냈다. Pair는 3,230건을 받아 3,219/5,000건을 끝냈다. 수락 후 복귀 대기 p99는 0.613초에서 0.259초로 짧아졌지만 마감 내 완료는 625건 줄었다. 원래 간격에서는 전부 받아도 5,000건이 모두 제때 끝났다. | 도착 간격을 바꾸며 수락한 집단과 도착한 전체 집단을 따로 집계한다. 거절률, 복귀 대기 p99, 마감 내 완료 수를 같이 그린다. |
+| Observed | Reads competing with writes | In §8.1, Figure 4, one A40 ran Qwen2.5-7B-Instruct with vLLM and synthetic tokens. A 336 MiB read for 6,144 tokens took 17.845 ms alone and 31.927 ms with competing writes by CUDA event timing. Including compute took 68.786 ms serially and 39.777 ms with overlap. | Vary the read/write ratio and block size. Compare times predicted from isolated bandwidth with actual completion. |
+| Observed | Transfer reservations and actual completion | In §8.2, rescheduling the same reads reduced total time across 75 paired trials from 53.210 to 44.101 s, down 17.1%. Nine trials needed more than two copy reservations per call. With the cap lifted, only two showed incomplete copies immediately after the step. | Timestamp copies that finish during host work. Separate insufficient reservations from actual deadline misses. |
+| Observed | Two-turn GPU trials | In §8.4, Figure 5, 36 groups of six requests ran twice. Both turns had to meet readiness deadlines and match output tokens. Rejections counted as failures. The second exploratory comparison gave Open 198/432, OLS 300/432 and Fit 312/432. For groups based on public lengths, Fit scored 258/324 and OLS 252/324, a gap of 1.85 percentage points. | Pair by request group rather than treating repeats as independent. Grade real tool calls and final answers separately. |
+| Observed | Tail waits and timely completions | The TraceBench discrete-event simulation in §9, Table 3 used one eighth of the recorded gaps and deadlines of 1.1 times isolated runtime. Tokens 2K admitted 3,949 and finished 3,844 of 5,000 on time. Pair admitted 3,230 and finished 3,219 on time. The 99th percentile of return waits after admission fell from 0.613 to 0.259 s, but 625 fewer jobs met deadlines. At original gaps, all 5,000 finished on time with full admission. | Vary arrival gaps. Report admitted and all arriving jobs separately. Plot rejections, p99 return waits and timely completions together. |

@@ -1,114 +1,46 @@
 # Self-Evolving Scheduling for Agentic AI
 
-MSRA 연구 주제 26　·　한국어 자막 강의　·　2026년 12월 26일
+**[Watch the interactive lecture](https://selfserving.streamlit.app/)** · [Download the offline HTML](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html) · [Reference slides (PDF)](MSRA26.pdf)
 
-**[Streamlit에서 재생](https://selfserving.streamlit.app/)**　·　[오프라인 발표 파일](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)　·　[전체 대본](transcript.md)　·　[본문 자막](lecture.ko.srt)　·　[부록 자막](appendix.ko.srt)
+Alice asks an agent to check a $120 invoice against purchase order 42. The database returns an approved amount of $100. The agent correctly identifies a $20 discrepancy in two runs. Why does only one reply arrive by the 7.1-second deadline?
 
-빈 목록의 평균을 구하다가 오류가 났다. 코드를 고친 뒤 테스트 두 건이 통과했다. 정답은 같은데, 왜 한 사용자는 제때 답을 받고 다른 사용자는 마감을 놓쳤을까?
+## Follow one request
 
-첫 화면에서 **강의 재생**을 누르면 요청의 입력, 모델 호출, 도구 실행, 캐시 회수, 복귀, 최종 응답을 따라간다. 그 뒤 각 논문이 어느 결정을 맡는지, 무엇을 입력으로 받고 어떤 중간 상태를 바꾸는지 계산한다. 끝에서는 정책의 효과를 검증하려면 무엇을 다시 실행해야 하는지 살펴본다.
+1. Start with **Room to spare**. The first model call finishes at 4 seconds. The database lookup takes 2 seconds. While the agent waits, the GPU retains its attention keys and values (KV). The final reply takes another second and arrives at **7.0 seconds**.
+2. Choose **Evict before return**. Protection expires at 5.2 seconds. Bob needs memory at 5.5 seconds, so the server reclaims Alice’s cached state. Rebuilding it adds 0.3 seconds. Alice now receives the same answer at **7.3 seconds**.
+3. Try **Longer protection**. Alice keeps her state because the example assumes another cache can be reclaimed. Whose work might that delay?
 
-본문은 기본 1배속으로 약 43분이다. 부록은 약 15분이며 본문을 마친 뒤 별도로 선택할 수 있다. 본문 151개 장면과 부록 54개 장면에 한국어 대본을 넣었다. 음성 없이 화면과 자막을 재생한다. 시간 막대에서 바로 이동하거나 대본에서 문장을 고를 수 있다. 입력을 바꾸면 대본과 재생 시간도 달라진다. 저장소의 SRT 파일은 기본 입력 기준이며 **대본 → 자막 저장**에서 현재 입력에 맞춘 SRT를 받을 수 있다.
+These timings are teaching assumptions. The numerical examples implement selected decisions from the papers. They do not run the full models or reproduce a GPU deployment.
 
-![같은 패치가 캐시 회수로 마감을 놓치는 과정과 AgentServeSim 비교](preview.gif)
+## Find the decision you want to study
 
-## 전체 흐름에서 논문별 결정으로
+Open **Layer map** in the top bar. Read down a system’s column to see what it controls across the workflow, routing, model execution, memory and hardware. Read across a row to compare methods that act on the same part of the service.
 
-| 장 | 다루는 질문 | 관련 연구 |
-| --- | --- | --- |
-| 01 요청 한 건 | 패치가 준비된 뒤 응답이 돌아올 때까지 무엇이 일어나는가 | 도구 대기와 복귀 계산 |
-| 02 실행 계획 | 어느 모델과 장치가 각 단계를 실행하는가 | Murakkab, SymbioSys |
-| 03 캐시와 순서 | 무엇을 압축하고 보존하고 다시 가져오는가 | CARTA, AgentServeSim, OasisKV, Tandem |
-| 04 정책 갱신 | 기존 실행 기록으로 새 정책을 어떻게 시험하는가 | ShadowSched, RSI-Scale |
-| 05 관련 연구 | 스킬과 CPU, 모델 전환, 네트워크의 영향은 무엇인가 | SKILL-DISCO, Agent workloads, Mosaic, EvoRoute, SHADOWPREFILL, Unified AI Gateway |
-| 06 남은 문제 | 어떤 구간을 재생하고 어디서 다시 실행해야 하는가 | 반례와 후속 실험 설계 |
-| 07 부록 | 관찰한 현상이 다른 조건에서도 유지되는가 | Relay R6·R14 요약과 배경 연구 11편 |
-
-## 1분 안에 확인하는 실패 사례
-
-1. 첫 화면에서 **캐시 확인**을 누른다. 모델이 4초에 테스트를 시작하고 6초에 복귀한다. 우선 보호는 5.2초에 끝나지만 여유 공간이 있으면 캐시는 남는다.
-2. **복귀 전에 축출**을 고른다. 5.5초에 다른 요청이 공간을 요구하고, 돌아온 요청은 0.3초 동안 캐시를 다시 계산한다. 최종 응답은 7초에서 7.3초로 늦어져 7.1초 마감을 넘긴다.
-3. **미리 보호할 때**로 바꾸고 **최종 응답과 판정**을 누른다. 이번에는 다른 캐시를 회수할 수 있다고 가정한다. 이웃 작업의 손익은 별도 검증이 필요하다.
-4. **강의 목차 → AgentServeSim**에서 같은 현상을 논문의 보호 시간 계산식부터 살펴본다. **입력 조절**은 수치 재계산, **조건 비교**는 기본 사례별 출력, **한계와 검증**은 관측 근거와 후속 실험을 보여 준다.
-
-도입부와 여덟 연구의 핵심 규칙을 수치로 바꿀 수 있다. 공통 예제 4개와 논문별 사례 28개 중 하나를 고르거나 개별 값을 조절한다. 한 주제가 끝날 때 나오는 **고정 대조 예제**는 입력 한 가지를 바꾼 두 경우를 비교한다. 나머지 연구는 정해진 예시를 단계별로 재구성했다. 실제 학습이나 GPU 서버를 실행하는 도구가 아니다.
-
-## 자막 강의 조작
-
-| 키 | 기능 |
+| Question | Where to look |
 | --- | --- |
-| Space 또는 P | 재생과 일시정지 |
-| ← · → | 이전 단계와 다음 단계 |
-| ↑ · ↓ | 이전 주제와 다음 주제 |
-| O · N | 강의 목차와 시간별 대본 |
-| X · L · S | 입력 조절, 한계와 검증, 출처 |
-| V · F · R | 근거 슬라이드, 전체 화면, 해당 주제 처음 |
-| Home · End | 전체 흐름과 본문 결론 |
+| Which model, workflow and device should handle each step? | Murakkab and SymbioSys |
+| What can wait, move or be recomputed while a tool runs? | CARTA, AgentServeSim, OasisKV and Tandem |
+| When can a simulator guide a live policy change? | ShadowSched and RSI-Scale |
+| How do skills, CPU use, attention, model switches and network conditions change the answer? | SKILL-DISCO, Agent workloads, Mosaic, EvoRoute, SHADOWPREFILL and Unified AI Gateway |
+| Which claims still need a live test? | [Evidence by slide](evidence.md) · [Limitations and proposed tests](limitations.md) |
 
-**근거 슬라이드**로 이동하면 논문의 원문 위치와 실험 표가 있는 60장짜리 참고 자료가 열린다. 메뉴에서 **강의로 돌아가기**를 선택하면 해당 주제의 자막 강의로 복귀한다. [PDF](MSRA26.pdf)는 이 참고 자료의 최종 화면이다. [근거 해설](evidence.md)과 [한계·대조 실험](limitations.md)은 별도로 검색할 수 있다.
+The opening example and eight methods have adjustable inputs. Follow each decision from the request through the intermediate calculations to the output. The appendix covers unpublished Relay experiments and eleven background papers.
 
+## Playback and captions
 
-## 선택이 뒤집히는 조건
+The English captions advance with the animations. Press **Space** to play or pause, **← / →** to step through a calculation, **↑ / ↓** to change topics and **N** to open the transcript. Use **X** for inputs, **L** for limitations and **V** for the supporting slides.
 
-| 방법과 쪽수 | 바꿀 조건 | 화면에서 확인할 결과 |
-| --- | --- | --- |
-| CARTA · 6–10 | 재조회 확률 10% → 30% | 800토큰 절감과 기대 비용의 관계가 바뀐다. 근거를 잃어도 다시 요청하지 않는 경우도 확인한다. |
-| Murakkab · 11–13 | CPU 음성 처리 14초 → 26초 | 30초 마감에서 필요한 GPU가 5장 → 6장이 된다. 한도를 낮추면 해가 없어질 수 있다. |
-| SymbioSys · 14–17 | 조기 종료 손실 0점 → 5점 | 가장 빠른 계획이 39점 미만으로 내려가면 다른 계획이 선택된다. |
-| AgentServeSim · 18–22 | 복귀 시각, 5.5초의 공간 압박 | 보호 만료 시각이 같아도 재계산 여부가 달라진다. |
-| ShadowSched · 23–25 | 후보의 누락 비용 0 → 10 ms | 95 ms로 예측한 후보가 105 ms가 되면 현행 100 ms 쪽이 더 빠르다. |
-| RSI-Scale · 26–29 | 입력 순서별 처리율과 정답 수 | 한 순서의 성능 하락으로 후보가 탈락한다. 두 순서가 모두 빨라도 정답은 줄 수 있다. |
-| OasisKV · 34–35 | 최소 평균 점수 71 → 76 → 77 | 보고된 네 설정 중 처리율이 가장 높은 통과 설정이 K=64 → K=192 → 없음으로 바뀐다. |
-| Tandem · 38–39 | A의 미캐시 토큰 800 → 600 → 400 | 가중치 2인 A와 300토큰인 B의 우선순위가 B 우선 → 동점 → A 우선으로 바뀐다. |
+[Transcript](transcript.md) · [Lecture captions](lecture.en.srt) · [Appendix captions](appendix.en.srt)
 
-실험 8개와 기본 사례 28개는 논문에 나온 규칙, 일부 표의 수치, 명시한 가정을 이용한 교육용 계산이다. 예제에서 바꾼 가상 시간과 품질은 각 논문의 GPU 실측값과 구분했다. 각 연구의 전체 코드, 학습 과정과 GPU 클러스터를 재실행한 결과로 해석할 수 없다. 나머지 연구는 순차 도식과 표로 동작 과정을 제시한다.
+The downloadable captions use the default inputs. Changing a scenario can change the explanations and their timing. To use the offline lecture, download the single HTML file and open it in a browser.
 
-## 논문에서 확인된 것과 남은 문제
+## Run locally
 
-- 1–5쪽에서 모델 선택, 도구 실행, 요청 복귀, 메모리 점유가 어떻게 이어지는지 설명한다.
-- 6–29쪽은 핵심 연구 6편, 30–40쪽은 스킬·CPU·캐시·라우팅 관련 연구 8편을 다룬다.
-- 41–45쪽에서는 기존 경로를 재생해도 되는 조건, 누락된 후보 결과, 공유 자원 간섭, 동일한 예산에서 비교할 방법을 정리한다.
-- 부록 46–49쪽은 미공개 Relay R6 실험 요약이다. 해당 화면의 **R14 후속 실험**에서 [GPU 실측과 TraceBench 모의실험](limitations.md#method-28)을 볼 수 있다. R6와 R14는 평가 조건과 성공 기준이 다르다. 50–60쪽은 배경 논문 11편이다.
-- [검토 항목 97건](limitations.md)은 관측 28건, 적용 범위 37건, 미검증 가설 32건이다. 항목마다 대조 실험을 제안한다. 구분은 동일한 현상을 모든 시스템의 결함으로 해석하는 일을 피하기 위한 것이다.
-- [다섯 관점의 AI 모의 심사](review.md)에서 56장 초안을 검토한 뒤 네 장을 추가하고 도식과 수치 해석을 수정했다. 실제 외부 전문가의 심사나 승인으로 간주할 수 없다.
+The repository includes the built presentation. From the project directory, run the following commands to serve it with Streamlit.
 
-## 근거 슬라이드 조작
-
-| 키 | 기능 |
-| --- | --- |
-| `→` 또는 Space · `←` | 한 단계 진행 · 되돌리기. 화면 왼쪽 끝을 누르면 이전 단계로 간다. |
-| `↓` · `↑` · `R` | 다음 장 · 이전 장 · 현재 장 처음부터 |
-| `X` · `L` | 조건별 실험 · 한계와 검증 방법 |
-| `O` · `N` · `S` | 목차 검색 · 한국어 노트 · 출처 |
-| `P` · `F` · `Esc` | 자동 재생과 일시정지 · 전체 화면 · 열린 창 닫기 |
-| `A` · `B` · Home · End | 연구 질문 · 본문 결론 · 표지 · 부록 끝 |
-
-## 수정과 재현
-
-강의는 `lecture.js`에 순서와 공통 예제, `plans.js`, `policies.js`, `others.js`, `background.js`에 주제별 처리 단계와 한국어 대본을 둔다. `comparisons.js`에는 고정 대조 예제, `motion.js`에는 계산에 연동된 도식, `player.js`와 `player.css`에는 시간과 화면 처리가 있다. `test_course.py --export`가 기본 입력에서 대본과 자막을 다시 만든다.
-
-`data.json`에는 슬라이드별 표, 노트, 출처와 검증 항목이 들어 있다. `viewer.html`은 화면과 애니메이션, `labs.js`는 조건별 계산, `cover.png`는 표지 그림이다. 표지의 실 그림은 이 발표를 위해 생성했다. 기술 도식은 원문의 절차를 재구성한 것이다.
-
-```bash
-python3 build.py
-python3 handout.py
-```
-
-선택적으로 Streamlit에서 같은 파일을 실행한다.
-
-```bash
+```sh
 python3 -m pip install -r requirements.txt
 python3 -m streamlit run streamlit_app.py
 ```
 
-화면 검증과 PDF 생성에는 Playwright 및 Chromium을 사용한다. GIF를 만들 때만 FFmpeg가 추가로 필요하다.
-
-```bash
-python3 -m pip install playwright
-python3 -m playwright install chromium
-python3 test_course.py --export
-python3 validate.py --pdf
-python3 make_preview.py
-```
-
-강의 검사는 모든 장면과 입력별 예제를 포함해 806개 화면을 검사한다. 근거 슬라이드 검사 범위는 1,280 × 720에서 60장과 214단계의 화면 경계, 28개 기본 사례의 선택 결과, 539개 입력 조합의 계산 형식과 유한값, 주요 분기별 기대값, 한계 목록, 단축키와 재생 동작이다. 이 검사는 구현 오류를 찾는 용도다. 539건을 독립적인 성능 측정이나 논문 재현 횟수로 세지 않는다.
+After editing the slide content or walkthroughs, run `python3 build.py` to rebuild the offline HTML. Run `python3 handout.py` to refresh the evidence and limitations guides from `data.json`.
