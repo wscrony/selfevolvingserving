@@ -1,0 +1,1243 @@
+[
+  {
+    "dataset": "FreeInference",
+    "status": "selected",
+    "probe": "short",
+    "paired_mean": {
+      "n": 64,
+      "tokens": 3587,
+      "blocks": 4,
+      "fifo_seconds": 154.00134345200786,
+      "fifo_tps": 23.292004599413335,
+      "fifo_all_tokens_bounds": [
+        14,
+        16
+      ],
+      "candidate_seconds": 125.96543161550653,
+      "candidate_tps": 28.476066441377835,
+      "candidate_all_tokens_bounds": [
+        24,
+        24
+      ],
+      "gain_pct": 22.25682989129698,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 43,
+          "candidate_met": 59,
+          "newly_late": 2,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.25682989129698
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 10,
+          "newly_late": 0,
+          "rescued": 10,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.25682989129698
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 15,
+          "candidate_met": 31,
+          "newly_late": 7,
+          "rescued": 23,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.25682989129698
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 24,
+          "newly_late": 10,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.25682989129698
+        },
+        "Q2_600s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.25682989129698,
+          "no_worse_gain_pct": 22.25682989129698
+        },
+        "Q3_1800s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.25682989129698,
+          "no_worse_gain_pct": 22.25682989129698
+        }
+      }
+    },
+    "omit_one_block": [
+      {
+        "generation_delta_count": 11,
+        "omitted_block": 1,
+        "gain_pct": 23.163357078692947,
+        "q1_final_delta_count": 8
+      },
+      {
+        "generation_delta_count": 13,
+        "omitted_block": 2,
+        "gain_pct": 15.368453070202538,
+        "q1_final_delta_count": 4
+      },
+      {
+        "generation_delta_count": 8,
+        "omitted_block": 3,
+        "gain_pct": 19.4343352138292,
+        "q1_final_delta_count": 4
+      },
+      {
+        "generation_delta_count": 16,
+        "omitted_block": 4,
+        "gain_pct": 31.834554214980425,
+        "q1_final_delta_count": 8
+      }
+    ],
+    "first": {
+      "n": 64,
+      "tokens": 3587,
+      "blocks": 4,
+      "fifo_seconds": 153.97473133099265,
+      "fifo_tps": 23.29603025764783,
+      "fifo_all_tokens_bounds": [
+        14,
+        16
+      ],
+      "candidate_seconds": 125.8646335430094,
+      "candidate_tps": 28.498871359080233,
+      "candidate_all_tokens_bounds": [
+        24,
+        24
+      ],
+      "gain_pct": 22.333595225840554,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 43,
+          "candidate_met": 59,
+          "newly_late": 2,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.333595225840554
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 10,
+          "newly_late": 0,
+          "rescued": 10,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.333595225840554
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 15,
+          "candidate_met": 31,
+          "newly_late": 7,
+          "rescued": 23,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.333595225840554
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 24,
+          "newly_late": 10,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.333595225840554
+        },
+        "Q2_600s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.333595225840554,
+          "no_worse_gain_pct": 22.333595225840554
+        },
+        "Q3_1800s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.333595225840554,
+          "no_worse_gain_pct": 22.333595225840554
+        }
+      }
+    },
+    "second": {
+      "n": 64,
+      "tokens": 3587,
+      "blocks": 4,
+      "fifo_seconds": 154.02795557302306,
+      "fifo_tps": 23.287980332241965,
+      "fifo_all_tokens_bounds": [
+        14,
+        16
+      ],
+      "candidate_seconds": 126.06622968800366,
+      "candidate_tps": 28.45329799167727,
+      "candidate_all_tokens_bounds": [
+        24,
+        24
+      ],
+      "gain_pct": 22.180187314414646,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 43,
+          "candidate_met": 59,
+          "newly_late": 2,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.180187314414646
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 10,
+          "newly_late": 0,
+          "rescued": 10,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.180187314414646
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 15,
+          "candidate_met": 31,
+          "newly_late": 7,
+          "rescued": 23,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.180187314414646
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 24,
+          "newly_late": 10,
+          "rescued": 18,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 22.180187314414646
+        },
+        "Q2_600s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.180187314414646,
+          "no_worse_gain_pct": 22.180187314414646
+        },
+        "Q3_1800s": {
+          "fifo_met": 64,
+          "candidate_met": 64,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 22.180187314414646,
+          "no_worse_gain_pct": 22.180187314414646
+        }
+      }
+    }
+  },
+  {
+    "dataset": "nl2bash",
+    "status": "selected",
+    "probe": "long",
+    "paired_mean": {
+      "n": 32,
+      "tokens": 6687,
+      "blocks": 2,
+      "fifo_seconds": 63.99395120599365,
+      "fifo_tps": 104.49425100311196,
+      "fifo_all_tokens_bounds": [
+        8,
+        16
+      ],
+      "candidate_seconds": 62.50774476598599,
+      "candidate_tps": 106.97874359464615,
+      "candidate_all_tokens_bounds": [
+        0,
+        16
+      ],
+      "gain_pct": 2.377635676301648,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 27,
+          "candidate_met": 28,
+          "newly_late": 2,
+          "rescued": 3,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.377635676301648
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.377635676301648,
+          "no_worse_gain_pct": 2.377635676301648
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.377635676301648,
+          "no_worse_gain_pct": 2.377635676301648
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 16,
+          "newly_late": 7,
+          "rescued": 7,
+          "attainment": "equal",
+          "equal_gain_pct": 2.377635676301648,
+          "no_worse_gain_pct": 2.377635676301648
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.377635676301648,
+          "no_worse_gain_pct": 2.377635676301648
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.377635676301648,
+          "no_worse_gain_pct": 2.377635676301648
+        }
+      }
+    },
+    "omit_one_block": [
+      {
+        "generation_delta_count": 1,
+        "omitted_block": 1,
+        "gain_pct": 4.377228585572501,
+        "q1_final_delta_count": 0
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 2,
+        "gain_pct": 0.23166304748591937,
+        "q1_final_delta_count": 0
+      }
+    ],
+    "first": {
+      "n": 32,
+      "tokens": 6687,
+      "blocks": 2,
+      "fifo_seconds": 64.07174462699913,
+      "fifo_tps": 104.36737814662489,
+      "fifo_all_tokens_bounds": [
+        8,
+        16
+      ],
+      "candidate_seconds": 62.467015267000534,
+      "candidate_tps": 107.04849545665012,
+      "candidate_all_tokens_bounds": [
+        0,
+        16
+      ],
+      "gain_pct": 2.5689227396884062,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 27,
+          "candidate_met": 28,
+          "newly_late": 2,
+          "rescued": 3,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.5689227396884062
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5689227396884062,
+          "no_worse_gain_pct": 2.5689227396884062
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5689227396884062,
+          "no_worse_gain_pct": 2.5689227396884062
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 16,
+          "newly_late": 7,
+          "rescued": 7,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5689227396884062,
+          "no_worse_gain_pct": 2.5689227396884062
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5689227396884062,
+          "no_worse_gain_pct": 2.5689227396884062
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5689227396884062,
+          "no_worse_gain_pct": 2.5689227396884062
+        }
+      }
+    },
+    "second": {
+      "n": 32,
+      "tokens": 6687,
+      "blocks": 2,
+      "fifo_seconds": 63.91615778498817,
+      "fifo_tps": 104.62143269773577,
+      "fifo_all_tokens_bounds": [
+        8,
+        16
+      ],
+      "candidate_seconds": 62.548474264971446,
+      "candidate_tps": 106.90908257285615,
+      "candidate_all_tokens_bounds": [
+        0,
+        16
+      ],
+      "gain_pct": 2.186597732540796,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 27,
+          "candidate_met": 28,
+          "newly_late": 2,
+          "rescued": 3,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.186597732540796
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.186597732540796,
+          "no_worse_gain_pct": 2.186597732540796
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.186597732540796,
+          "no_worse_gain_pct": 2.186597732540796
+        },
+        "Q1_final_only": {
+          "fifo_met": 16,
+          "candidate_met": 16,
+          "newly_late": 7,
+          "rescued": 7,
+          "attainment": "equal",
+          "equal_gain_pct": 2.186597732540796,
+          "no_worse_gain_pct": 2.186597732540796
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.186597732540796,
+          "no_worse_gain_pct": 2.186597732540796
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.186597732540796,
+          "no_worse_gain_pct": 2.186597732540796
+        }
+      }
+    }
+  },
+  {
+    "dataset": "tau2_airline",
+    "status": "selected",
+    "probe": "long",
+    "paired_mean": {
+      "n": 48,
+      "tokens": 1320,
+      "blocks": 3,
+      "fifo_seconds": 20.56499671599886,
+      "fifo_tps": 64.18673526814062,
+      "fifo_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "candidate_seconds": 19.951775500478107,
+      "candidate_tps": 66.15952550029287,
+      "candidate_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "gain_pct": 3.0735170186034777,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.0735170186034777,
+          "no_worse_gain_pct": 3.0735170186034777
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 20,
+          "candidate_met": 18,
+          "newly_late": 12,
+          "rescued": 10,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.0735170186034777,
+          "no_worse_gain_pct": 3.0735170186034777
+        },
+        "Q1_final_only": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.0735170186034777,
+          "no_worse_gain_pct": 3.0735170186034777
+        },
+        "Q2_600s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.0735170186034777,
+          "no_worse_gain_pct": 3.0735170186034777
+        },
+        "Q3_1800s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.0735170186034777,
+          "no_worse_gain_pct": 3.0735170186034777
+        }
+      }
+    },
+    "omit_one_block": [
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 1,
+        "gain_pct": 1.5899016022076884,
+        "q1_final_delta_count": 0
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 2,
+        "gain_pct": 2.5744815388478504,
+        "q1_final_delta_count": 0
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 3,
+        "gain_pct": 4.989116679783168,
+        "q1_final_delta_count": 0
+      }
+    ],
+    "first": {
+      "n": 48,
+      "tokens": 1320,
+      "blocks": 3,
+      "fifo_seconds": 20.511107630998595,
+      "fifo_tps": 64.35537386606435,
+      "fifo_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "candidate_seconds": 20.00669118098449,
+      "candidate_tps": 65.9779264876445,
+      "candidate_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "gain_pct": 2.5212387468325215,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5212387468325215,
+          "no_worse_gain_pct": 2.5212387468325215
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 20,
+          "candidate_met": 18,
+          "newly_late": 12,
+          "rescued": 10,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5212387468325215,
+          "no_worse_gain_pct": 2.5212387468325215
+        },
+        "Q1_final_only": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5212387468325215,
+          "no_worse_gain_pct": 2.5212387468325215
+        },
+        "Q2_600s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5212387468325215,
+          "no_worse_gain_pct": 2.5212387468325215
+        },
+        "Q3_1800s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.5212387468325215,
+          "no_worse_gain_pct": 2.5212387468325215
+        }
+      }
+    },
+    "second": {
+      "n": 48,
+      "tokens": 1320,
+      "blocks": 3,
+      "fifo_seconds": 20.618885800999124,
+      "fifo_tps": 64.01897817078152,
+      "fifo_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "candidate_seconds": 19.896859819971723,
+      "candidate_tps": 66.3421269458326,
+      "candidate_all_tokens_bounds": [
+        48,
+        48
+      ],
+      "gain_pct": 3.6288438857203786,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.6288438857203786,
+          "no_worse_gain_pct": 3.6288438857203786
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 20,
+          "candidate_met": 17,
+          "newly_late": 12,
+          "rescued": 9,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.6288438857203786,
+          "no_worse_gain_pct": 3.6288438857203786
+        },
+        "Q1_final_only": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.6288438857203786,
+          "no_worse_gain_pct": 3.6288438857203786
+        },
+        "Q2_600s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.6288438857203786,
+          "no_worse_gain_pct": 3.6288438857203786
+        },
+        "Q3_1800s": {
+          "fifo_met": 48,
+          "candidate_met": 48,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 3.6288438857203786,
+          "no_worse_gain_pct": 3.6288438857203786
+        }
+      }
+    }
+  },
+  {
+    "dataset": "tau2_retail",
+    "status": "rejected diagnostic",
+    "probe": "long",
+    "paired_mean": {
+      "n": 80,
+      "tokens": 2166,
+      "blocks": 5,
+      "fifo_seconds": 34.80874892452266,
+      "fifo_tps": 62.22573539476046,
+      "fifo_all_tokens_bounds": [
+        72,
+        76
+      ],
+      "candidate_seconds": 31.690780274002464,
+      "candidate_tps": 68.34795424008156,
+      "candidate_all_tokens_bounds": [
+        72,
+        72
+      ],
+      "gain_pct": 9.838724775981689,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.838724775981689,
+          "no_worse_gain_pct": 9.838724775981689
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 30,
+          "candidate_met": 18,
+          "newly_late": 24,
+          "rescued": 12,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.838724775981689,
+          "no_worse_gain_pct": 9.838724775981689
+        },
+        "Q1_final_only": {
+          "fifo_met": 79,
+          "candidate_met": 73,
+          "newly_late": 7,
+          "rescued": 1,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "Q2_600s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.838724775981689,
+          "no_worse_gain_pct": 9.838724775981689
+        },
+        "Q3_1800s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.838724775981689,
+          "no_worse_gain_pct": 9.838724775981689
+        }
+      }
+    },
+    "omit_one_block": [
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 1,
+        "gain_pct": 4.719971273659218,
+        "q1_final_delta_count": -6
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 2,
+        "gain_pct": 10.298984140432221,
+        "q1_final_delta_count": -3
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 3,
+        "gain_pct": 12.274824684175577,
+        "q1_final_delta_count": -3
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 4,
+        "gain_pct": 10.789662554316326,
+        "q1_final_delta_count": -6
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 5,
+        "gain_pct": 11.202962562046782,
+        "q1_final_delta_count": -6
+      }
+    ],
+    "first": {
+      "n": 80,
+      "tokens": 2166,
+      "blocks": 5,
+      "fifo_seconds": 34.835664336016634,
+      "fifo_tps": 62.177657331500065,
+      "fifo_all_tokens_bounds": [
+        72,
+        76
+      ],
+      "candidate_seconds": 31.677428388997214,
+      "candidate_tps": 68.37676257686167,
+      "candidate_all_tokens_bounds": [
+        72,
+        72
+      ],
+      "gain_pct": 9.969988435413523,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.969988435413523,
+          "no_worse_gain_pct": 9.969988435413523
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 30,
+          "candidate_met": 18,
+          "newly_late": 24,
+          "rescued": 12,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.969988435413523,
+          "no_worse_gain_pct": 9.969988435413523
+        },
+        "Q1_final_only": {
+          "fifo_met": 79,
+          "candidate_met": 73,
+          "newly_late": 7,
+          "rescued": 1,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "Q2_600s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.969988435413523,
+          "no_worse_gain_pct": 9.969988435413523
+        },
+        "Q3_1800s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.969988435413523,
+          "no_worse_gain_pct": 9.969988435413523
+        }
+      }
+    },
+    "second": {
+      "n": 80,
+      "tokens": 2166,
+      "blocks": 5,
+      "fifo_seconds": 34.78183351302869,
+      "fifo_tps": 62.27388786702843,
+      "fifo_all_tokens_bounds": [
+        72,
+        76
+      ],
+      "candidate_seconds": 31.704132159007713,
+      "candidate_tps": 68.31917016799972,
+      "candidate_all_tokens_bounds": [
+        72,
+        72
+      ],
+      "gain_pct": 9.707571677361138,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.707571677361138,
+          "no_worse_gain_pct": 9.707571677361138
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 32,
+          "candidate_met": 18,
+          "newly_late": 25,
+          "rescued": 11,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.707571677361138,
+          "no_worse_gain_pct": 9.707571677361138
+        },
+        "Q1_final_only": {
+          "fifo_met": 79,
+          "candidate_met": 73,
+          "newly_late": 7,
+          "rescued": 1,
+          "attainment": "lower",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": null
+        },
+        "Q2_600s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.707571677361138,
+          "no_worse_gain_pct": 9.707571677361138
+        },
+        "Q3_1800s": {
+          "fifo_met": 80,
+          "candidate_met": 80,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 9.707571677361138,
+          "no_worse_gain_pct": 9.707571677361138
+        }
+      }
+    }
+  },
+  {
+    "dataset": "mbpp",
+    "status": "external transfer",
+    "probe": "short",
+    "paired_mean": {
+      "n": 32,
+      "tokens": 12172,
+      "blocks": 2,
+      "fifo_seconds": 121.7306556764961,
+      "fifo_tps": 99.99124651351224,
+      "fifo_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "candidate_seconds": 119.08149673449225,
+      "candidate_tps": 102.21571221210851,
+      "candidate_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "gain_pct": 2.224660433946757,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 13,
+          "candidate_met": 14,
+          "newly_late": 6,
+          "rescued": 7,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.224660433946757
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.224660433946757,
+          "no_worse_gain_pct": 2.224660433946757
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 1,
+          "candidate_met": 2,
+          "newly_late": 1,
+          "rescued": 2,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.224660433946757
+        },
+        "Q1_final_only": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.224660433946757,
+          "no_worse_gain_pct": 2.224660433946757
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.224660433946757,
+          "no_worse_gain_pct": 2.224660433946757
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.224660433946757,
+          "no_worse_gain_pct": 2.224660433946757
+        }
+      }
+    },
+    "omit_one_block": [
+      {
+        "generation_delta_count": 1,
+        "omitted_block": 1,
+        "gain_pct": 2.8945748946698657,
+        "q1_final_delta_count": 0
+      },
+      {
+        "generation_delta_count": 0,
+        "omitted_block": 2,
+        "gain_pct": 1.602423423844468,
+        "q1_final_delta_count": 0
+      }
+    ],
+    "first": {
+      "n": 32,
+      "tokens": 12172,
+      "blocks": 2,
+      "fifo_seconds": 121.79920994999702,
+      "fifo_tps": 99.9349667784959,
+      "fifo_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "candidate_seconds": 118.99415516798035,
+      "candidate_tps": 102.2907384217079,
+      "candidate_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "gain_pct": 2.357304674382421,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 13,
+          "candidate_met": 14,
+          "newly_late": 6,
+          "rescued": 7,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.357304674382421
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.357304674382421,
+          "no_worse_gain_pct": 2.357304674382421
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 1,
+          "candidate_met": 2,
+          "newly_late": 1,
+          "rescued": 2,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.357304674382421
+        },
+        "Q1_final_only": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.357304674382421,
+          "no_worse_gain_pct": 2.357304674382421
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.357304674382421,
+          "no_worse_gain_pct": 2.357304674382421
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.357304674382421,
+          "no_worse_gain_pct": 2.357304674382421
+        }
+      }
+    },
+    "second": {
+      "n": 32,
+      "tokens": 12172,
+      "blocks": 2,
+      "fifo_seconds": 121.66210140299518,
+      "fifo_tps": 100.04758967364293,
+      "fifo_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "candidate_seconds": 119.16883830100414,
+      "candidate_tps": 102.14079597935827,
+      "candidate_all_tokens_bounds": [
+        0,
+        8
+      ],
+      "gain_pct": 2.0922106295048204,
+      "scores": {
+        "GitLab_generation_lt30s": {
+          "fifo_met": 13,
+          "candidate_met": 13,
+          "newly_late": 6,
+          "rescued": 6,
+          "attainment": "equal",
+          "equal_gain_pct": 2.0922106295048204,
+          "no_worse_gain_pct": 2.0922106295048204
+        },
+        "GitLab_completion_lt2.5s": {
+          "fifo_met": 0,
+          "candidate_met": 0,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.0922106295048204,
+          "no_worse_gain_pct": 2.0922106295048204
+        },
+        "GitLab_completion_lt10s": {
+          "fifo_met": 1,
+          "candidate_met": 2,
+          "newly_late": 1,
+          "rescued": 2,
+          "attainment": "higher",
+          "equal_gain_pct": null,
+          "no_worse_gain_pct": 2.0922106295048204
+        },
+        "Q1_final_only": {
+          "fifo_met": 8,
+          "candidate_met": 8,
+          "newly_late": 5,
+          "rescued": 5,
+          "attainment": "equal",
+          "equal_gain_pct": 2.0922106295048204,
+          "no_worse_gain_pct": 2.0922106295048204
+        },
+        "Q2_600s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.0922106295048204,
+          "no_worse_gain_pct": 2.0922106295048204
+        },
+        "Q3_1800s": {
+          "fifo_met": 32,
+          "candidate_met": 32,
+          "newly_late": 0,
+          "rescued": 0,
+          "attainment": "equal",
+          "equal_gain_pct": 2.0922106295048204,
+          "no_worse_gain_pct": 2.0922106295048204
+        }
+      }
+    }
+  }
+]

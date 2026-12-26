@@ -1,0 +1,820 @@
+[
+  {
+    "clock": "observed",
+    "target": "sync",
+    "goal": 0.8,
+    "seed": {
+      "rate": 11.81936926019072,
+      "low_gap": 0.5297315,
+      "high_gap": 0.6120268,
+      "weight_low": 0.07142857142857084,
+      "low_hit": 0.7875,
+      "high_hit": 0.8009615384615385
+    },
+    "winner": {
+      "rate": 10.719078056080992,
+      "low_gap": 0.6484198,
+      "high_gap": 0.8408964,
+      "weight_low": 0.014705882352941126,
+      "low_hit": 0.7677884615384616,
+      "high_hit": 0.8004807692307693
+    },
+    "matched_pct": -9.309220990460654,
+    "grid_maxima": [
+      [
+        11.79446906656765,
+        0.8009615384615385,
+        0.6120268
+      ],
+      [
+        10.70720287310966,
+        0.8004807692307693,
+        0.8408964
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "sync",
+    "goal": 0.85,
+    "seed": {
+      "rate": 9.889548834062257,
+      "low_gap": 1.0,
+      "high_gap": 1.259921,
+      "weight_low": 0.8333333333333341,
+      "low_hit": 0.8461538461538461,
+      "high_hit": 0.8692307692307693
+    },
+    "winner": {
+      "rate": 8.882244710573282,
+      "low_gap": 1.1892071,
+      "high_gap": 1.4983071,
+      "weight_low": 0.590909090909093,
+      "low_hit": 0.8413461538461539,
+      "high_hit": 0.8625
+    },
+    "matched_pct": -10.185541730878056,
+    "grid_maxima": [
+      [
+        9.818885631589561,
+        0.8514423076923077,
+        1.0594631
+      ],
+      [
+        8.571773989416238,
+        0.8528846153846154,
+        1.4142136
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "sync",
+    "goal": 0.9,
+    "seed": {
+      "rate": 5.00972090835855,
+      "low_gap": 2.9113064,
+      "high_gap": 3.7754973,
+      "weight_low": 0.6,
+      "low_hit": 0.8980769230769231,
+      "high_hit": 0.9028846153846154
+    },
+    "winner": {
+      "rate": 4.570844210565319,
+      "low_gap": 3.0844217,
+      "high_gap": 3.8861278,
+      "weight_low": 0.2727272727272727,
+      "low_hit": 0.8961538461538462,
+      "high_hit": 0.9014423076923077
+    },
+    "matched_pct": -8.760501948541277,
+    "grid_maxima": [
+      [
+        4.999382603937982,
+        0.9,
+        3.2678309
+      ],
+      [
+        4.36645994659737,
+        0.9014423076923077,
+        3.8861278
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "sync",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "sync",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "harness",
+    "goal": 0.8,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.95,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9322115384615385,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "harness",
+    "goal": 0.85,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.95,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9322115384615385,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "harness",
+    "goal": 0.9,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.95,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9322115384615385,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "harness",
+    "goal": 0.95,
+    "seed": {
+      "rate": 14.64370763830806,
+      "low_gap": 0,
+      "high_gap": 0,
+      "weight_low": 1.0,
+      "low_hit": 0.95,
+      "high_hit": 0.95
+    },
+    "winner": {
+      "rate": 14.057544533781003,
+      "low_gap": 0.0350769,
+      "high_gap": 0.1403078,
+      "weight_low": 0.4000000000000055,
+      "low_hit": 0.9427884615384615,
+      "high_hit": 0.9548076923076924
+    },
+    "matched_pct": -4.002832609097229,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.95,
+        0
+      ],
+      [
+        13.994501811667044,
+        0.95,
+        0.1113623
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "harness",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "gitlab",
+    "goal": 0.8,
+    "seed": {
+      "rate": 12.074192811974894,
+      "low_gap": 0.485766,
+      "high_gap": 0.5946036,
+      "weight_low": 0.4011713030746682,
+      "low_hit": 0.7879953037863223,
+      "high_hit": 0.8080422659230995
+    },
+    "winner": {
+      "rate": 14.032560088233904,
+      "low_gap": 0.0340784,
+      "high_gap": 0.1621049,
+      "weight_low": 0.47048903878583176,
+      "low_hit": 0.79078368065747,
+      "high_hit": 0.8081890226005283
+    },
+    "matched_pct": 16.21944677176885,
+    "grid_maxima": [
+      [
+        12.004994402267414,
+        0.8024068095098327,
+        0.561231
+      ],
+      [
+        13.875347930022494,
+        0.8020545934840035,
+        0.1403078
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "gitlab",
+    "goal": 0.85,
+    "seed": {
+      "rate": 10.338701443685903,
+      "low_gap": 0.917004,
+      "high_gap": 1.0,
+      "weight_low": 0.8122807017543885,
+      "low_hit": 0.8484297035515116,
+      "high_hit": 0.8567948341649545
+    },
+    "winner": {
+      "rate": 11.727404802876716,
+      "low_gap": 0.561231,
+      "high_gap": 0.6674199,
+      "weight_low": 0.503436426116838,
+      "low_hit": 0.845758732022307,
+      "high_hit": 0.8542999706486645
+    },
+    "matched_pct": 13.432086870435045,
+    "grid_maxima": [
+      [
+        10.180085291948531,
+        0.8515702964484884,
+        0.9715319
+      ],
+      [
+        11.57953726267949,
+        0.8516877017904315,
+        0.6484198
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "gitlab",
+    "goal": 0.9,
+    "seed": {
+      "rate": 7.474612048627708,
+      "low_gap": 1.6339155,
+      "high_gap": 1.8340081,
+      "weight_low": 0.08411214953270137,
+      "low_hit": 0.8942471382447902,
+      "high_hit": 0.9005283240387437
+    },
+    "winner": {
+      "rate": 8.264103812737321,
+      "low_gap": 1.4983071,
+      "high_gap": 1.8340081,
+      "weight_low": 0.9429657794676736,
+      "low_hit": 0.8995597299677135,
+      "high_hit": 0.9072791312004697
+    },
+    "matched_pct": 10.562310912906291,
+    "grid_maxima": [
+      [
+        7.434660203463325,
+        0.9005283240387437,
+        1.8340081
+      ],
+      [
+        8.064519881345719,
+        0.9004109186968007,
+        1.5874011
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "gitlab",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "gitlab",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "async",
+    "goal": 0.8,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.9956730769230769,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9956730769230769,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "async",
+    "goal": 0.85,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.9956730769230769,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9956730769230769,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "async",
+    "goal": 0.9,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.9956730769230769,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9956730769230769,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "async",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.9956730769230769,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9956730769230769,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "observed",
+    "target": "async",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        14.64370763830806,
+        0.9956730769230769,
+        0
+      ],
+      [
+        14.50934414528473,
+        0.9956730769230769,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "sync",
+    "goal": 0.8,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "sync",
+    "goal": 0.85,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "sync",
+    "goal": 0.9,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "sync",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "sync",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "harness",
+    "goal": 0.8,
+    "seed": {
+      "rate": 4.10576520537195,
+      "low_gap": 3.5635949,
+      "high_gap": 4.0,
+      "weight_low": 0.7045454545454508,
+      "low_hit": 0.79375,
+      "high_hit": 0.8149038461538461
+    },
+    "winner": {
+      "rate": 4.374826636041229,
+      "low_gap": 3.1748021,
+      "high_gap": 4.4898482,
+      "weight_low": 0.866071428571427,
+      "low_hit": 0.7927884615384615,
+      "high_hit": 0.8466346153846154
+    },
+    "matched_pct": 6.553259068912198,
+    "grid_maxima": [
+      [
+        3.8934479814045293,
+        0.8149038461538461,
+        4.0
+      ],
+      [
+        4.215752675224553,
+        0.80625,
+        3.5635949
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "harness",
+    "goal": 0.85,
+    "seed": {
+      "rate": 3.377143775064237,
+      "low_gap": 4.4898482,
+      "high_gap": 5.0396842,
+      "weight_low": 0.2647058823529412,
+      "low_hit": 0.8379807692307693,
+      "high_hit": 0.854326923076923
+    },
+    "winner": {
+      "rate": 3.52458018372778,
+      "low_gap": 4.4898482,
+      "high_gap": 6.3496042,
+      "weight_low": 0.9186046511627909,
+      "low_hit": 0.8466346153846154,
+      "high_hit": 0.8879807692307692
+    },
+    "matched_pct": 4.365713113909053,
+    "grid_maxima": [
+      [
+        3.304631363817726,
+        0.854326923076923,
+        5.0396842
+      ],
+      [
+        3.314220376395119,
+        0.8557692307692307,
+        5.0396842
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "harness",
+    "goal": 0.9,
+    "seed": {
+      "rate": 2.4125489812255463,
+      "low_gap": 6.3496042,
+      "high_gap": 8.0,
+      "weight_low": 0.29999999999999827,
+      "low_hit": 0.8865384615384615,
+      "high_hit": 0.9057692307692308
+    },
+    "winner": {
+      "rate": 2.391262386332165,
+      "low_gap": 6.3496042,
+      "high_gap": 8.0,
+      "weight_low": 0.24242424242424074,
+      "low_hit": 0.8879807692307692,
+      "high_hit": 0.9038461538461539
+    },
+    "matched_pct": -0.8823279883241053,
+    "grid_maxima": [
+      [
+        2.2865749185962994,
+        0.9057692307692308,
+        8.0
+      ],
+      [
+        2.2900994789475506,
+        0.9038461538461539,
+        8.0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "harness",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "harness",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "gitlab",
+    "goal": 0.8,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "gitlab",
+    "goal": 0.85,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "gitlab",
+    "goal": 0.9,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "gitlab",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "gitlab",
+    "goal": 0.99,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      null,
+      null
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "async",
+    "goal": 0.8,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        8.449648489978994,
+        0.9740384615384615,
+        0
+      ],
+      [
+        8.450374590349629,
+        0.9783653846153846,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "async",
+    "goal": 0.85,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        8.449648489978994,
+        0.9740384615384615,
+        0
+      ],
+      [
+        8.450374590349629,
+        0.9783653846153846,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "async",
+    "goal": 0.9,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        8.449648489978994,
+        0.9740384615384615,
+        0
+      ],
+      [
+        8.450374590349629,
+        0.9783653846153846,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "async",
+    "goal": 0.95,
+    "seed": null,
+    "winner": null,
+    "matched_pct": null,
+    "grid_maxima": [
+      [
+        8.449648489978994,
+        0.9740384615384615,
+        0
+      ],
+      [
+        8.450374590349629,
+        0.9783653846153846,
+        0
+      ]
+    ]
+  },
+  {
+    "clock": "model",
+    "target": "async",
+    "goal": 0.99,
+    "seed": {
+      "rate": 6.652307156010193,
+      "low_gap": 1.0,
+      "high_gap": 1.4142136,
+      "weight_low": 0.4000000000000462,
+      "low_hit": 0.989423076923077,
+      "high_hit": 0.9903846153846154
+    },
+    "winner": {
+      "rate": 7.014973770579837,
+      "low_gap": 1.0,
+      "high_gap": 1.5874011,
+      "weight_low": 0.9000000000000462,
+      "low_hit": 0.9899038461538462,
+      "high_hit": 0.9908653846153846
+    },
+    "matched_pct": 5.451741870367233,
+    "grid_maxima": [
+      [
+        6.432613039083484,
+        0.9903846153846154,
+        1.4142136
+      ],
+      [
+        6.256410919179687,
+        0.9908653846153846,
+        1.5874011
+      ]
+    ]
+  }
+]

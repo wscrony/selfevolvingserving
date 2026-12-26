@@ -1,0 +1,92 @@
+name: Verify and publish the service-level study
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/slo-film.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation2
+          python -m pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slo-*
+          path: field_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: '52021020374'
+      - name: Retrieve the complete original, including all timing metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download msra26-ko-v5 --pattern MSRA26-ko.mp4 --output v5-original.mp4
+          gh release download msra26-ko-v5 --pattern timeline.json --output v5-original.json
+      - name: Render and place the new chapter
+        run: |
+          python -u field/voice.py --join --slo
+          python -u field/film.py --slo
+          python -u field/splice.py --times --slo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-cut
+          path: |
+            measurement/Trace-study-ko.mp4
+            measurement/timeline.json
+            measurement/Trace-study.*.srt
+          retention-days: 4
+      - run: |
+          python -u field/splice.py --slo
+          (cd release6 && sha256sum *.json *.srt *.mp4 > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: complete-films
+          path: release6/
+          compression-level: 0
+          retention-days: 7
+  publish:
+    needs: cut
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: complete-films
+          path: films
+      - name: Publish the verified video and both caption tracks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create msra26-ko-v6 films/* --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
+            --title "What survives at equal service attainment?" \
+            --notes "SLO-study-ko.mp4 is the service-objectives experiment. The complete 63-chapter MSRA26-ko.mp4 includes it after the workload study. Korean narration with English captions. We transfer published thresholds to controlled replays and rescore archived one-GPU measurements. These are our tests of selected scheduling mechanisms, not production measurements of RSI-Scale."
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          ref: main
+      - run: |
+          cd project
+          cp ../films/timeline.json cinema/v6-timeline.json
+          cp ../films/chapters.json cinema/v6-chapters.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cinema/v6-timeline.json cinema/v6-chapters.json
+          git commit -m "Record verified v6 SLO captions and 63 chapter boundaries"
+          git push origin HEAD:main
+          echo HEADINFO $(git rev-parse HEAD) $(git rev-parse 'HEAD^{tree}')

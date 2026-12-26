@@ -1,0 +1,351 @@
+{
+  "at_recorded_gaps": {
+    "seed": {
+      "tokens": 16912675,
+      "seconds": 1679612.0560000003,
+      "tps": 10.069393667176676,
+      "jobs": 2080,
+      "calls": 34070,
+      "call30": 29191,
+      "turn900": 1760,
+      "turn3600": 2037,
+      "start": 45.36625624999996,
+      "wait": 142.21141009615394,
+      "more": 96.84515384615398,
+      "weighted": 244.9177155268566
+    },
+    "winner": {
+      "tokens": 16912675,
+      "seconds": 1683142.4619999998,
+      "tps": 10.048273026101104,
+      "jobs": 2080,
+      "calls": 34070,
+      "call30": 30032,
+      "turn900": 1701,
+      "turn3600": 2030,
+      "start": 150.85569086538456,
+      "wait": 207.7066437500002,
+      "more": 56.850952884615644,
+      "weighted": 252.95990070443233
+    },
+    "restore_order": {
+      "tokens": 16912675,
+      "seconds": 1685287.0360000003,
+      "tps": 10.035486322936384,
+      "jobs": 2080,
+      "calls": 34070,
+      "call30": 30004,
+      "turn900": 1698,
+      "turn3600": 2036,
+      "start": 144.45812836538454,
+      "wait": 201.3755605769233,
+      "more": 56.91743221153878,
+      "weighted": 251.40866084531876
+    },
+    "restore_limit": {
+      "tokens": 16912675,
+      "seconds": 1680477.255,
+      "tps": 10.064209408177918,
+      "jobs": 2080,
+      "calls": 34070,
+      "call30": 29186,
+      "turn900": 1763,
+      "turn3600": 2035,
+      "start": 43.06962067307686,
+      "wait": 141.79886105769236,
+      "more": 98.7292403846155,
+      "weighted": 245.58812374523063
+    },
+    "restore_route": {
+      "tokens": 16912675,
+      "seconds": 1682239.412,
+      "tps": 10.053667081722134,
+      "jobs": 2080,
+      "calls": 34070,
+      "call30": 30074,
+      "turn900": 1701,
+      "turn3600": 2031,
+      "start": 150.95139134615383,
+      "wait": 207.09417259615404,
+      "more": 56.14278125000022,
+      "weighted": 244.16246830055795
+    }
+  },
+  "disjoint": {
+    "seed": {
+      "tokens": 7754606,
+      "seconds": 873249.9349999996,
+      "tps": 8.880167852517507,
+      "jobs": 864,
+      "calls": 14262,
+      "call30": 11683,
+      "turn900": 701,
+      "turn3600": 842,
+      "start": 72.46020717592592,
+      "wait": 214.2356585648148,
+      "more": 141.77545138888888,
+      "weighted": 358.3261848268123
+    },
+    "winner": {
+      "tokens": 7754606,
+      "seconds": 874775.733,
+      "tps": 8.864678919939815,
+      "jobs": 864,
+      "calls": 14262,
+      "call30": 12229,
+      "turn900": 661,
+      "turn3600": 837,
+      "start": 235.88423842592596,
+      "wait": 317.30741435185183,
+      "more": 81.42317592592588,
+      "weighted": 363.8196871406533
+    }
+  },
+  "sensitivity": {
+    "full_pct": [
+      -0.6591691963099335,
+      -0.20237752945012621,
+      0.01063826869025053
+    ],
+    "call_delta": [
+      1.1551281257673554,
+      2.429558157392973,
+      3.946637726202127
+    ],
+    "turn_delta": [
+      -5.433894230769231,
+      -2.7403846153846154,
+      -0.5288461538461539
+    ]
+  },
+  "external": [
+    {
+      "trace": "conversation",
+      "target": "gitlab",
+      "goal": 0.9,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "conversation",
+      "target": "gitlab",
+      "goal": 0.95,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "conversation",
+      "target": "gitlab",
+      "goal": 0.99,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "conversation",
+      "target": "xd",
+      "goal": 0.9,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "conversation",
+      "target": "xd",
+      "goal": 0.95,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "conversation",
+      "target": "xd",
+      "goal": 0.99,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "gitlab",
+      "goal": 0.9,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "gitlab",
+      "goal": 0.95,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "gitlab",
+      "goal": 0.99,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "xd",
+      "goal": 0.9,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "xd",
+      "goal": 0.95,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "toolagent",
+      "target": "xd",
+      "goal": 0.99,
+      "seed": null,
+      "winner": null,
+      "matched_pct": null
+    },
+    {
+      "trace": "burst",
+      "target": "gitlab",
+      "goal": 0.9,
+      "seed": {
+        "rate": 95.90010365248857,
+        "low_gap": 0.04171374544281358,
+        "high_gap": 0.047161388362294464,
+        "weight_low": 0.6692307692307669,
+        "low_hit": 0.8940716911764706,
+        "high_hit": 0.9119944852941176
+      },
+      "winner": {
+        "rate": 97.58958690834415,
+        "low_gap": 0.041413645098741916,
+        "high_gap": 0.04648524490549129,
+        "weight_low": 0.8171428571428568,
+        "low_hit": 0.8970588235294118,
+        "high_hit": 0.9131433823529411
+      },
+      "matched_pct": 1.7617116056284132
+    },
+    {
+      "trace": "burst",
+      "target": "gitlab",
+      "goal": 0.95,
+      "seed": {
+        "rate": 79.36152258478072,
+        "low_gap": 0.05899214454260585,
+        "high_gap": 0.06340908343359523,
+        "weight_low": 0.5239130434782653,
+        "low_hit": 0.9449678308823529,
+        "high_hit": 0.9555376838235294
+      },
+      "winner": {
+        "rate": 79.44501066110362,
+        "low_gap": 0.059850205043660856,
+        "high_gap": 0.06386857179088229,
+        "weight_low": 0.6646153846153914,
+        "low_hit": 0.9474954044117647,
+        "high_hit": 0.9549632352941176
+      },
+      "matched_pct": 0.10519969073643498
+    },
+    {
+      "trace": "burst",
+      "target": "gitlab",
+      "goal": 0.99,
+      "seed": {
+        "rate": 51.73800251101139,
+        "low_gap": 0.08838834764831845,
+        "high_gap": 0.1068818316304419,
+        "weight_low": 0.017894736842105987,
+        "low_hit": 0.9771369485294118,
+        "high_hit": 0.990234375
+      },
+      "winner": {
+        "rate": 51.504803988772345,
+        "low_gap": 0.10511205190671431,
+        "high_gap": 0.10717161767386146,
+        "weight_low": 0.003999999999996521,
+        "low_hit": 0.9888556985294118,
+        "high_hit": 0.9900045955882353
+      },
+      "matched_pct": -0.4507296588990073
+    },
+    {
+      "trace": "burst",
+      "target": "xd",
+      "goal": 0.9,
+      "seed": {
+        "rate": 24.760139156732066,
+        "low_gap": 0.2243386343753884,
+        "high_gap": 0.23533053236945917,
+        "weight_low": 0.2053333333333285,
+        "low_hit": 0.8931525735294118,
+        "high_hit": 0.9017693014705882
+      },
+      "winner": {
+        "rate": 24.767715836953794,
+        "low_gap": 0.2292510108011678,
+        "high_gap": 0.23490612725707002,
+        "weight_low": 0.33488372093022367,
+        "low_hit": 0.8967141544117647,
+        "high_hit": 0.9016544117647058
+      },
+      "matched_pct": 0.030600313567585857
+    },
+    {
+      "trace": "burst",
+      "target": "xd",
+      "goal": 0.95,
+      "seed": {
+        "rate": 17.035056781316374,
+        "low_gap": 0.31956175589010766,
+        "high_gap": 0.3510098286800862,
+        "weight_low": 0.32702702702703274,
+        "low_hit": 0.9442784926470589,
+        "high_hit": 0.9527803308823529
+      },
+      "winner": {
+        "rate": 17.02890519582516,
+        "low_gap": 0.33612816350149477,
+        "high_gap": 0.3510098286800862,
+        "weight_low": 0.6823529411764753,
+        "low_hit": 0.9487591911764706,
+        "high_hit": 0.9526654411764706
+      },
+      "matched_pct": -0.03611132953756924
+    },
+    {
+      "trace": "burst",
+      "target": "xd",
+      "goal": 0.99,
+      "seed": {
+        "rate": 7.3472793448971325,
+        "low_gap": 0.7384130729697497,
+        "high_gap": 0.8718085957218806,
+        "weight_low": 0.5819354838709716,
+        "low_hit": 0.9885110294117647,
+        "high_hit": 0.9920726102941176
+      },
+      "winner": {
+        "rate": 7.376203883376933,
+        "low_gap": 0.7384130729697497,
+        "high_gap": 0.7911972819298346,
+        "weight_low": 0.0028571428571402932,
+        "low_hit": 0.9883961397058824,
+        "high_hit": 0.9900045955882353
+      },
+      "matched_pct": 0.39367685808611164
+    }
+  ]
+}
