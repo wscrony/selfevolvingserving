@@ -51,9 +51,12 @@ def mux():
  # boundary and keep the input video frames variable-rate, including long holds.
  filters=[]
  for i,length in enumerate([start,duration,old[-1][3]-start]):
-  filters.append(f'[{i}:v]settb=AVTB,setpts=PTS-STARTPTS[v{i}]')
+  offset=round(1_000_000*[0,start,start+duration][i])
+  filters.append(f'[{i}:v]settb=AVTB,setpts=PTS-STARTPTS+{offset}[v{i}]')
   filters.append(f'[{i}:a]aresample=44100,apad,atrim=end_sample={round(length*44100)},asetpts=N/SR/TB[a{i}]')
- filters.append('[v0][a0][v1][a1][v2][a2]concat=n=3:v=1:a=1[vo][ao]')
+ # The concat filter otherwise extends the sound to an inferred last-frame hold.
+ filters.append('[v0][v1][v2]interleave=nb_inputs=3:duration=longest[vo]')
+ filters.append('[a0][a1][a2]concat=n=3:v=0:a=1[ao]')
  sp.run(['ffmpeg','-nostdin','-v','error','-y','-t',str(start),'-i',oldname,'-i',str(dst/clip),'-ss',str(start),'-i',oldname,'-i','case.ffmeta',
   '-filter_complex',';'.join(filters),'-map','[vo]','-map','[ao]','-map_chapters','3','-map_metadata','3','-fps_mode','vfr','-enc_time_base:v','1:1000',
   '-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','15','-bf','0','-g','12','-c:a','aac','-b:a','112k','-ar','44100','-metadata:s:a:0','language=kor','-movflags','+faststart',str(dst/'MSRA26-ko.mp4')],check=True)
@@ -93,6 +96,11 @@ if __name__=='__main__':
     corr=np.fft.irfft(np.fft.rfft(v,131072)*np.conj(np.fft.rfft(raw.astype(float),131072)))
     lag=(int(np.argmax(corr[:8001]))-4000)/16000
     print('AUDIO SYNC',name,t,lag,flush=True)
-    assert abs(lag)<.20
+    assert abs(lag)<.05
+  pts=sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0',str(dst/'MSRA26-ko.mp4')]).decode().splitlines()
+  for cuttime in [start,start+duration]:
+   gap=min(abs(float(tm.split(',')[0])-cuttime) for tm in pts if tm.strip())
+   print('VIDEO CUT',cuttime,gap)
+   assert gap<.045
   print('VERIFIED V4',len(full),'captions',len(new),'new')
 

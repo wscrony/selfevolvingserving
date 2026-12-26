@@ -41,7 +41,16 @@ jobs:
         run: |
           gh release download msra26-ko-v3 --pattern MSRA26-ko.mp4 --output v3-original.mp4
           gh release download msra26-ko-v3 --pattern timeline.json --output v3-original.json
+      - name: Load verified comparison render on this release
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          run-id: '51941235173'
+          github-token: ${{ github.token }}
+          path: comparison
       - name: Render the comparison film
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python -u cinema/race_voice.py --join
           python -u cinema/race_film.py
