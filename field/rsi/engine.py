@@ -56,7 +56,7 @@ class Profile:
 def fitness(ratios):
     return min(ratios) if min(ratios)<1 else geometric_mean(ratios)
 
-def run(rows,order,policy,prof,window=None,realtime=False,switch=None):
+def run(rows,order,policy,prof,window=None,realtime=False,switch=None,trace=None):
     n=len(rows);R=prof.replicas;S=prof.streams
     arrival=[r['t']-rows[0]['t'] if realtime else 0. for r in rows]
     first=[r['steps'][0][0] for r in rows];turn=[0]*n;finish=[None]*n
@@ -109,6 +109,7 @@ def run(rows,order,policy,prof,window=None,realtime=False,switch=None):
                 owner[j]=b
                 pf,dc=prof.service(rows[j],k,hit)
                 end=t+pf+dc
+                if trace is not None: trace.append((j,b,t,t+pf,end,o))
                 emits.append((t+pf,end,o))
                 tok+=o;calls+=1;prompt+=p;hits+=hit
                 busy[b]+=1

@@ -1,0 +1,363 @@
+{
+  "source_sha256": "7f55e3ccc03940f1934ddc46bb248381f09a7bac24885fe4ffb17166c22fc504",
+  "selection": "FreeInference-07/08, primary simultaneous arrival, updated=1",
+  "blocks": 65,
+  "blocks_by_month": {
+    "FreeInference-07": 28,
+    "FreeInference-08": 37
+  },
+  "boundary_ties": 0,
+  "all": {
+    "jobs": 2080,
+    "calls": 31893,
+    "seed_late": 413,
+    "selected": {
+      "over_twice": 315,
+      "under_half": 699,
+      "median_completion_ratio": 0.8675018609519921,
+      "late": 373,
+      "newly_late": 122,
+      "rescued": 162
+    },
+    "fifo_control": {
+      "over_twice": 67,
+      "under_half": 147,
+      "median_completion_ratio": 1.0,
+      "late": 394,
+      "newly_late": 63,
+      "rescued": 82
+    },
+    "selected_over_twice_and_later_first_start": 315,
+    "no_longer_over_twice_under_fifo": 282,
+    "newly_over_twice_under_fifo": 34,
+    "selected_newly_late_made_timely_by_fifo": 103
+  },
+  "quartiles": {
+    "Q1": {
+      "jobs": 520,
+      "calls": 10783,
+      "seed_late": 105,
+      "selected": {
+        "over_twice": 12,
+        "under_half": 383,
+        "median_completion_ratio": 0.2206761334662236,
+        "late": 50,
+        "newly_late": 11,
+        "rescued": 66
+      },
+      "fifo_control": {
+        "over_twice": 23,
+        "under_half": 53,
+        "median_completion_ratio": 0.9842699031184458,
+        "late": 104,
+        "newly_late": 19,
+        "rescued": 20
+      },
+      "selected_over_twice_and_later_first_start": 12,
+      "no_longer_over_twice_under_fifo": 9,
+      "newly_over_twice_under_fifo": 20,
+      "selected_newly_late_made_timely_by_fifo": 9
+    },
+    "Q2": {
+      "jobs": 520,
+      "calls": 8170,
+      "seed_late": 91,
+      "selected": {
+        "over_twice": 58,
+        "under_half": 231,
+        "median_completion_ratio": 0.5700219387001446,
+        "late": 40,
+        "newly_late": 4,
+        "rescued": 55
+      },
+      "fifo_control": {
+        "over_twice": 15,
+        "under_half": 50,
+        "median_completion_ratio": 0.9918122094036734,
+        "late": 74,
+        "newly_late": 13,
+        "rescued": 30
+      },
+      "selected_over_twice_and_later_first_start": 58,
+      "no_longer_over_twice_under_fifo": 50,
+      "newly_over_twice_under_fifo": 7,
+      "selected_newly_late_made_timely_by_fifo": 1
+    },
+    "Q3": {
+      "jobs": 520,
+      "calls": 5953,
+      "seed_late": 86,
+      "selected": {
+        "over_twice": 114,
+        "under_half": 73,
+        "median_completion_ratio": 1.0357360839358407,
+        "late": 93,
+        "newly_late": 34,
+        "rescued": 27
+      },
+      "fifo_control": {
+        "over_twice": 16,
+        "under_half": 30,
+        "median_completion_ratio": 1.003724345251316,
+        "late": 87,
+        "newly_late": 17,
+        "rescued": 16
+      },
+      "selected_over_twice_and_later_first_start": 114,
+      "no_longer_over_twice_under_fifo": 104,
+      "newly_over_twice_under_fifo": 6,
+      "selected_newly_late_made_timely_by_fifo": 27
+    },
+    "Q4": {
+      "jobs": 520,
+      "calls": 6987,
+      "seed_late": 131,
+      "selected": {
+        "over_twice": 131,
+        "under_half": 12,
+        "median_completion_ratio": 1.2755615538976381,
+        "late": 190,
+        "newly_late": 73,
+        "rescued": 14
+      },
+      "fifo_control": {
+        "over_twice": 13,
+        "under_half": 14,
+        "median_completion_ratio": 1.005236859012708,
+        "late": 129,
+        "newly_late": 14,
+        "rescued": 16
+      },
+      "selected_over_twice_and_later_first_start": 131,
+      "no_longer_over_twice_under_fifo": 119,
+      "newly_over_twice_under_fifo": 1,
+      "selected_newly_late_made_timely_by_fifo": 66
+    }
+  },
+  "by_month": {
+    "FreeInference-07": {
+      "Q1": {
+        "jobs": 224,
+        "calls": 6001,
+        "seed_late": 61,
+        "selected": {
+          "over_twice": 7,
+          "under_half": 150,
+          "median_completion_ratio": 0.23562605346027293,
+          "late": 32,
+          "newly_late": 8,
+          "rescued": 37
+        },
+        "fifo_control": {
+          "over_twice": 7,
+          "under_half": 18,
+          "median_completion_ratio": 0.9805918923937427,
+          "late": 58,
+          "newly_late": 7,
+          "rescued": 10
+        },
+        "selected_over_twice_and_later_first_start": 7,
+        "no_longer_over_twice_under_fifo": 6,
+        "newly_over_twice_under_fifo": 6,
+        "selected_newly_late_made_timely_by_fifo": 6
+      },
+      "Q2": {
+        "jobs": 224,
+        "calls": 3154,
+        "seed_late": 36,
+        "selected": {
+          "over_twice": 40,
+          "under_half": 85,
+          "median_completion_ratio": 0.6955394354587335,
+          "late": 17,
+          "newly_late": 2,
+          "rescued": 21
+        },
+        "fifo_control": {
+          "over_twice": 7,
+          "under_half": 23,
+          "median_completion_ratio": 0.9906820694299368,
+          "late": 24,
+          "newly_late": 4,
+          "rescued": 16
+        },
+        "selected_over_twice_and_later_first_start": 40,
+        "no_longer_over_twice_under_fifo": 34,
+        "newly_over_twice_under_fifo": 1,
+        "selected_newly_late_made_timely_by_fifo": 0
+      },
+      "Q3": {
+        "jobs": 224,
+        "calls": 2653,
+        "seed_late": 51,
+        "selected": {
+          "over_twice": 53,
+          "under_half": 33,
+          "median_completion_ratio": 1.103715687882227,
+          "late": 49,
+          "newly_late": 13,
+          "rescued": 15
+        },
+        "fifo_control": {
+          "over_twice": 4,
+          "under_half": 12,
+          "median_completion_ratio": 1.0,
+          "late": 45,
+          "newly_late": 4,
+          "rescued": 10
+        },
+        "selected_over_twice_and_later_first_start": 53,
+        "no_longer_over_twice_under_fifo": 49,
+        "newly_over_twice_under_fifo": 0,
+        "selected_newly_late_made_timely_by_fifo": 11
+      },
+      "Q4": {
+        "jobs": 224,
+        "calls": 2289,
+        "seed_late": 54,
+        "selected": {
+          "over_twice": 54,
+          "under_half": 7,
+          "median_completion_ratio": 1.245021170040716,
+          "late": 94,
+          "newly_late": 43,
+          "rescued": 3
+        },
+        "fifo_control": {
+          "over_twice": 6,
+          "under_half": 8,
+          "median_completion_ratio": 1.0,
+          "late": 57,
+          "newly_late": 8,
+          "rescued": 5
+        },
+        "selected_over_twice_and_later_first_start": 54,
+        "no_longer_over_twice_under_fifo": 48,
+        "newly_over_twice_under_fifo": 0,
+        "selected_newly_late_made_timely_by_fifo": 38
+      }
+    },
+    "FreeInference-08": {
+      "Q1": {
+        "jobs": 296,
+        "calls": 4782,
+        "seed_late": 44,
+        "selected": {
+          "over_twice": 5,
+          "under_half": 233,
+          "median_completion_ratio": 0.1983114056031168,
+          "late": 18,
+          "newly_late": 3,
+          "rescued": 29
+        },
+        "fifo_control": {
+          "over_twice": 16,
+          "under_half": 35,
+          "median_completion_ratio": 0.9906283623662583,
+          "late": 46,
+          "newly_late": 12,
+          "rescued": 10
+        },
+        "selected_over_twice_and_later_first_start": 5,
+        "no_longer_over_twice_under_fifo": 3,
+        "newly_over_twice_under_fifo": 14,
+        "selected_newly_late_made_timely_by_fifo": 3
+      },
+      "Q2": {
+        "jobs": 296,
+        "calls": 5016,
+        "seed_late": 55,
+        "selected": {
+          "over_twice": 18,
+          "under_half": 146,
+          "median_completion_ratio": 0.5221900847269563,
+          "late": 23,
+          "newly_late": 2,
+          "rescued": 34
+        },
+        "fifo_control": {
+          "over_twice": 8,
+          "under_half": 27,
+          "median_completion_ratio": 0.9918122094036734,
+          "late": 50,
+          "newly_late": 9,
+          "rescued": 14
+        },
+        "selected_over_twice_and_later_first_start": 18,
+        "no_longer_over_twice_under_fifo": 16,
+        "newly_over_twice_under_fifo": 6,
+        "selected_newly_late_made_timely_by_fifo": 1
+      },
+      "Q3": {
+        "jobs": 296,
+        "calls": 3300,
+        "seed_late": 35,
+        "selected": {
+          "over_twice": 61,
+          "under_half": 40,
+          "median_completion_ratio": 1.0065492711905537,
+          "late": 44,
+          "newly_late": 21,
+          "rescued": 12
+        },
+        "fifo_control": {
+          "over_twice": 12,
+          "under_half": 18,
+          "median_completion_ratio": 1.0241766718191148,
+          "late": 42,
+          "newly_late": 13,
+          "rescued": 6
+        },
+        "selected_over_twice_and_later_first_start": 61,
+        "no_longer_over_twice_under_fifo": 55,
+        "newly_over_twice_under_fifo": 6,
+        "selected_newly_late_made_timely_by_fifo": 16
+      },
+      "Q4": {
+        "jobs": 296,
+        "calls": 4698,
+        "seed_late": 77,
+        "selected": {
+          "over_twice": 77,
+          "under_half": 5,
+          "median_completion_ratio": 1.3288092427808855,
+          "late": 96,
+          "newly_late": 30,
+          "rescued": 11
+        },
+        "fifo_control": {
+          "over_twice": 7,
+          "under_half": 6,
+          "median_completion_ratio": 1.0117913911084564,
+          "late": 72,
+          "newly_late": 6,
+          "rescued": 11
+        },
+        "selected_over_twice_and_later_first_start": 77,
+        "no_longer_over_twice_under_fifo": 71,
+        "newly_over_twice_under_fifo": 1,
+        "selected_newly_late_made_timely_by_fifo": 28
+      }
+    }
+  },
+  "severe_gap_selected": {
+    "Q4_minus_Q1_pp": 22.884615384615383,
+    "bootstrap_95_pp": [
+      16.73076923076923,
+      29.03846153846154
+    ],
+    "more_in_Q4": 48,
+    "equal": 13,
+    "more_in_Q1": 4
+  },
+  "severe_gap_fifo_control": {
+    "Q4_minus_Q1_pp": -1.9230769230769231,
+    "bootstrap_95_pp": [
+      -4.423076923076923,
+      0.38461538461538464
+    ],
+    "more_in_Q4": 7,
+    "equal": 47,
+    "more_in_Q1": 11
+  }
+}

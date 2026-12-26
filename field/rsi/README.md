@@ -54,3 +54,7 @@ python field/rsi/audit.py
 ```
 
 [Decisions](decisions.json) · [Per-block outcomes](pairs.csv) · [Ineligible blocks](ineligible.csv) · [Per-task outcomes](tasks.csv) · [Timing and score controls](audit.md) · [GPU test](../gpu)
+
+## Which jobs and which controls matter?
+
+The [input-length breakdown](strata.md) ranks the first prompt inside each group. One quarter of long-input jobs took more than twice as long, compared with 2.3% of the shortest quarter. The [five reversals](reversals.md) use a later cohort and the same scoring rule for calibration and test. They include every eligible failure under the four-wave protocol, with controls for concurrency, routing and order. The timing and first-prompt analyses use distinct subsets. Rebuild them with `python field/rsi/strata.py` and `python field/rsi/reversals.py`.
