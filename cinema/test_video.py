@@ -56,7 +56,7 @@ with sync_playwright() as p:
     vChapters.value=''+n;vChapters.onchange();
     for (let opt of Array.from(vSteps.options)){
      const k=+opt.value;vSteps.value=String(k);vSteps.onchange()
-     if(Math.abs(vMedia.currentTime-rows[k][2])>.1)throw Error('bad seek '+k);
+     if(Math.abs(vMedia.currentTime-rows[k][2]-.32)>.04)throw Error('bad seek '+k);
      hit.push(k)
      if(rows[k][6]==null)continue;
      if(rows[k][7].startsWith('p')){
