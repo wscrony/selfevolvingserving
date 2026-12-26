@@ -22,8 +22,13 @@ def load_study():
              for r in rows('pairs.csv') if r['condition']=='default']
     experiment = read('rsi','rollback.json')
     witness = next(r for r in experiment['continuous']['groups'] if r['dataset']=='FreeInference-07' and r['block']==7)
-    service={name:read("slo",name+".json") for name in ("identity","diagnosis","fi_capacity","summary")}
+    service={name:read("slo",name+".json") for name in ("identity","diagnosis","fi_capacity","summary","populations")}
     service["grid"]=read("slo","fi_grid.json")
     service["curves"]=read("slo","capacity.json")
-    return dict(service=service,gpu_slo=read("slo","gpu_slo.json"),curve=read("rsi","trajectory.json"),witness=witness, rollback=experiment['summary'], rolling=read('rsi','rolling.json'),gpu=read('gpu','summary.json'),cases=cases,
+    live = read("slo", "live_summary.json") if (ROOT / "slo" / "live_summary.json").is_file() else None
+    if live and live.get('complete'):
+        timing = read('slo','live_gpu.json')['pairs']
+        live['timing'] = [dict(name=r['name'], scale=r['scale'], rep=r['rep'], sizes=r['sizes'],
+            release=r['release'], results={k:{'calls':v['calls']} for k,v in r['results'].items()}) for r in timing]
+    return dict(live_gpu=live,service=service,gpu_slo=read("slo","gpu_slo.json"),curve=read("rsi","trajectory.json"),witness=witness, rollback=experiment['summary'], rolling=read('rsi','rolling.json'),gpu=read('gpu','summary.json'),cases=cases,
                 reversals=read('rsi','reversals.json'),quartiles=read('rsi','strata.json')['quartiles'])

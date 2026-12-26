@@ -15,7 +15,7 @@ iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
 ROOT = Path(__file__).resolve().parent
-EDITION = "v6" if (ROOT/"cinema/v6-timeline.json").is_file() else "v5" if (ROOT/"cinema/v5-timeline.json").is_file() else "v4"
+EDITION = "v7" if (ROOT/"cinema/v7-timeline.json").is_file() else "v6" if (ROOT/"cinema/v6-timeline.json").is_file() else "v5" if (ROOT/"cinema/v5-timeline.json").is_file() else "v4"
 RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-" + EDITION
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
@@ -53,7 +53,9 @@ def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
     for marker, script in (("__SLO_VIEW__", "view.js"), ("__SLO_GPU__", "gpu_view.js")):
         study = study.replace(marker, (checks / script).read_text(encoding="utf-8"))
     player += study.replace("__STUDY__", embed(load_study()))
-    if EDITION != "v6":
+    if EDITION != "v7":
+        player=player.replace("scope:'field-scope',live:'field-live'", "scope:'field-capacity',live:'field-gpucheck'")
+    if EDITION not in ("v6","v7"):
         player += "<style>#cinema #vSLOFilm,#fsLab .fsHead #fsWatch{display:none}</style>"
     if not any(len(r)==13 and r[11]==-4 for r in timeline):
         player += "<style>#cinema #vHead #vStudyFilm,#fsLab #fsWatch,#fsLab [data-film],#vCaseBar [href*='Trace-study']{display:none}</style>"

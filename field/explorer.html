@@ -87,7 +87,7 @@
 <div class="fsHead fsFlex"><strong>Workload experiments</strong><button id="fsWatch" class="fsCTA">Watch this section</button><button id="fsClose" autofocus aria-label="Close field studies">Close ×</button></div>
 <div class="fsBody">
 <div class="fsFlex fsMenu" role="group" aria-label="Experiment views">
-<button data-fs="capacity">Matched throughput</button><button data-fs="slo">Fixed arrivals</button><button data-fs="accounts">Repeated misses</button><button data-fs="gpucheck">GPU deadlines</button><button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
+<button data-fs="capacity">Matched throughput</button><button data-fs="scope">All blocks</button><button data-fs="slo">Fixed arrivals</button><button data-fs="accounts">Repeated misses</button><button data-fs="gpucheck">GPU deadlines</button><button data-fs="live">GPU load test</button><button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
 </div>
 <div id="fsContent"></div>
 </div>
@@ -107,7 +107,7 @@ const pick=(id,label,list,x)=>'<label>'+label+'<select id="fs'+id+'">'+options(l
 const button=(id,name)=>'<button data-fs="'+id+'">'+name+' →</button>';
 const head=(title,sub)=>'<h2 id="fsTitle">'+title+'</h2><p>'+sub+'</p>';
 const footer=(k,extra='')=>'<div class="fsFooter">'+link(paper(k),'Source paper')+link(url(k==='symbio'?'sym':k),'Code and protocol')+extra+'</div>';
-const sectionKeys={slo:'field-slo',capacity:'field-capacity',gpucheck:'field-gpucheck',accounts:'field-accounts',overview:'field',rsi:'field-rsi',case:'field-rsi',rollback:'field-rollback',gpu:'field-gpu',lengths:'field-lengths',transfer:'field-audit'};
+const sectionKeys={scope:'field-scope',live:'field-live',slo:'field-slo',capacity:'field-capacity',gpucheck:'field-gpucheck',accounts:'field-accounts',overview:'field',rsi:'field-rsi',case:'field-rsi',rollback:'field-rollback',gpu:'field-gpu',lengths:'field-lengths',transfer:'field-audit'};
 const data=study.rolling, gpu=study.gpu, rows=study.cases;
 let tab='rsi',group='production',scenario='default',budget=2,gpuBudget=2,gi=gpu.FreeInference?'FreeInference':Object.keys(gpu)[0],job=-1;
 const focus=Math.max(0,rows.findIndex(r=>r.cohort==='FreeInference-07'&&+r.block===11));
@@ -298,12 +298,15 @@ function hardware(){
 }
 __SLO_VIEW__
 __SLO_GPU__
+const hasLiveGPU=!!(study.live_gpu?.complete && Object.keys(study.live_gpu.cohorts||{}).length);
+if (!hasLiveGPU) lab.querySelector('[data-fs="live"]').style.display='none';
 function draw(retain){
  pauseTrace();
  const active=document.activeElement?.id,scroll=lab.scrollTop;
  lab.querySelectorAll('.fsMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fs===tab)));
- if(tab==='gpucheck')gpuEvidence(content,study.gpu_slo);
- else content.innerHTML=({capacity:matched,accounts:accounts,slo:fixedSlo,rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
+ if(tab==='live')gpuLoadEvidence(content,hasLiveGPU?study.live_gpu:null);
+ else if(tab==='gpucheck')gpuEvidence(content,study.gpu_slo);
+ else content.innerHTML=({scope:scopeTest,capacity:matched,accounts:accounts,slo:fixedSlo,rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
  if(tab==='rollback')timeTrace(study.witness.jobs[0].finish[0]);
  if(retain){if(active&&lab.contains(document.getElementById(active)))document.getElementById(active).focus({preventScroll:true});lab.scrollTop=scroll}
  else lab.scrollTop=0
@@ -322,7 +325,7 @@ lab.addEventListener('click',e=>{
  else if(b.id==='fsAnimate')startTrace();
  else if(b.dataset.seek){pauseTrace();timeTrace(+b.dataset.seek)}
  else if(b.dataset.film)play(b.dataset.film);
- else if(b.id==='fsWatch')play(sectionKeys[tab]);
+ else if(b.id==='fsWatch')play(tab==='live'&&!hasLiveGPU?'field-gpucheck':sectionKeys[tab]);
  else if(b.id==='fsFocus'){ix=focus;draw(true)}
  else if(b.id==='fsClose')lab.close();
  else if(b.id==='fsReplay')draw(true)
@@ -345,6 +348,8 @@ lab.addEventListener('change',e=>{
  case 'fsData':win=v;if(win==='FI changes')cl='observed';break;
  case 'fsTarget':test=v;break;
  case 'fsSrc':service=v;if(service!=='fi'){mode='xd';score=99}else{mode='sync';score=90}break;
+ case 'fsScopeEvent':scopeRule=v;scopeGoal=v==='harness'?95:90;break;
+ case 'fsScopeGoal':scopeGoal=+v;break;
  case 'fsEvent':mode=v;if(mode==='harness')score=95;break;
  case 'fsGoal':score=+v;break;
  case 'fsPeriodClock':clockType=v;break;

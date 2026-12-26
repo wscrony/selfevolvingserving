@@ -144,3 +144,153 @@ function gpuEvidence(root, gpu) {
   }
   paint();
 }
+
+/* The live-load study uses per-step timing. The earlier GPU tab has completion times only. */
+function gpuLoadEvidence(root, trial) {
+  if (!trial) {
+    root.innerHTML=head('GPU load test','The complete set of timing runs is not available here. The earlier GPU experiment remains available.')+button('gpucheck','See the earlier GPU deadlines');
+    return;
+  }
+  const cohorts=trial.cohorts;
+  const tests={
+    gitlab30:['Generation under 30 s','GitLab Duo code generation','Finish the entire response in under 30 seconds.'],
+    xd:['First token and token pace','Huawei Cloud xDeepServe','The first token must arrive in under 2 seconds. Each call must also average at most 35 ms per subsequent token.'],
+    gitlab10:['Completion under 10 s','GitLab Duo code completion','10 seconds is the tolerance threshold. Finishing exactly at 10 seconds fails this check.'],
+    'gitlab2.5':['Completion under 2.5 s','GitLab Duo code completion','Finish in under 2.5 seconds to meet the stricter completion target.']
+  };
+  const labels={FreeInference:'FreeInference',nl2bash:'NL2Bash',tau2_airline:'τ² airline'};
+  const names=Object.keys(cohorts);
+  let dataset=names.includes('nl2bash')?'nl2bash':names[0],criterion='gitlab30',goal='90',scale=0;
+  const arms=['fifo','candidate'];
+  const formatCount=x=>Number.isInteger(x)?n(x):num(x);
+  const factor=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:5})+'×';
+  const delta=x=>x==null?'Unavailable':(x>0?'+':'')+num(x,Math.abs(x)<.1?3:2)+'%';
+  const css=`<style>
+  #fsLab .glGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3%;padding:14px 0;border-block:1px solid var(--line);margin:10px 0}
+  #fsLab .glGrid>div{min-width:0}
+  #fsLab .glRow{display:grid;grid-template-columns:.83fr 1.3fr 1.3fr .95fr;gap:6px;align-items:center;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-size:15px}
+  #fsLab .glRow>:first-child{text-align:left}
+  #fsLab .glRow button{padding:6px 3px}
+  #fsLab .glRow.glSel{background:var(--sea)}
+  #fsLab .glRow small,#fsLab .glHead{display:block;font:13px/1.25 Arial;color:var(--note)}
+  #fsLab .glHead.glRow{display:grid;font-weight:bold}
+  #fsLab .glTrack{margin:5px 0 0;height:6px;background:#e8e4d9;text-align:left}
+  #fsLab .glTrack i{display:block;height:100%;animation:fsFill .45s ease-out;transform-origin:left}
+  #fsLab .glClock{display:grid;grid-template-columns:minmax(0,1.42fr) 1fr 1fr;gap:7px;align-items:center;padding:5px 0;text-align:right;font-size:15px;border-bottom:1px solid var(--line)}
+  #fsLab .glClock>:first-child{text-align:left}
+  #fsLab .glMatch{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3%;margin:12px 0 15px}
+  #fsLab .glMatch>div{min-width:0;border-top:2px solid var(--teal);padding-top:10px}
+  #fsLab .glMatch>div:last-child{border-color:var(--steel)}
+  #fsLab .glMatch h3,#fsLab .glGrid h3{font-size:21px}
+  #fsLab .glMatch h3 span{display:inline-block;margin-left:5px;font:600 16px Arial}
+  #fsLab .glMatchRow{display:grid;grid-template-columns:1fr 2.7fr;gap:7px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+  #fsLab .glMatchRow>div small{display:block;color:var(--note);font-size:13px;line-height:1.45}
+  #fsLab .glMatchRow>div:first-child{color:var(--teal);font-weight:600}
+  #fsLab .glNote{border-left:3px solid var(--teal);margin:10px 0;padding:0 0 0 10px;font-size:15px}
+  #fsLab .glTitle{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:15px}
+  #fsLab .glTitle h3{margin:0}
+  @media(max-width:850px){#fsLab .glGrid,#fsLab .glMatch{grid-template-columns:minmax(0,1fr);gap:15px}}
+  @media(max-width:480px){#fsLab .glRow,#fsLab .glClock,#fsLab .glRow button,#fsLab .glMatchRow{font-size:13px}#fsLab .glRow{gap:3px;padding:6px 0}#fsLab .glRow small,#fsLab .glHead{font-size:12px}}
+  </style>`;
+  let callIndex=0, repeat=0;
+  function singleCall(group,policy){
+    const pair=trial.timing?.find(v=>v.name===dataset&&v.scale===scale&&v.rep===repeat);
+    if(!pair)return '';
+    const limits={gitlab30:30,gitlab10:10,'gitlab2.5':2.5,xd:2};
+    const cut=limits[criterion],joint=criterion==='xd';
+    const arm=[pair.results.fifo.calls[callIndex],pair.results[group.policy].calls[callIndex]];
+    const top=Math.max(cut,...arm.map(c=>c.finish))*1.06;
+    const lock=c=>joint?(c.ttft<2&&c.tpot<=.035):c.finish<cut;
+    const clocks=arm.map((c,j)=>{
+      const bars=[[0,c.wait,'#b6a990'],[c.wait,c.ttft,'#355d8a'],[c.ttft,c.finish,'#12645a']].map(([a,b,color])=>'<i style="position:absolute;top:0;bottom:0;left:'+100*a/top+'%;width:'+100*(b-a)/top+'%;background:'+color+'"></i>').join('');
+      return '<div style="margin:10px 0"><strong>'+(j?policy:'FIFO')+' · Batch '+c.batch+'</strong> &nbsp; <b class="'+(lock(c)?'fsGood':'fsBad')+'">'+(lock(c)?'Pass':'Miss')+'</b>'+
+       '<div style="background:#eeebe4;height:20px;position:relative;margin:6px 0"><div style="height:100%;position:relative;overflow:hidden;clip-path:inset(0);animation:glSweep 1.8s linear both">'+bars+'</div><i style="position:absolute;left:'+100*cut/top+'%;border-left:2px dashed #962943;top:-4px;bottom:-4px"></i></div>'+
+       '<div class="fsSmall">Wait '+num(c.wait)+' s · First token '+num(c.ttft)+' s · '+num(1000*c.tpot)+' ms/token · Finish '+num(c.finish)+' s</div></div>';
+    }).join('');
+    return '<style>@keyframes glSweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}@media(prefers-reduced-motion:reduce){#fsLab .glSingle *{animation:none!important}}</style>'+
+     '<section class="glSingle"><div class="fsFlex"><h3>3. Follow one measured call</h3>'+
+     pick('GLRep','Timing run',group.each_repeat.map((_,i)=>[i,i+1]),repeat)+
+     pick('GLCall','Call · input → output tokens',pair.sizes.map(([x,y],i)=>[i,(i+1)+' · '+n(x)+' → '+n(y)]),callIndex)+
+     '<button id="glPlaySingle">Replay both</button></div><p class="fsSmall">Both clocks start at arrival, '+num(pair.release[callIndex])+' s after the block starts. Tan shows time in the queue. Blue ends at the first token. Green shows later tokens. The red line marks '+(joint?'2 seconds to first token. Token pace must also be at most 35 ms.':cut+' seconds to completion.')+'</p>'+clocks+'</section>';
+  }
+  function drawLoad(focus){
+    const group=cohorts[dataset], pool=group.pooled;
+    const at=pool.points.find(v=>v.scale===scale)||pool.points[0];
+    scale=at.scale;
+    const total=at.n, policy=group.policy==='short'?'Short first':'Long first', rule=tests[criterion];
+    const armNames={fifo:'FIFO',candidate:policy}, cap=pool.capacity[criterion], cell=cap.targets[goal];
+    const entry=at.hits[criterion];
+    const ontime=(v,m,arm)=>v.hits[m][arm]+' / '+v.n;
+    const clockRow=(title,a,b)=>`<div class="glClock"><span>${title}</span><span>${a}</span><span>${b}</span></div>`;
+    const ratio=v=>num(100*v,1)+'%';
+    const loaded=pool.points.map((point,i)=>{
+      const bars=arms.map(key=>`<div>${num(point[key].rate)}<small>${ontime(point,criterion,key)}</small><div class="glTrack" aria-hidden="true"><i style="background:var(--${key==='fifo'?'steel':'teal'});width:${100*point.hits[criterion][key]/point.n}%"></i></div></div>`).join('');
+      return `<div class="glRow ${point===at?'glSel':''}"><button id="glGap${i}" data-gl-gap="${i}" aria-pressed="${point===at}" aria-label="Select gap ${factor(point.scale)}">${factor(point.scale)}</button>${bars}<span>${delta(point.gain_pct)}<small>${point.hits[criterion].lost} / ${point.hits[criterion].saved}</small></span></div>`;
+    }).join('');
+    const repRows=group.each_repeat.map((r,i)=>{
+      const pt=r.points.find(p=>p.scale===at.scale);
+      return clockRow('Run '+(i+1)+' · '+delta(pt.gain_pct),...arms.map(k=>ontime(pt,criterion,k)));
+    }).join('');
+    const detail=(title,m)=>clockRow(title,...arms.map(k=>ontime(at,m,k)));
+    const meanTime=(title,m)=>clockRow(title,...arms.map(k=>num(at[k][m])));
+    const compare=(label,mode,description)=>{
+      const c=cell[mode];
+      const rows=arms.map((key,i)=>{
+        const arm=c[key], [lo,hi]=cap.bounds[i];
+        const reason=hi<total*Number(goal)/100?'Maximum '+hi+' / '+total+' falls short.':'Minimum '+lo+' / '+total+' exceeds this exact target.';
+        const line=arm?`<b>${num(arm.rate)} tok/s</b> · ${formatCount(arm.expected_hits)} / ${total} (${ratio(arm.share)})<small>${arm.scale_weights.map(([gap,w])=>num(100*w,1)+'% of runs at '+factor(gap)).join(' + ')}</small>`:`<b>No qualifying point</b><small>${reason}</small>`;
+        return `<div class="glMatchRow"><div>${armNames[key]}</div><div>${line}</div></div>`;
+      }).join('');
+      return `<div><h3>${label}<span class="${c.gain_pct==null?'':c.gain_pct<0?'fsBad':'fsGood'}">${delta(c.gain_pct)}</span></h3><p class="fsSmall">${description}</p>${rows}</div>`;
+    };
+    const gapText=at.scale===0?'All 16 calls arrive together.':
+        'The four groups arrive at '+[0,1,2,3].map(i=>factor(i*at.scale/4)).join(', ')+' the calibration time.';
+    const matchedInfo=cap.overlap?
+      'The highest on-time share attainable by both orders in expectation is '+cap.overlap.high+' / '+total+' ('+percent(cap.overlap.high,total)+').':
+      'The observed ranges do not overlap, so no exact expected match is available.';
+    const device=String(trial.meta?.device||'GPU').replace(/[<>&]/g,'');
+    root.innerHTML=css+
+      head('How much throughput survives a service target?',`<b class="fsGood">Our experiment · ${device}.</b> We replayed final model calls with different arrival gaps. Compare arrival order (FIFO) with the input-length rule selected earlier. The rate counts all useful output tokens through the final completion.`)+
+      `<div class="fsFlex fsTools">${pick('GLWork','Workload',names.map(k=>[k,labels[k]||pretty(k)]),dataset)}${pick('GLRule','On-time rule',Object.entries(tests).map(([key,item])=>[key,item[0]]),criterion)}</div>
+      <p class="fsSmall"><b>${rule[1]}.</b> ${rule[2]} We apply published timing criteria to separate workloads. Each gap uses ${group.distinct_calls} distinct calls × ${group.repeats} runs = ${total} measured executions per order.</p>
+      <div class="glGrid"><div>
+      <h3>1. Compare the same arrivals</h3>
+      <p class="fsSmall">Select a gap. Each column shows useful tokens/s, then on-time executions. Bar length shows the fraction on time.</p>
+      <div class="glRow glHead"><span>Gap</span><span>FIFO</span><span>${policy}</span><span>Rate Δ<br>Lost / saved</span></div>
+      ${loaded}
+      <div class="glNote"><b>${factor(scale)} gap · ${delta(at.gain_pct)} throughput.</b> ${entry.lost} newly late, ${entry.saved} recovered. ${entry.fifo===entry.candidate?'The number on time stays the same.':'The number on time '+(entry.candidate>entry.fifo?'increases':'decreases')+' by '+Math.abs(entry.candidate-entry.fifo)+'.'}</div>
+      <p class="fsSmall">Each block has four waves of four calls. The gap is a multiple of one quarter of the time FIFO took to finish 16 separate calibration calls. ${gapText}</p></div>
+      <div><h3>What happens at ${factor(scale)}?</h3>
+      ${clockRow('<b>Calls on time</b>','<b>FIFO</b>','<b>'+policy+'</b>')}
+      ${detail('First token &lt;2 s','ttft')}${detail('Later tokens ≤35 ms','tpot')}${detail('<b>Both conditions</b>','xd')}
+      ${criterion==='xd'?'':detail('<b>'+rule[0]+'</b>',criterion)}
+      ${meanTime('Mean first token, s','mean_ttft_s')}${meanTime('Mean token pace, ms','mean_tpot_ms')}${meanTime('Mean finish, s','mean_end_s')}
+      <p class="fsSmall" style="margin-top:8px">First-token time includes queueing. Token pace is the elapsed time after the first token divided by the remaining token count, calculated per call. A call must meet both Huawei-style thresholds to pass the joint test.</p>
+      <p style="margin-top:10px"><b>${rule[0]} · separate runs</b></p>
+      ${repRows}
+      <p class="fsSmall" style="margin-top:7px">The order of the two policies reverses between runs. Repeating the same input lengths checks timing sensitivity, without adding independent workloads.</p>
+      </div></div>
+      <div class="glTitle"><h3>2. Compare across all tested gaps</h3>${pick('GLGoal','Required share',Object.keys(cap.targets).map(t=>[t,t+'%']),goal)}</div>
+      <p class="fsSmall" style="margin-top:6px">The target percentage is ours. Each order uses its own fastest qualifying setting. ${matchedInfo}</p>
+      <div class="glMatch">
+      ${compare('Exactly '+goal+'% in expectation','exact','Mix whole runs at up to two gaps. Count all output tokens and divide by expected elapsed time. Fractional counts are expectations.')}
+      ${compare('At least '+goal+'% at one gap','floor','Use one tested gap per order. Each order must reach the floor, but their observed pass rates can differ.')}
+      </div>
+      ${singleCall(group,policy)}
+      <p class="fsSmall"><b>Scope.</b> One GPU ran Qwen3-0.6B in BF16 with synthetic token IDs and recorded lengths. No real text or answer quality was evaluated. Only released calls compete for the next batch of four. We measured token generation and advanced the clock over idle gaps. No network, tools or end-to-end agent steps are included.</p>
+      <p class="fsSmall">This is a small offline test of an RSI-Scale admission decision. Policy choice was frozen. Selecting a gap or mixture afterwards estimates capacity on these runs. It does not guarantee future attainment. The τ² airline benchmark family also appears in RSI-Scale.</p>
+      <div class="fsFooter">${link(paper('rsi'),'RSI-Scale')}${link('https://arxiv.org/html/2508.02520v6','Huawei §7.2')}${link('https://runbooks.gitlab.com/ai-gateway/code-suggestions/','GitLab Duo')}${link(url('slo/live_gpu.py',true),'GPU timing code')}${link(url('slo/live_analyze.py',true),'Matching code')}${link(url('slo/live_summary.json',true),'Load summaries')}${link(url('slo/live_gpu.json',true),'Measured token times')}${link(url('slo/live.md',true),'GPU protocol')}</div>`;
+    const bind=(id,change)=>{root.querySelector('#fs'+id).onchange=e=>{change(e.target.value);drawLoad('fs'+id)}};
+    if(root.querySelector('#glPlaySingle')){
+      bind('GLRep',v=>{repeat=+v});
+      bind('GLCall',v=>{callIndex=+v});
+      root.querySelector('#glPlaySingle').onclick=()=>drawLoad('glPlaySingle');
+    }
+    bind('GLWork',v=>{dataset=v});
+    bind('GLGoal',v=>{goal=v});
+    bind('GLRule',v=>{criterion=v});
+    root.querySelectorAll('[data-gl-gap]').forEach(b=>b.onclick=()=>{scale=pool.points[+b.dataset.glGap].scale;drawLoad(b.id)});
+    if(focus)root.querySelector('#'+focus)?.focus({preventScroll:true});
+  }
+  drawLoad();
+}

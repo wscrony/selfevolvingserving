@@ -42,6 +42,47 @@ function fronts(series,goal,best){
  best.forEach((z,i)=>{if(!z)return;let col=i?'#ab3a4b':'#245d89';svg+=line(x(z.rate),y(goal),x(z.rate),231,col,1.8,'4 4')+'<circle cx="'+x(z.rate)+'" cy="'+y(goal)+'" r="'+(i?4:7)+'" stroke="'+col+'" stroke-width="3" fill="white"/>'});
  return svg+'</svg>';
 }
+let scopeRule='sync',scopeGoal=90;
+function scopeTest(){
+ const cfg=[['all','All 132 blocks'],['updates','65 with an update'],['isolated','27 non-overlapping updates']];
+ const grids=[218,434,866,1730];
+ const criterion=k=>k==='gitlab'?'calls':'turns';
+ const at=(which,res,goal)=>S.populations[which][res].rows.find(r=>r.goal===goal/100&&r.target===scopeRule);
+ const high=at('all',1730,scopeGoal);
+ const gain=r=>r.matched_pct!=null?tone(r.matched_pct):'—';
+ const pcut=r=>r.grid_maxima.every(Boolean)?tone(100*(r.grid_maxima[1][0]/r.grid_maxima[0][0]-1)):'—';
+ const rows=cfg.map(([key,label])=>{
+   const v=at(key,1730,scopeGoal);
+   return [label,n(S.populations[key][1730][criterion(scopeRule)]),...grids.map(i=>gain(at(key,i,scopeGoal))),pcut(v)];
+ });
+ const points=cfg.map(([key,label])=>{
+   const v=at(key,1730,scopeGoal);
+   const arm=z=>!z?'—':num(z.rate,3)+' tok/s<br><small>'+num(100*z.weight_low,1)+'% at ×'+num(z.low_gap,3)+'<br>'+num(100*(1-z.weight_low),1)+'% at ×'+num(z.high_gap,3)+'</small>';
+   return [label,arm(v.seed),arm(v.winner),gain(v)]
+ });
+ const opts=pick('ScopeEvent','Deadline',['sync','gitlab','harness'].map(k=>[k,sloname[k]]),scopeRule)+pick('ScopeGoal','On-time share',[80,85,89,89.5,90,90.5,91,95,99].map(x=>[x,x+'%']),scopeGoal);
+ const equal=cfg.map(([key,label])=>{
+   const z=at(key,1730,scopeGoal),v=z.integer;
+   return [label,v?n(v.count)+' / '+n(v.n):'—',v?num(v.seed[0],3)+' at ×'+num(v.seed[1],3):'—',v?num(v.winner[0],3)+' at ×'+num(v.winner[1],3):'—',v?tone(v.gain):'—',z.jitter==null?'—':tone(z.jitter)];
+ });
+ const around=(scopeRule==='sync'&&scopeGoal===90);
+ const c=cfg.map(([key,label])=>{let z=S.populations[key][1730].fixed;return [label,n(z['seed_'+scopeRule]),n(z['winner_'+scopeRule]),n(z['winner_'+scopeRule]-z['seed_'+scopeRule]),tone(100*(z.seed_seconds/z.winner_seconds-1))]});
+ return head('Does the result hold across the full workload?', 'We rerun FreeInference on two workers with fixed gateway times. Each block replays 32 agent turns starting after its calibration period. Changes were selected before this test.')+
+ '<div class="fsFlex fsTools">'+opts+'</div><div class="soLead">'+
+ (high.matched_pct!=null?'At exactly '+scopeGoal+'% expected attainment across all 132 blocks, the finest grid gives '+gain(high)+'.':'The full workload cannot match this exact share on the tested loads.')+
+ ' The updated schedule retains the starting policy in 67 blocks. Those blocks still contribute time and on-time completions.</div>'+
+ '<h3>Matched throughput change as the grid gets finer</h3>'+table(['Blocks','Count of '+criterion(scopeRule),'218 loads','434','866','1,730','Single-load floor¹'],rows)+
+ '<p class="fsSmall">The first four estimates mix two tested load levels per policy to reach the exact expected share. Each finer grid halves the log spacing. ¹The last column takes one load per policy at or above the target on the finest grid. A dash means no qualifying comparison exists.</p>'+
+ '<h3>Can both policies finish exactly the same number on time?</h3>'+table(['Blocks','Same count','Seed tok/s','Updated tok/s','Rate change','Gap variation²'],equal)+
+ '<p class="fsSmall">Use the smallest shared integer count at or above the target on the finest grid. Each policy gets its fastest single load with that count. ²The last column is a separate sensitivity test. Mix loads to match the target in expectation while varying each nonzero gap by roughly ±5% over 29 equally weighted log-spaced factors.</p>'+
+ '<div class="fsPanel"><div><h3>What each policy can sustain</h3>'+table(['1,730 loads','Seed','Updated','Change'],points)+
+ '<p class="fsSmall">A gap of ×1 keeps the recorded starts. ×2 doubles the gap between successive turns. The fractions are weights on full-workload repeats.</p></div>'+
+ '<div><h3>Keep the original arrivals instead</h3>'+table(['On time','Seed','Updated','Net','Rate change'],c)+
+ '<p>Adding the 67 unchanged blocks cannot alter the net count at identical arrivals. It can change which arrival gaps achieve the same aggregate target. '+(around?'Try 89.5% and 90.5% to see how quickly the comparison moves.':'')+'</p>'+
+ '<p class="fsSmall">The 27 blocks come from the 65 changes. They have non-overlapping periods. The other two groups may reuse some turns. These rows describe different subsets of the same trace.</p></div></div>'+
+ '<div class="fsFlex">'+button('capacity','Inspect the original curves')+button('live','GPU load test')+'</div><div class="fsFooter">'+link(url('slo/populations.py',true),'Population check')+link(url('slo/populations.json',true),'All estimates')+'</div>';
+}
+
 function matched(){
  const fi=service==='fi',a=fi?null:S.curves.find(g=>g.trace===service);
  const targets=fi?['sync','gitlab','harness','async']:['xd','gitlab'];
@@ -67,9 +108,9 @@ function matched(){
  }
  const basis=v.seed&&v.winner?'<p class="fsSmall">Seed uses '+num(100*v.seed.weight_low,1)+'% of runs at ×'+num(v.seed.low_gap,3)+' gaps and the rest at ×'+num(v.seed.high_gap,3)+'. Updated uses '+num(100*v.winner.weight_low,1)+'% at ×'+num(v.winner.low_gap,3)+' and the rest at ×'+num(v.winner.high_gap,3)+'.</p>':'';
  return head('Throughput at a matched on-time share','Each dot replays the same work with a different gap between arrivals. Both schedules process all outputs. The line marks your target.')+
- '<div class="fsFlex fsTools">'+opts+'</div><div class="soLead">'+body+' '+why+'</div>'+
+ '<div class="fsFlex fsTools">'+opts+'</div><div class="soLead">'+body+' '+why+(fi?' <b>65 policy updates only.</b> '+button('scope','Check all 132 blocks'):'')+'</div>'+
  '<div class="fsPanel"><div><div class="fsFlex"><b style="color:#245d89">● Seed</b><b style="color:#ab3a4b">● Updated</b><span class="fsSmall">'+n(n0)+' '+unit+' per replay · '+n(grid.length)+' loads</span></div>'+
- fronts(values,q,[v.seed,v.winner])+'<p class="fsSmall">'+(fi?'FreeInference uses recorded call durations with two extra queues. Tool gaps and call lengths remain fixed.':'Here a job is one call. Two modeled workers process 4,000 input and 80 output tokens/s each. Simultaneous timestamps stay tied.')+'</p></div>'+
+ fronts(values,q,[v.seed,v.winner])+'<p class="fsSmall">'+(fi?'This curve covers the 65 updated blocks. FreeInference uses recorded call durations with two extra queues. Tool gaps and call lengths remain fixed.':'Here a job is one call. Two modeled workers process 4,000 input and 80 output tokens/s each. Simultaneous timestamps stay tied.')+'</p></div>'+
  '<div><h3>Two ways to compare the same target</h3>'+table(['Rule','Exact mix','Single load','Share at load'],['Seed','Updated'].map((lab,i)=>[lab,[v.seed,v.winner][i]?num([v.seed,v.winner][i].rate,3):'—',best[i]?num(best[i][0],3):'—',best[i]?num(100*best[i][1],3)+'%':'—']))+
  '<p>Rates are useful tokens/s. An exact mix repeats the full workload at two loads in proportions that give the requested average share. The single-load column takes each policy’s best tested rate at or above that share.</p>'+basis+cross+
  (target?'<p>At most '+n(target.tied_ceiling)+' of '+n(a.n)+' could meet this target even under an optimistic bound for simultaneous arrivals. The bound assumes these two workers.</p>':'')+'</div></div>'+

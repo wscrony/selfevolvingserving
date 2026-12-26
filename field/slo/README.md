@@ -2,7 +2,9 @@
 
 [Watch the 6 min 43 s study](https://selfserving.streamlit.app/?compare=field-slo) · [Compare capacity](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Fix the arrival times](https://selfserving.streamlit.app/?view=study&tab=slo) · [Inspect repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU timelines](https://selfserving.streamlit.app/?view=study&tab=gpucheck)
 
-**At 90% on-time service in FreeInference, the sign depends on what users wait for.** In our two-worker replay with recorded gateway durations, matching the share of model calls completed in under 30 seconds gives a 10.56% gain. Matching the share of complete agent turns within 900 seconds gives an 8.76% loss. At the unmodified arrival times, the measured difference in replay throughput is small (−0.21%). The comparisons answer different questions.
+**[Full-workload check](populations.md)** · [Compare all 132 blocks, the 65 updates and the 27 non-overlapping periods](https://selfserving.streamlit.app/?view=study&tab=scope). With exactly 1,872 of 2,080 turns on time across the 65 updates, throughput falls 9.81%. Across all 132 blocks, the sign is sensitive to load matching. The 218-gap results below describe the initial grid. The follow-up checks 1,730 gaps.
+
+**At 90% on-time service in the 65 changed FreeInference blocks, the sign depends on what users wait for.** In our two-worker replay with recorded gateway durations, matching the share of model calls completed in under 30 seconds gives a 10.56% gain. Matching the share of complete agent turns within 900 seconds gives an 8.76% loss. At the unmodified arrival times, the measured difference in replay throughput is small (−0.21%). The comparisons answer different questions.
 
 ## What we test
 
@@ -84,6 +86,7 @@ After preparing field/traces.json as described in the [parent study](../README.m
 python field/slo/public_load.py --all
 python field/slo/study.py --collect
 python field/slo/sweep.py --collect
+python field/slo/populations.py
 python field/slo/capacity.py
 python field/slo/explain.py
 python field/slo/identity_check.py
