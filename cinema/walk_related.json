@@ -1,0 +1,654 @@
+{
+ "9": {
+  "0": [
+   [
+    "세미나 공지의 제목과 본문은 매주 달라집니다. 글을 올릴 때마다 모델이 클릭할 곳까지 다시 골라야 할까요?",
+    "The seminar notice changes every week. Must a model decide where to click every time?"
+   ]
+  ],
+  "1": [
+   [
+    "스킬 디스코는 공지를 올리는 데 성공한 기록에서, 클릭하기 전과 후에 화면이 어떻게 달라졌는지 봅니다.",
+    "SKILL-DISCO examines the pages before and after each action in successful posting sessions."
+   ]
+  ],
+  "2": [
+   [
+    "작성 창을 열고 내용을 채운 뒤 제출하는 순서는 같습니다. 이 순서를 하나의 함수로 묶습니다.",
+    "Opening, filling and submitting the form recur. They become one function."
+   ],
+   [
+    "제목과 본문, 게시판은 호출할 때 받습니다. 링크는 주소를 받았을 때만 추가합니다.",
+    "The caller supplies the title, text and forum. The function adds a link only if given one."
+   ]
+  ],
+  "3": [
+   [
+    "제목 칸이 어제는 십칠 번이었는데 오늘은 사십이 번입니다. 어제 번호를 그대로 쓰면 엉뚱한 칸에 쓰겠죠.",
+    "The title field moved from 17 to 42. Replaying yesterday’s field number could fill the wrong box."
+   ],
+   [
+    "그래서 현재 화면에서 제목이라는 이름을 찾고, 입력한 뒤 화면을 다시 읽습니다.",
+    "The code finds the field named Title on today’s page and reads the page again after typing."
+   ]
+  ],
+  "4": [
+   [
+    "시험 삼아 네 번 호출해서 한 번만 성공했다고 합시다. 성공률이 이십오 퍼센트라서 수정 대상입니다.",
+    "Suppose one of four calls works. That 25% success rate triggers repair."
+   ],
+   [
+    "세 번 이상 호출했는데 성공률이 삼십 퍼센트 미만이면, 실행 기록을 보고 최대 세 차례 고쳐 봅니다.",
+    "After at least 3 calls, a rate below 30% prompts up to 3 revisions based on the log."
+   ]
+  ],
+  "5": [
+   [
+    "이제 새 공지로 한 번 호출해 봅시다. 브라우저가 여러 동작을 마치면 성공 여부와 새 화면, 동작 기록이 돌아옵니다.",
+    "One call posts a new notice through several actions and returns status, the new page and a log."
+   ]
+  ],
+  "6": [
+   [
+    "논문의 코드액트 실험에선 모델을 덜 불러도, 과제 하나에 넣는 글이 길어져 평균 추론 비용이 올랐습니다.",
+    "In the CodeAct study, fewer turns came with longer total input and higher mean cost per task."
+   ],
+   [
+    "성공률도 함께 올랐습니다. 성공 한 건에 드는 비용을 따져 보면 어떨까요?",
+    "Success rose too. How did the cost per successful task change?"
+   ]
+  ]
+ },
+ "10": {
+  "0": [
+   [
+    "모델이 다음 답을 쓰려면 외부 도구의 결과가 필요합니다. 그런데 도구가 실행 중이라고 해서 계속 계산하는 건 아닙니다.",
+    "A model waits for a tool’s result. The tool can be active even when it does no computing."
+   ]
+  ],
+  "1": [
+   [
+    "코어 두 개를 세 도구가 공유한다고 합시다. 세 개를 다 시작할 때와 두 개까지만 허용할 때를 비교합니다.",
+    "Three tools share two CPU cores. Compare starting all three with allowing only two at a time."
+   ]
+  ],
+  "2": [
+   [
+    "두 자리 중 하나를 에이가 쓰고 다른 하나를 비가 씁니다. 에이가 결과를 돌려줘야 씨가 그 자리를 받습니다.",
+    "A and B hold both slots. When A returns its result, C takes the freed slot."
+   ]
+  ],
+  "3": [
+   [
+    "세 도구가 줄곧 계산한다면 씨까지 시작할 때 코어를 놓고 경쟁합니다. 다만 씨를 줄 세운 시간도 비용에 넣어야겠죠.",
+    "With constant computation, C competes for a core. Capping calls adds a queue delay we must count."
+   ]
+  ],
+  "4": [
+   [
+    "이번엔 에이와 비가 처음 이 초 동안 외부 데이터를 기다립니다. 빈 코어에서 씨는 일 초면 끝낼 수 있습니다.",
+    "Now A and B wait two seconds for data. C could finish in one second on an idle core."
+   ],
+   [
+    "하지만 두 자리가 다 묶여 있으면 씨는 빨라도 이 초 뒤에 시작해 삼 초가 돼야 끝납니다.",
+    "With both slots held, C starts at second 2 at the earliest and finishes no sooner than second 3."
+   ]
+  ],
+  "5": [
+   [
+    "논문의 같은 도착률에서 이 제한은 핫팟 큐에이의 평균 지연을 줄이고 스위 벤치의 평균 지연은 늘렸습니다.",
+    "At the same arrival rate, the study’s cap cut mean latency on HotpotQA and raised it on SWE-bench."
+   ],
+   [
+    "여기서 잰 시간은 도구 하나의 실행 시간이 아니라, 요청이 들어와 과제 전체가 끝날 때까지입니다.",
+    "The clock runs from the user’s request to the end of the entire task."
+   ]
+  ],
+  "6": [
+   [
+    "원인을 검증하려면 코어 수를 고정하고, 계산과 외부 대기 비중을 바꿔 가며 줄에서 기다린 시간도 따로 재야 합니다.",
+    "To test why, fix the core count, vary the work mix and log queue, compute and external wait times."
+   ]
+  ]
+ },
+ "11": {
+  "0": [
+   [
+    "긴 보고서에서 금액 하나를 찾아 달라는 요청입니다. 그 숫자가 방금 읽은 문장보다 훨씬 앞쪽에 있다면 어떻게 찾을까요?",
+    "A reader asks for a figure in a long report. How can the model find a number far back in the text?"
+   ]
+  ],
+  "1": [
+   [
+    "사천구십육 토큰 중 한가운데 있는 금액을 찾는다고 합시다. 어텐션 헤드마다 어느 단어를 중요하게 볼지가 다릅니다.",
+    "The amount is midway through 4,096 tokens. Each attention head weights past words differently."
+   ]
+  ],
+  "2": [
+   [
+    "모자이크는 처음 육십사 토큰과 최근 이백오십육 토큰의 키와 값을 지피유에 둡니다.",
+    "Mosaic keeps keys and values for the first 64 and last 256 tokens on the GPU."
+   ],
+   [
+    "둘을 합하면 삼백이십 토큰입니다. 찾는 금액은 씨피유 메모리에 있는 나머지 삼천칠백칠십육 토큰 사이에 있습니다.",
+    "That covers 320 tokens. The amount is among the 3,776 tokens held in CPU memory."
+   ]
+  ],
+  "3": [
+   [
+    "최근 내용만 보는 헤드는 바로 계산합니다. 과거를 찾는 헤드마다 틀릴 위험과 읽는 비용을 따져 블록 크기와 개수를 고릅니다.",
+    "Local heads proceed. For retrieval heads, error and read cost guide block sizes and counts."
+   ]
+  ],
+  "4": [
+   [
+    "키와 값을 공유하는 헤드들을 묶고, 과거를 찾는 헤드가 있는 묶음만 읽을 양이 많은 순서로 줄 세웁니다.",
+    "Group heads that share keys and values. Queue retrieval groups by expected reads, largest first."
+   ],
+   [
+    "지피유가 첫 묶음을, 씨피유가 둘째를 맡습니다. 먼저 끝내는 쪽이 셋째를 가져갑니다.",
+    "The GPU takes group 1 and the CPU takes group 2. Whichever finishes first takes group 3."
+   ]
+  ],
+  "5": [
+   [
+    "선택한 블록 안에 금액이 있어야 이 계산에 반영됩니다. 이 결과와 지피유에 남은 부분의 결과를 합쳐 다음 토큰을 예측합니다.",
+    "If selected, the amount contributes to the result merged with GPU attention for the next token."
+   ]
+  ],
+  "6": [
+   [
+    "논문의 긴 입력 실험에서는 코어 스무 개를 썼습니다. 도구도 그 코어를 쓰면 토큰 간격과 도구 응답이 함께 늦어질까요?",
+    "The long-input study used 20 CPU cores. Would sharing them delay both tokens and tool replies?"
+   ]
+  ]
+ },
+ "12": {
+  "0": [
+   [
+    "모델 셋 중 하나를 골라야 합니다. 과거 기록을 봐도 당시 고르지 않은 두 모델이 어떻게 답했을지는 보이지 않습니다.",
+    "Choose one of three models. Past logs omit the answers the two unchosen models would have given."
+   ]
+  ],
+  "1": [
+   [
+    "재무 보고서를 찾아 계산하기 전에, 표에서 삼 분기 매출을 읽어야 합니다. 에보라우트가 이 단계에 쓸 모델을 고릅니다.",
+    "Before calculating, read third-quarter revenue from a table. EvoRoute picks a model for this step."
+   ]
+  ],
+  "2": [
+   [
+    "같은 역할로 일한 기록은 일 번과 이 번, 지시가 비슷한 건 이 번과 삼 번, 같은 도구를 쓴 건 삼 번과 사 번입니다.",
+    "Records 1 and 2 match the role, 2 and 3 match the instruction, and 3 and 4 match the tool."
+   ],
+   [
+    "이 번과 삼 번은 두 번씩 나왔습니다. 겹치는 걸 빼면 근거로 쓸 기록은 네 건입니다.",
+    "Records 2 and 3 appear twice. Removing duplicates leaves four records as evidence."
+   ]
+  ],
+  "3": [
+   [
+    "예시 평균을 보면 비는 씨보다 정확하고 저렴하며 빠릅니다. 그래서 씨를 제외합니다.",
+    "In these example averages, B beats C on quality, cost and speed. Drop C."
+   ],
+   [
+    "에이는 비보다 품질이 높고 비는 더 싸고 빠릅니다. 이 둘은 다 남깁니다.",
+    "A has higher quality than B, but B is cheaper and faster. Keep both."
+   ]
+  ],
+  "4": [
+   [
+    "톰슨 샘플링은 과거 관측 수와 변동을 반영해 각 모델에서 나올 법한 값을 한 번씩 뽑습니다.",
+    "Thompson sampling draws plausible outcomes using the amount and variability of past evidence."
+   ],
+   [
+    "이번엔 품질에서 비용과 지연을 빼면 비가 영 점 오삼으로 앞섭니다. 다음엔 에이가 뽑힐 수도 있습니다.",
+    "With equal weights, quality minus cost and delay gives B a winning 0.53. A could win next time."
+   ]
+  ],
+  "5": [
+   [
+    "비가 보고서에서 천이백만 달러를 읽었습니다. 도구와 비용, 시간을 남기고 계산까지 끝나면 정답 여부도 덧붙입니다.",
+    "B reads $12 million. Log its tool, cost and time, then add correctness after the task is graded."
+   ]
+  ],
+  "6": [
+   [
+    "논문에서는 이력이 도움이 됐지만, 모델을 교체하고도 그럴까요? 같은 새 요청에 최근 기록과 전체 기록을 각각 써 봅시다.",
+    "History helped in the study. After a model update, test recent and full histories on the same tasks."
+   ]
+  ]
+ },
+ "13": {
+  "0": [
+   [
+    "한 모델이 수정한 코드를 검토하는 사이, 다른 모델이 이어서 검증할 수도 있습니다. 다음 차례가 오기 전에 준비할 수 있을까요?",
+    "One model reviews a patch. Could a second model prepare now in case it has to verify that patch?"
+   ]
+  ],
+  "1": [
+   [
+    "모델 에이와 비가 같은 코드 사천구십육 토큰을 읽습니다. 하지만 모델의 가중치가 달라서 비는 키와 값을 직접 계산해야 합니다.",
+    "A and B see the same 4,096 tokens. Different weights mean B needs its own keys and values."
+   ]
+  ],
+  "2": [
+   [
+    "섀도 프리필은 에이가 답하는 동안 비가 앞부분을 미리 읽게 합니다. 일반 요청이 대기 중이면 이번에는 미뤄 둡니다.",
+    "ShadowPrefill lets B read ahead while A replies. Queued requests defer this background work."
+   ]
+  ],
+  "3": [
+   [
+    "예시에서 가장 급한 요청에 삼 밀리초가 남았습니다. 한 번에 허용된 작업은 이 밀리초이므로 더 작은 이 밀리초가 한도입니다.",
+    "The tightest request has 3 ms to spare. A 2 ms cap leaves at most 2 ms for background work."
+   ],
+   [
+    "이 시간과 남은 메모리에 모두 들어가는 만큼만 읽습니다.",
+    "B reads only as many tokens as both the time and the free memory allow."
+   ]
+  ],
+  "4": [
+   [
+    "이제 실제로 비를 골랐습니다. 삼천칠십이 토큰이 준비돼 있어, 이전 입력은 천이십사 토큰만 더 읽으면 됩니다.",
+    "Now B is selected. With 3,072 tokens ready, only 1,024 of the old input remain unread."
+   ],
+   [
+    "새로 온 오백십이 토큰까지 합해 천오백삼십육 토큰을 읽고 답하기 시작합니다.",
+    "Add the 512 new tokens. B processes 1,536 tokens before it can start answering."
+   ]
+  ],
+  "5": [
+   [
+    "논문의 별도 실험은 작업량을 고정해 할당했습니다. 모델이 바뀐 호출에서 첫 토큰까지 걸린 시간이 육십오 점 구 퍼센트 줄었습니다.",
+    "In a separate fixed-credit test, time to first token fell 65.9% on calls that switched models."
+   ]
+  ],
+  "6": [
+   [
+    "백 번 중 열세 번만 바뀌었고, 시간 대부분은 답을 쓰는 데 들었습니다. 그래서 전체 과제의 모델 실행 시간은 거의 같았습니다.",
+    "Only 13% switched, and generation took most of the time. Total model time per task barely changed."
+   ]
+  ]
+ },
+ "14": {
+  "0": [
+   [
+    "이동 중에 다른 네트워크로 연결한 사용자가 대화를 이어 갑니다. 가까운 서버에는 이전 대화의 계산 결과가 없습니다.",
+    "A traveler reconnects and resumes a chat. The nearby server lacks the saved conversation state."
+   ]
+  ],
+  "1": [
+   [
+    "아까 읽은 문서를 요약해 달라는 요청입니다. 키와 값은 클라우드에 남아 있고, 첫 토큰은 이백 밀리초 안에 나와야 한다고 합시다.",
+    "The user wants a summary. The cloud has the keys and values. Assume a 200 ms first-token target."
+   ]
+  ],
+  "2": [
+   [
+    "기기 안의 모델은 품질이 낮고, 클라우드는 이백이십 밀리초가 걸립니다. 가까운 서버에서 캐시를 옮길지 다시 계산할지 봅시다.",
+    "The device misses quality and the cloud needs 220 ms. Can the edge server copy or rebuild the cache?"
+   ]
+  ],
+  "3": [
+   [
+    "접근 권한과 모델 버전, 입력의 앞부분이 맞는지 확인합니다. 초당 백 메가바이트면 팔 메가바이트를 옮기는 데 팔십 밀리초입니다.",
+    "Check access, model version and matching text. Moving 8 MB at 100 MB per second takes 80 ms."
+   ],
+   [
+    "연결하고 준비하는 이십 밀리초를 더하면 백 밀리초입니다.",
+    "Connection and setup add 20 ms, bringing the total to 100 ms."
+   ]
+  ],
+  "4": [
+   [
+    "첫 토큰을 만드는 삼십 밀리초를 더합니다. 복사하면 백삼십, 다시 계산하면 백팔십 밀리초라서 복사가 오십 밀리초 빠릅니다.",
+    "Add 30 ms for the first token. Copying takes 130 ms and rebuilding takes 180 ms, a 50 ms gap."
+   ]
+  ],
+  "5": [
+   [
+    "품질과 비용이 같다면 가까운 서버의 모델 에이를 고르고 캐시를 옮깁니다. 다음 요청이 올 위치를 예상해 복사본을 어디에 둘지도 정합니다.",
+    "At equal quality and cost, copy to model A at the edge. The next likely site guides what to retain."
+   ]
+  ],
+  "6": [
+   [
+    "회선 속도만 초당 사십 메가바이트로 낮춰 봅시다. 전송만 이백 밀리초라서 이제 다시 계산해야 목표를 맞춥니다.",
+    "At 40 MB per second, transfer alone takes 200 ms. Only rebuilding can still meet the target."
+   ],
+   [
+    "이 숫자는 설명용입니다. 논문에서 따진 여덟 가지 부하 조건도 실제 이동 환경에서 확인할 필요가 있습니다.",
+    "These times are examples. The paper’s eight workload scenarios still need mobile field tests."
+   ]
+  ]
+ },
+ "17": {
+  "0": [
+   [
+    "화상 통화 중 상대 얼굴이 자꾸 멈춥니다. 데이터를 보내는 속도를 낮춰야 할까요? 어떤 신호를 보고 결정하면 좋을까요?",
+    "A video call keeps freezing. Should we lower the sending rate? Which signal should guide us?"
+   ]
+  ],
+  "1": [
+   [
+    "넷지니의 안쪽 반복에서는 같은 신호를 여러 규칙에 넣습니다. 신호에 얼마나 민감하게 반응할 때 통화 품질이 좋아지는지 봅니다.",
+    "NetGenie’s inner loop tests how strongly each rule should react to the same set of signals."
+   ]
+  ],
+  "2": [
+   [
+    "바깥쪽에서는 모의 회선의 실제 용량을 압니다. 여러 규칙의 기록을 모아 용량 변화를 잘 보여 주는 신호를 다시 고릅니다.",
+    "The outer loop compares several rules’ logs against known link capacity to pick better signals."
+   ],
+   [
+    "새 신호를 안쪽으로 넘기면 그 신호에 맞는 전송 규칙을 다시 찾습니다.",
+    "The inner loop then searches again for a sending rule suited to those signals."
+   ]
+  ],
+  "3": [
+   [
+    "논문 그림에서 대화 횟수는 규칙을 찾으려고 언어 모델과 주고받은 횟수입니다.",
+    "The figure counts conversations with the language model during search."
+   ],
+   [
+    "두 단계로 나눴을 때는 오백십삼 번 만에, 한꺼번에 바꿔 천이백 번 시도했을 때보다 높은 점수를 얻었습니다.",
+    "The two loops reached a higher quality score in 513 conversations than joint search did in 1,200."
+   ]
+  ],
+  "4": [
+   [
+    "모델 선택에 적용할 때는 다른 모델의 정답률이 보이지 않습니다. 일부 질문만이라도 여러 모델에 같이 주고 채점해 보면 어떨까요?",
+    "Model logs hide unchosen answers. Could we send a sample to several models and grade each answer?"
+   ]
+  ]
+ },
+ "18": {
+  "0": [
+   [
+    "칩 면적을 줄이면서 계산도 빨라지게 하고 싶습니다. 루미나는 같은 길이의 입력 여덟 개로 모델 한 층을 계산하는 상황을 고정합니다.",
+    "LUMINA asks if a smaller chip can run faster. Fix one model layer and eight equal-length inputs."
+   ]
+  ],
+  "1": [
+   [
+    "예를 들어 연산 장치를 더 넣어도 시간이 그대로라면, 다른 곳에서 기다리는 이유를 찾아야 합니다.",
+    "If adding compute units hardly changes the time, what else is the chip waiting for?"
+   ],
+   [
+    "언어 모델이 자원 하나씩을 바꾼 실험과 모의실험 코드를 읽고, 다음에 바꿀 곳을 제안합니다.",
+    "A language model reads one-resource tests and simulator code, then suggests a design change."
+   ]
+  ],
+  "2": [
+   [
+    "엘엘엠 컴퍼스가 설계의 면적과 지연을 추정합니다. 예상보다 적게 빨라졌다면 무엇이 발목을 잡는지 추측부터 고칩니다.",
+    "LLMCompass estimates area and delay. A small gain may call for a new bottleneck hypothesis."
+   ]
+  ],
+  "3": [
+   [
+    "논문에서 두 조건을 다 통과한 설계는 스무 개 중 여섯 개입니다. 열일곱 점 오 배는 더 단순한 모형에서 잰 탐색 효율입니다.",
+    "Six designs met both goals. The 17.5× figure is search efficiency under a simpler model."
+   ]
+  ],
+  "4": [
+   [
+    "입력이 길어지면 메모리가 부족해질 수도 있겠죠. 입력 길이와 묶음 크기를 바꾸고 실제 장비에서도 순위가 유지되는지 봐야 합니다.",
+    "Longer inputs may strain memory. Vary length and batch size, then check the ranking on hardware."
+   ]
+  ]
+ },
+ "19": {
+  "0": [
+   [
+    "지피유 서른두 대가 각자 다른 입력 조각 하나씩을 갖고 있습니다. 모두가 나머지 서른한 조각도 받아야 계산을 이어 갑니다.",
+    "Each of 32 GPUs holds a different piece. Every GPU needs the other 31 pieces to continue."
+   ]
+  ],
+  "1": [
+   [
+    "옵티플로의 언어 모델이 경로를 제안합니다. 예를 들어 에이의 조각을 비가 받아서 씨로 넘깁니다.",
+    "OptiFlow’s language model proposes routes. For example, B receives A’s piece and forwards it to C."
+   ]
+  ],
+  "2": [
+   [
+    "비가 받기도 전에 씨로 보내면 안 되겠죠. 이 순서를 지키면서 전송 시작 시각을 정하는 건 별도의 스케줄러입니다.",
+    "B cannot forward a piece before it arrives. A separate scheduler sets legal start times."
+   ],
+   [
+    "실제 전송 시간을 재서 다음 제안에 반영합니다. 모델 가중치는 그대로입니다.",
+    "Measured transfer times guide the next proposal. The model weights stay fixed."
+   ]
+  ],
+  "3": [
+   [
+    "여기 세 숫자는 각각 다른 방법과 비교했을 때의 최대 개선 폭입니다. 한 번의 실행에서 세 효과를 다 얻었다는 뜻은 아닙니다.",
+    "Each number is a peak over a different baseline. The peaks can come from different runs."
+   ]
+  ],
+  "4": [
+   [
+    "예를 들어 계획을 찾는 데 일 초가 들고 쓸 때마다 일 밀리초가 줄면, 천 번은 써야 처음 쓴 시간을 되찾습니다.",
+    "Suppose search costs 1 second and each use saves 1 ms. Breaking even takes 1,000 uses."
+   ]
+  ]
+ },
+ "20": {
+  "0": [
+   [
+    "이미지 조각을 각기 다른 전문 신경망으로 보냅니다. 한 곳에만 일이 몰리면 나머지가 다 끝나도 한 묶음의 결과를 내놓지 못합니다.",
+    "Image tokens go to specialized networks. One overloaded expert can keep the whole batch waiting."
+   ]
+  ],
+  "1": [
+   [
+    "튜텔은 전문가마다 받은 토큰 수를 보고, 데이터를 놓아둔 위치는 유지하면서 일을 나누고 통신과 계산을 겹치는 방식을 바꿉니다.",
+    "Tutel uses token counts to adjust parallel work and overlap while preserving the data layout."
+   ]
+  ],
+  "2": [
+   [
+    "표에서 지피유 백이십팔 대를 쓴 줄을 보세요. 초당 칠백구십이 장을 같은 줄의 삼백칠십오 장으로 나누면 이 점 일일 배입니다.",
+    "In the 128-GPU row, divide 792 images per second by 375 on the same hardware to get 2.11×."
+   ]
+  ],
+  "3": [
+   [
+    "이 차이에는 통신 코드도 기여합니다. 따로 보고한 오 점 칠오 배는 전문가 한 층의 수치라서 전체 모델에 그대로 쓸 수 없습니다.",
+    "Communication code also changed. The separate 5.75× result covers only one expert layer."
+   ]
+  ]
+ },
+ "21": {
+  "0": [
+   [
+    "지피유 장비를 검사하는 동안에는 사용자 작업을 할 수 없습니다. 논문의 한 달 모의실험에서 전수 검사는 장비마다 백 시간이 넘게 걸립니다.",
+    "A GPU node cannot serve jobs during tests. Full testing costs over 100 hours per node in 30 days."
+   ]
+  ],
+  "1": [
+   [
+    "슈퍼벤치는 각 장비의 고장 위험과 검사 시간을 따져 필요한 검사를 고릅니다. 이전 자료로 익힌 기준을 벗어난 측정치를 찾습니다.",
+    "SuperBench weighs fault risk against test time, then flags readings outside learned limits."
+   ]
+  ],
+  "2": [
+   [
+    "선별 검사에서 장애 사이의 평균 시간은 이백육십이 시간입니다. 검사하지 않을 때의 스물두 배가 넘지만, 전수 검사와는 훨씬 가깝습니다.",
+    "The 262-hour gap is over 22 times the no-test gap and close to the full-test gap."
+   ]
+  ],
+  "3": [
+   [
+    "그런데 한 달 동안 장애 건수는 전수 검사보다 조금 많았습니다. 검사 시간을 줄인 만큼 더 오래 가동했을 수 있죠.",
+    "Yet selective testing had slightly more incidents in a month. Less testing may mean more uptime."
+   ],
+   [
+    "같은 시간 동안 가동하고 새로운 고장을 넣어 보아야 어느 쪽이 더 잘 찾아내는지 알 수 있습니다.",
+    "Match operating hours and inject new faults to compare detection."
+   ]
+  ]
+ },
+ "22": {
+  "0": [
+   [
+    "네트워크에 들어온 패킷을 전달해도 될까요? 클릭 엔피에서는 주소를 읽고 규칙을 검사해 통과시키는 과정을 모듈로 나눕니다.",
+    "Should a packet pass? ClickNP splits reading its address, checking the rule and forwarding it."
+   ]
+  ],
+  "1": [
+   [
+    "회로를 바꿀 수 있는 칩에 각 단계를 배치합니다. 첫 패킷을 검사하는 동안 다음 패킷의 주소를 미리 읽을 수 있죠.",
+    "A programmable chip can read packet 2’s address while checking the rule for packet 1."
+   ]
+  ],
+  "2": [
+   [
+    "같은 양의 데이터라도 패킷이 작아지면 규칙을 더 자주 검사해야 합니다. 논문의 시제품은 시험한 크기마다 회선 속도를 따라갔습니다.",
+    "Smaller packets require more checks per second. The prototype kept up at every tested size."
+   ]
+  ],
+  "3": [
+   [
+    "스케줄링 규칙이 자주 바뀌면 어떨까요? 규칙을 바꾸는 간격을 줄여 가며 회로와 서버의 상태를 갱신하는 시간까지 재 봅시다.",
+    "Would frequent policy changes erase the gain? Include chip and host updates in each timing test."
+   ]
+  ]
+ },
+ "23": {
+  "0": [
+   [
+    "주문 번호 칠 번의 배송 상태를 조회한다고 합시다. 케이브이 다이렉트에서는 요청을 받은 네트워크 카드가 그 번호로 값을 찾습니다.",
+    "A customer asks about order 7. In KV-Direct, the network card looks up the status by order number."
+   ]
+  ],
+  "1": [
+   [
+    "값은 서버의 메모리에 있습니다. 카드는 피씨아이 이 연결을 통해 값을 읽어 답하고, 그사이에 다른 주문도 조회할 수 있습니다.",
+    "The card reads host memory over PCIe and returns the value. Reads for other orders can overlap."
+   ]
+  ],
+  "2": [
+   [
+    "카드 한 장의 최고치와 열 장을 함께 쓴 서버의 합계가 보입니다. 비교할 때는 요청의 크기와 부하가 같은지부터 확인해야 합니다.",
+    "Compare the single-card peak and ten-card total only after matching operation size and load."
+   ]
+  ],
+  "3": [
+   [
+    "언어 모델의 키와 값은 주문 기록 하나보다 훨씬 클 수 있습니다. 같은 대역폭에서 블록 크기를 바꾸고 오래 기다린 요청도 살펴봐야 합니다.",
+    "Model cache blocks can be much larger. Fix bandwidth, vary block size and track long waits."
+   ]
+  ]
+ },
+ "24": {
+  "0": [
+   [
+    "게이트웨이 세 곳이 각자 가장 바쁜 시간에 맞춰 코어 네 개씩을 확보합니다. 정오와 저녁처럼 바쁜 시간이 다르면 빈자리가 생기겠죠.",
+    "Three gateways reserve four cores each for peak traffic. Different peak times can leave cores idle."
+   ]
+  ],
+  "1": [
+   [
+    "넷커널은 가상 머신마다 애플리케이션용 코어 하나를 남깁니다. 데이터를 빠짐없이 보내는 통신 처리는 한데 모읍니다.",
+    "NetKernel keeps one application core per virtual machine and pools reliable network delivery."
+   ]
+  ],
+  "2": [
+   [
+    "논문이 같은 트래픽을 다시 흘렸을 때 통신에 다섯 개, 조정에 한 개가 들었습니다. 전용 세 개를 더해도 열두 개 중 세 개가 남습니다.",
+    "Replaying the traffic took 5 network cores, 1 coordinator and 3 application cores, saving 3 of 12."
+   ]
+  ],
+  "3": [
+   [
+    "세 곳의 요청이 동시에 몰리면 여분이 줄어듭니다. 총량은 그대로 두고 몰리는 시각만 맞춰서 지연이 큰 요청을 비교해 보면 어떨까요?",
+    "Would shared capacity still suffice if bursts coincided? Align the peaks and compare tail delays."
+   ]
+  ]
+ },
+ "25": {
+  "0": [
+   [
+    "클라우드에서 패킷 처리 규칙을 바꾸려 합니다. 스마트스위치는 먼저 각 단계에서 허용할 동작을 피포 언어로 지정합니다.",
+    "To change cloud traffic rules, SmartSwitch first defines the actions allowed at each stage in P4."
+   ]
+  ],
+  "1": [
+   [
+    "패킷은 한 스위치 안에서 정해진 순서로 움직입니다. 새 규칙이 요구하는 동작을 바로 그 단계에서 할 수 있어야 합니다.",
+    "A packet follows fixed stages. Each action must be available where the rule needs it."
+   ]
+  ],
+  "2": [
+   [
+    "논문의 두 숫자는 서로 다른 질문에 답합니다. 초당 처리한 비트 수와, 같은 전력으로 이전 세대보다 얼마나 더 처리했는지입니다.",
+    "One figure measures bits per second. The other compares work per unit of power across generations."
+   ]
+  ],
+  "3": [
+   [
+    "자동으로 만든 스케줄링 규칙도 허용된 동작만 쓰게 한다면, 범위를 벗어나는 요청이 얼마나 자주 생기고 얼마나 늦어질까요?",
+    "If rules can use only approved actions, how often will requests need slower special handling?"
+   ]
+  ]
+ },
+ "26": {
+  "0": [
+   [
+    "거래 순서가 정해지기 전에 결제를 미리 계산해 봅시다. 앞선 거래가 잔액을 바꾸면 미리 계산한 결과를 그대로 써도 될까요?",
+    "Check a payment early. Can we reuse the result if a prior transaction changes the balance?"
+   ]
+  ],
+  "1": [
+   [
+    "포러너는 여러 상태에서 실행해 보고, 각 경로의 중간 결과와 조건을 함께 남깁니다. 순서가 정해지면 실제 상태로 조건을 검사합니다.",
+    "Forerunner saves partial results and conditions for possible paths, then checks the actual state."
+   ]
+  ],
+  "2": [
+   [
+    "논문에서 미리 본 거래만 따지면 평균 팔 점 삼구 배 빨랐습니다. 늦게 온 거래까지 포함하면 육 점 영육 배입니다.",
+    "The study reports 8.39× for transactions seen early. Including late arrivals gives 6.06× overall."
+   ]
+  ],
+  "3": [
+   [
+    "같은 질문으로 문서를 검색해도 원문이 바뀌면 답이 달라질 수 있습니다. 문서 버전과 대화 맥락을 확인하는 비용과 잘못 재사용한 비율을 함께 재야 합니다.",
+    "A changed document can invalidate an answer. Measure validation cost and incorrect reuse together."
+   ]
+  ]
+ },
+ "27": {
+  "0": [
+   [
+    "작업 목록을 처리할 프로그램을 예로 들죠. 에피코더는 기존 코드에서 입력 읽기, 정렬, 결과 반환처럼 큰 기능 아래 작은 기능을 찾습니다.",
+    "EpiCoder breaks a program into features. A job handler might read, sort and return requests."
+   ]
+  ],
+  "1": [
+   [
+    "정렬만 시키던 문제에 입력 검사와 출력 형식을 더하면 범위가 넓어집니다. 각 검사에 세부 단계를 더하면 더 깊은 문제를 만들 수 있습니다.",
+    "Add validation and formatting for breadth. Add steps inside each check for depth."
+   ]
+  ],
+  "2": [
+   [
+    "이렇게 훈련한 모델이 처음 쓴 코드를 채점했습니다. 한 시험에서는 칠 점 사 퍼센트포인트 앞서고 다른 시험에서는 일 점 팔 퍼센트포인트 뒤졌습니다.",
+    "On first attempts, EpiCoder led by 7.4 percentage points on one suite and trailed by 1.8 on another."
+   ]
+  ],
+  "3": [
+   [
+    "그렇다면 스케줄러 코드는 직접 시험해야겠죠. 같은 토큰 수로 코드를 만들게 하고 메모리 한도를 낮춰 봅시다.",
+    "For scheduler code, give both models the same token budget and tighten the memory limit."
+   ],
+   [
+    "새 한도를 지키는지, 실패했을 때 직전에 잘 작동하던 정책으로 돌아가는지 확인합니다.",
+    "Check whether the code obeys the new limit and restores the last working policy after a failure."
+   ]
+  ]
+ }
+}

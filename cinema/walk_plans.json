@@ -1,0 +1,476 @@
+{
+ "3": {
+  "0": [
+   [
+    "프로그래머가 코딩 에이전트에게 테스트에서 발견한 버그를 고쳐 달라고 합니다.",
+    "A developer asks a coding agent to fix a bug that caused a test to fail."
+   ],
+   [
+    "에이전트는 모델에게 다음 행동을 물을 때마다 지난번 오류 기록을 함께 보냅니다.",
+    "Each time the agent asks the model what to do next, it resends the error log."
+   ]
+  ],
+  "1": [
+   [
+    "모델은 실패한 줄을 확인하고, 그 줄이 들어 있는 파일을 열어 달라고 했습니다.",
+    "The model has seen which line failed and asks to open the file that contains it."
+   ],
+   [
+    "파일을 기다리는 동안 카르타는 긴 기록을 다음에도 보낼지 따져 봅니다.",
+    "While the file loads, CARTA decides whether to send that long log again."
+   ]
+  ],
+  "2": [
+   [
+    "예시 입력에서 오류 기록은 캐시의 세 번째 구간부터 시작합니다. 이 기록만 표식으로 바꿀 수 있습니다.",
+    "In our example the log starts in cache unit 3. Only this log can become a short marker."
+   ],
+   [
+    "수정 요청과 도구 호출은 보존하고, 파일 내용도 도착하면 그대로 넣습니다.",
+    "Keep the task and tool calls. Include the full file contents when they arrive."
+   ]
+  ],
+  "3": [
+   [
+    "카르타는 같은 모델의 과거 실행에서 어떤 기록을 다시 찾았는지 학습합니다.",
+    "CARTA learns from earlier runs which tool results the same model requested again."
+   ],
+   [
+    "여기서는 다시 찾을 확률을 십 퍼센트로 잡고, 앞으로 모델을 네 번 더 부른다고 가정합니다.",
+    "Assume a 10% chance of fetching this log again and four more model calls."
+   ]
+  ],
+  "4": [
+   [
+    "이백십이 토큰을 열두 토큰으로 줄이면 매번 이백 토큰씩, 네 번에 팔백 토큰이 줄어듭니다.",
+    "Replacing 212 tokens with 12 saves 200 per call, or 800 over four calls."
+   ]
+  ],
+  "5": [
+   [
+    "두 번 호출한 뒤 기록을 다시 찾으면 추가 호출에 삼천 토큰만큼 비용이 듭니다.",
+    "If we need the log after two calls, fetching it costs the equivalent of 3,000 tokens."
+   ],
+   [
+    "남은 두 번에 원문을 넣는 비용까지 합쳐서 삼천사백이십사입니다. 이 중 십 퍼센트가 기대 비용입니다.",
+    "Adding the log to the last two calls brings the cost to 3,424. The expected cost is 10% of that."
+   ]
+  ],
+  "6": [
+   [
+    "기대 비용이 팔백보다 작아 편집을 예약합니다. 아직 기록이나 캐시에서 지운 건 없습니다.",
+    "The expected cost is below 800, so CARTA schedules the edit. The history and cache remain intact."
+   ]
+  ],
+  "7": [
+   [
+    "도구를 기다리는 두 세션에 편집 후 필요한 양을 빼면, 총 팔천팔백 중 삼천이 남습니다.",
+    "Reserve space for two waiting sessions at their planned sizes. That leaves 3,000 of 8,800 units."
+   ],
+   [
+    "남은 공간에는 세 세션이 일할 수 있습니다. 지금 두 세션이 일하고 있으니 하나 더 받습니다.",
+    "Three sessions can run in the remaining space. Two are active, so a fifth session can enter."
+   ]
+  ],
+  "8": [
+   [
+    "공간이 부족해지면, 두 세션이 공유한 앞부분을 빼고 실제로 비울 수 있는 양을 셉니다.",
+    "When space runs short, exclude shared data to count how much eviction can actually free."
+   ],
+   [
+    "각자 비우는 양에 대기 시간을 곱하고, 에이에는 편집으로 팔 초간 아낄 양을 더합니다.",
+    "Multiply private space by the wait. For A, add the space saved by editing over eight seconds."
+   ],
+   [
+    "복구할 입력 크기로 나누면 에이의 점수가 더 큽니다. 에이만 쓰는 부분을 먼저 비웁니다.",
+    "Divide by the input size to rebuild. A scores higher, so evict its private data first."
+   ]
+  ],
+  "9": [
+   [
+    "에이가 돌아오면 엔진은 원문과 편집 제안을 받습니다. 공유한 앞의 두 구간은 남아 있습니다.",
+    "When A returns, the engine receives the full input and the proposed edit. Two shared units remain."
+   ],
+   [
+    "세 번째 구간은 어차피 다시 계산해야 합니다. 여기서 표식을 넣고 그 뒤만 새로 계산합니다.",
+    "Unit 3 needs rebuilding anyway. Insert the marker there and recompute only the missing suffix."
+   ]
+  ],
+  "10": [
+   [
+    "엔진이 길이와 내용의 지문인 해시를 보냅니다. 에이전트도 직접 편집해 두 값을 대조합니다.",
+    "The engine sends a length and a fingerprint. The agent reconstructs the edit and checks both."
+   ],
+   [
+    "둘 다 맞아야 기록을 바꿉니다. 그래야 다음에 같은 입력 뒤에 새 결과를 붙일 수 있습니다.",
+    "Update the history only if both match. Then the new result follows the same input on both sides."
+   ]
+  ],
+  "11": [
+   [
+    "이번 입력은 이백 토큰 줄었습니다. 네 번에 걸친 예상 순절감은 사백오십칠 점 육 토큰입니다.",
+    "This input is 200 tokens shorter. Expected net savings over four calls are 457.6 tokens."
+   ]
+  ],
+  "12": [
+   [
+    "여기서는 실패한 줄을 다른 곳에서도 찾을 수 있습니다. 실제로 고쳤는지는 테스트로 확인해야 합니다.",
+    "Another clue identifies the failing line here. We still need to test the fix."
+   ],
+   [
+    "논문에서는 도구 호출 백 번당 반복이 사 점 칠 회 늘었습니다. 반복 횟수만으로는 성공 여부를 모릅니다.",
+    "The paper saw 4.7 more repeats per 100 tool calls. That count alone cannot tell us if a fix worked."
+   ]
+  ],
+  "13": [
+   [
+    "어느 지점에서 판단이 바뀔까요? 팔백을 복구 비용으로 나누면 약 이십삼 점 사 퍼센트입니다.",
+    "When does the decision flip? Divide 800 by the recovery cost of 3,424 to get about 23.4%."
+   ]
+  ],
+  "p0": [
+   [
+    "먼저 원래 조건입니다. 다시 찾을 확률이 십 퍼센트이고, 캐시는 편집 위치 직전까지만 남았습니다.",
+    "Start at 10% with cached data ending just before the edit. The engine can use the marker."
+   ]
+  ],
+  "p1": [
+   [
+    "확률만 삼십 퍼센트로 올리면 기대 비용이 천 토큰을 넘습니다. 원문을 유지합니다.",
+    "Raise only the probability to 30%. Expected cost exceeds 1,000 tokens, so keep the log."
+   ]
+  ],
+  "p2": [
+   [
+    "다시 십 퍼센트로 두고 세 번째 구간까지 캐시에 남깁니다. 이미 계산한 부분이라 편집을 건너뜁니다.",
+    "Back at 10%, keep unit 3 in the cache. The engine reuses that work and skips the edit."
+   ]
+  ],
+  "p3": [
+   [
+    "이번엔 실패한 줄을 알려 주는 유일한 단서가 기록 안에 있습니다. 다시 찾을 확률은 오 퍼센트뿐입니다.",
+    "Now the log contains the only clue. The predicted chance of another lookup is just 5%."
+   ],
+   [
+    "비용만 보면 가리겠지만, 단서가 사라진 줄 모르고 엉뚱한 코드를 고칠 수 있습니다.",
+    "The cost rule hides it. The agent may never notice the loss and may edit the wrong code."
+   ]
+  ]
+ },
+ "1": {
+  "0": [
+   [
+    "선생님이 학생의 코딩 문제 풀이 영상을 올렸습니다. 학생의 설명과 코드를 모범 답안과 비교해야 합니다.",
+    "A teacher uploads a video of a student solving a coding problem. Check it against a reference."
+   ],
+   [
+    "무라캅은 이 작업을 여러 장치에 어떻게 나눠 맡길지 정합니다.",
+    "Murakkab decides which devices will handle each part of the work."
+   ]
+  ],
+  "1": [
+   [
+    "삼십 초 안에 끝내야 합니다. 그래픽 처리 장치인 지피유는 여섯 장까지 쓸 수 있습니다.",
+    "The deadline is 30 seconds. We can use up to six graphics processors, or GPUs."
+   ],
+   [
+    "도구 일부를 중앙 처리 장치인 시피유로 옮겨도 될까요?",
+    "Can the central processor, or CPU, take over some tools and still meet the deadline?"
+   ]
+  ],
+  "2": [
+   [
+    "문제만 있으면 모델이 모범 코드를 쓸 수 있습니다. 동시에 다른 도구들이 영상을 분석합니다.",
+    "The model needs only the problem to write reference code. Other tools analyze the video in parallel."
+   ],
+   [
+    "마지막 비교는 두 결과가 모두 나와야 시작합니다. 늦게 끝나는 쪽이 관건입니다.",
+    "The final check needs both results. The slower branch sets its start time."
+   ]
+  ],
+  "3": [
+   [
+    "무라캅은 장치별 실행 시간을 잽니다. 여기서는 계산을 따라가기 쉽게 시간을 가정했습니다.",
+    "Murakkab measures task times on each device. We use illustrative times for this calculation."
+   ],
+   [
+    "코드는 이십 초 걸립니다. 영상 쪽은 물체를 검출한 다음 음성을 글로 바꾼다고 두겠습니다.",
+    "Code takes 20 seconds. On the video branch, assume detection runs before transcription."
+   ]
+  ],
+  "4": [
+   [
+    "영상 도구마다 지피유 한 장씩 주면 오 초와 사 초를 더해 구 초 만에 끝납니다.",
+    "Give each video tool a GPU. Detection takes five seconds and transcription four, for nine in all."
+   ],
+   [
+    "코드가 나올 때까지 십일 초 기다립니다. 비교에 삼 초를 더하면 총 이십삼 초입니다.",
+    "The video result waits 11 seconds for the code. Three more seconds for checking gives 23 seconds."
+   ]
+  ],
+  "5": [
+   [
+    "음성 인식만 시피유로 옮기면 영상 처리는 십구 초로 늘지만, 코드보다 일 초 먼저 끝납니다.",
+    "Move only speech to the CPU. Video now takes 19 seconds, still one second ahead of the code."
+   ],
+   [
+    "기다리던 시간을 썼기 때문에 지피유 한 장을 빼도 전체 시간은 같습니다.",
+    "The slower transcription uses time we spent waiting. We save one GPU with no overall delay."
+   ]
+  ],
+  "6": [
+   [
+    "반대로 물체 검출만 옮기면 검출에만 삼십이 초가 걸립니다. 같은 다섯 장을 써도 마감을 넘깁니다.",
+    "Move detection instead. It takes 32 seconds alone. With the same five GPUs, the plan runs late."
+   ]
+  ],
+  "7": [
+   [
+    "둘 다 시피유로 옮기면 두 도구에 사십육 초, 최종 비교까지 사십구 초입니다.",
+    "Put both on the CPU. The tools take 46 seconds together and the check brings the total to 49."
+   ]
+  ],
+  "8": [
+   [
+    "네 가지 배치에 장비 수와 마감 시간을 함께 적용합니다. 위쪽 두 가지가 모두 통과합니다.",
+    "Check each plan against both the GPU limit and the deadline. Only the first two pass."
+   ]
+  ],
+  "9": [
+   [
+    "통과한 것 중 지피유를 적게 쓰는 쪽을 택합니다. 장수가 같을 때만 시간으로 가릅니다.",
+    "Among feasible plans, minimize GPU count. Use finish time to break ties."
+   ]
+  ],
+  "10": [
+   [
+    "실제 논문은 여러 요청을 함께 봅니다. 품질과 수요를 고려해 모델을 몇 개 띄울지 정합니다.",
+    "The paper handles many requests together. Quality and demand influence how many model copies to run."
+   ],
+   [
+    "각 복사본에 보낼 요청 비율을 정하고, 수요가 급증하면 자원을 늘리거나 다시 계획합니다.",
+    "It splits traffic among copies. A surge can prompt more copies or a new plan."
+   ]
+  ],
+  "11": [
+   [
+    "예제의 출력은 검출은 지피유, 음성은 시피유라는 배치와 칠 초의 여유입니다.",
+    "Our plan uses a GPU for detection and a CPU for speech. It leaves seven seconds to spare."
+   ],
+   [
+    "학생의 실제 풀이가 맞는지는 모델을 실행하고 비교해야 알 수 있습니다.",
+    "To grade a real solution, we would still need to run the models and compare the results."
+   ]
+  ],
+  "12": [
+   [
+    "논문 그림 십이에서는 두 도구를 다 옮기자 검출기가 시피유 코어를 모두 써서 마감을 넘겼습니다.",
+    "In Figure 12, moving both tools missed the deadline because detection occupied every CPU core."
+   ]
+  ],
+  "13": [
+   [
+    "저희 예제로 돌아와 음성 인식만 십사 초에서 이십육 초로 늘려 보죠. 어느 배치가 남을까요?",
+    "Back in our example, increase CPU speech time from 14 to 26 seconds. Which plan survives?"
+   ]
+  ],
+  "p0": [
+   [
+    "먼저 기준을 보면, 최종 비교에 삼 초가 필요하니 두 갈래가 모두 이십칠 초 안에 끝나야 합니다.",
+    "At the original deadline, both branches must finish by 27 seconds to leave three for checking."
+   ]
+  ],
+  "p1": [
+   [
+    "느려진 음성 인식에 검출과 비교를 더하면 삼십사 초입니다. 지피유 여섯 장이 다 필요합니다.",
+    "With slower speech, detection and checking bring the total to 34 seconds. We need all six GPUs."
+   ]
+  ],
+  "p2": [
+   [
+    "원래 속도로 돌아와 마감을 오십 초로 늘리면, 사십구 초짜리 네 장 배치도 통과합니다.",
+    "Restore the old speed and allow 50 seconds. Even the four-GPU plan qualifies at 49 seconds."
+   ]
+  ],
+  "p3": [
+   [
+    "마감이 다시 삼십 초인데 지피유가 네 장뿐이면, 네 가지 중 가능한 배치가 하나도 없습니다.",
+    "With 30 seconds and just four GPUs available, none of the four placements works."
+   ],
+   [
+    "이때는 다른 모델을 쓰거나 자원을 더 확보해야 합니다.",
+    "The service would need a different model or more resources to meet that deadline."
+   ]
+  ]
+ },
+ "2": {
+  "0": [
+   [
+    "한 기자가 두 연구소 중 어느 곳이 먼저 문을 열었는지 물었습니다.",
+    "A reporter asks which of two research labs opened first."
+   ],
+   [
+    "심바이오시스는 근거를 얼마나 찾고 어느 모델에 답을 맡길지 정합니다.",
+    "SymbioSys decides how much evidence to gather and which model should write the answer."
+   ]
+  ],
+  "1": [
+   [
+    "예시의 두 연구소는 가상입니다. 기자는 근거가 있는 답을 빨리 원하지만 대형 모델에는 대기 줄이 깁니다.",
+    "Both labs are fictional. The reporter wants a quick, well-sourced answer. The large model is busy."
+   ]
+  ],
+  "2": [
+   [
+    "먼저 요청이 오기 전에 하는 일부터 봅시다. 논문에서는 응용 분야마다 학습 문제 스무 개를 씁니다.",
+    "Before live requests arrive, the researchers use 20 training tasks per application."
+   ],
+   [
+    "교사 모델이 풀이 과정과 정답을 대조합니다. 예를 들어 날짜가 하나 빠지면 다시 찾게 할 수 있습니다.",
+    "A teacher checks the steps against a reference answer. It might add a search for a missing date."
+   ]
+  ],
+  "3": [
+   [
+    "절차를 고칠 때마다 새 후보를 만듭니다. 성적이 좋은 세 후보를 두 번씩 더 실행합니다.",
+    "Each edit creates a candidate. The teacher runs the top three candidates twice more."
+   ],
+   [
+    "각각 세 번의 평균을 내고, 가장 높은 절차를 다음 단계의 기준으로 삼습니다.",
+    "The procedure with the highest three-run average becomes the starting point for the next stage."
+   ]
+  ],
+  "4": [
+   [
+    "이번에는 다른 요청도 함께 보냅니다. 한가할 때와 두 배, 네 배쯤 느려질 때를 비교합니다.",
+    "Add background traffic. Compare idle models with models slowed by roughly two or four times."
+   ],
+   [
+    "교사 모델은 검색 깊이와 추론량, 단계마다 쓸 모델을 바꾸고 품질과 시간을 기록합니다.",
+    "The teacher varies search depth, reasoning effort and model choice, then records quality and time."
+   ]
+  ],
+  "5": [
+   [
+    "그림 팔은 대형 모델이 혼잡할 때의 후보 세 개를 보여 줍니다. 각 행이 처음부터 끝까지 한 계획입니다.",
+    "Figure 8 compares three plans when the large model is busy. Each row covers a complete workflow."
+   ],
+   [
+    "모두 대형 모델에 맡기면 평균 백구 초, 중형 모델이 답을 쓰면 이십이 점 팔 초입니다.",
+    "Using only the large model takes 109 seconds on average. A mid-size writer cuts that to 22.8."
+   ],
+   [
+    "일찍 멈추는 규칙까지 넣으면 십육 초입니다. 이 값들은 학습 문제들의 평균입니다.",
+    "Adding an early stop brings the mean to 16 seconds. These are averages over training tasks."
+   ]
+  ],
+  "6": [
+   [
+    "논문은 평균 품질이 기준보다 영 점 영오 넘게 떨어진 후보를 제외합니다.",
+    "The paper discards plans that lose more than 0.05 in mean quality relative to the reference."
+   ],
+   [
+    "남은 후보를 사용자 선호에 맞춰 비교하고, 어떤 단계에 작은 모델을 써도 되는지 지침을 만듭니다.",
+    "The teacher compares the rest against user preferences and learns where a smaller model can help."
+   ]
+  ],
+  "7": [
+   [
+    "이제 기자의 질문이 왔습니다. 계획 모델은 지침과 현재 혼잡도를 보고 실행할 계획 하나를 작성합니다.",
+    "The reporter’s question arrives. A planner uses the guidance and current load to write one plan."
+   ],
+   [
+    "화면의 제이슨은 각 단계의 입력과 담당 모델, 앞서 끝나야 할 일을 적는 형식입니다.",
+    "JSON lists each step, its inputs, the model to use and which steps must finish first."
+   ]
+  ],
+  "8": [
+   [
+    "두 문서를 찾아 읽고 두 연도를 답변 모델에 넘깁니다. 에이는 천구백칠십팔 년, 비는 천구백팔십삼 년입니다.",
+    "The reader passes both dates to the answer model. Lab A opened in 1978 and Lab B in 1983."
+   ],
+   [
+    "두 연도를 빼면 에이가 오 년 먼저 문을 열었다고 답할 수 있습니다.",
+    "Subtracting the dates gives the answer. Lab A opened five years earlier."
+   ]
+  ],
+  "9": [
+   [
+    "그런데 첫 문서에서 멈추면 비의 연도를 모릅니다. 이 한 질문에는 근거가 부족합니다.",
+    "Stopping after document A leaves us without B’s date. We cannot justify this comparison."
+   ],
+   [
+    "화면의 영 점은 여러 문제의 평균에 아직 감점을 적용하지 않았다는 뜻입니다.",
+    "Zero here means we have yet to impose any loss on the average across tasks."
+   ]
+  ],
+  "10": [
+   [
+    "대기 시간도 바꿔 보겠습니다. 처음엔 중형 모델의 추가 대기를 영 초로 놓습니다.",
+    "We will also vary the queue. Start with zero extra waiting time for the mid-size model."
+   ],
+   [
+    "중형 모델을 쓰는 두 계획에만 추가 시간을 더하고 대형 모델의 시간은 고정합니다.",
+    "Only two plans use the mid-size model. The time for the large-only plan stays fixed."
+   ]
+  ],
+  "11": [
+   [
+    "이 예제에서는 평균 삼십구 점 이상인 후보 중 가장 빠른 것을 고릅니다. 지금은 십육 초짜리가 이깁니다.",
+    "For this exercise, choose the fastest plan scoring at least 39 on average. Early exit wins at 16 s."
+   ],
+   [
+    "지금은 결과를 다 보고 비교하지만, 실제로 요청을 보낼 때는 이 점수들을 미리 알 수 없습니다.",
+    "We can compare the scores after the runs. A live planner has to choose before seeing them."
+   ]
+  ],
+  "12": [
+   [
+    "논문의 별도 실험에서 중간 부하일 때 절차까지 조정하면 평균 품질이 삼 퍼센트포인트 올랐습니다.",
+    "In a separate paper test at medium load, adapting the workflow raised mean quality by three points."
+   ],
+   [
+    "어떤 질문이 근거를 잃었는지 보려면 같은 질문을 두 방식으로 풀고, 제때 맞혔는지 대조해야 합니다.",
+    "To find who lost evidence, run both plans on the same questions and compare timely correct answers."
+   ]
+  ],
+  "13": [
+   [
+    "다시 저희 예제입니다. 자료를 놓친 탓에 조기 종료의 평균이 오 점 낮아진다고 가정해 보죠.",
+    "Back to our example. Suppose missing evidence lowers the average early-exit score by five points."
+   ]
+  ],
+  "p0": [
+   [
+    "먼저 감점도 추가 대기도 없는 기준입니다. 조기 종료는 사십이 점으로 기준을 삼 점 넘습니다.",
+    "With no loss or added wait, early exit scores 42. That leaves three points above the cutoff."
+   ]
+  ],
+  "p1": [
+   [
+    "오 점을 빼면 삼십칠 점이라 탈락합니다. 중형 모델이 끝까지 답을 쓰는 계획이 가장 빠릅니다.",
+    "Losing five points gives 37, below the cutoff. A mid-size writer now wins at 22.8 seconds."
+   ]
+  ],
+  "p2": [
+   [
+    "감점 없이 중형 모델에 백 초만 더 기다리게 해 보죠. 조기 종료도 백십육 초가 걸립니다.",
+    "With no score loss, add 100 seconds to the mid-size queue. Even early exit now takes 116 seconds."
+   ],
+   [
+    "대형 모델만 쓰는 쪽이 칠 초 먼저 끝납니다.",
+    "The large-only plan now finishes seven seconds earlier."
+   ]
+  ],
+  "p3": [
+   [
+    "이번엔 백 초를 기다리고 조기 종료 점수도 육 점 내립니다. 조기 종료는 느리고 점수도 모자랍니다.",
+    "Keep the extra 100 seconds and take six points off early exit. It is slower and scores too low."
+   ],
+   [
+    "대형 모델이 다시 이기지만, 이번에는 점수와 시간 두 조건이 모두 순위에 영향을 줍니다.",
+    "The large-only plan still wins. Now both quality and waiting time work against early exit."
+   ]
+  ]
+ }
+}

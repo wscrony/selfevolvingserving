@@ -1,0 +1,37 @@
+{
+ "0":{
+ "0":[["먼저 한 건의 요청을 끝까지 따라가 보죠. 이 예에서 정답을 보낼 수 있는 시간은 칠 점 일 초입니다.","Follow one request from start to finish. Alice needs the right answer within 7.1 seconds."]],
+ "1":[["에이전트는 모델을 불러 판단을 맡기고, 필요하면 외부 도구로 정보를 가져오는 프로그램입니다.","An agent calls a model to make decisions and uses tools to collect missing information."],["지금 받은 청구서에는 발주 번호 사십이만 있고 회사가 승인한 금액은 없습니다.","The invoice gives us order number 42. It leaves out the amount the company approved."]],
+ "2":[["그래픽 처리 장치인 지피유에서 모델이 사 초 동안 입력을 읽고, 사십이 번 발주서를 찾아 달라는 지시를 내립니다.","On the GPU, the model takes 4 seconds to read the input and request order 42."],["이 지시는 데이터베이스로 갑니다. 앨리스는 아직 답을 기다리고 있습니다.","That instruction goes to the database. Alice is still waiting for her answer."]],
+ "3":[["조회에는 이 초가 걸립니다. 그동안 지피유는 다른 사용자인 밥의 요청을 처리할 수 있습니다.","The lookup takes 2 seconds. The GPU can serve Bob in the meantime."],["모델이 앞서 계산한 값은 키 밸류 캐시라는 메모리 공간에 남겨 둡니다. 여기서는 일 점 이 초 동안 보호합니다.","We keep the model’s earlier work in a key–value cache and protect it for 1.2 seconds."]],
+ "4":[["사 초에 보호를 시작했으니 오 점 이 초에 끝납니다. 공간이 넉넉하면 보호가 끝나도 캐시를 그대로 둡니다.","Protection ends at 4 + 1.2 = 5.2 seconds. With space to spare, the cache stays in place."]],
+ "5":[["육 초에 데이터베이스가 백 달러를 돌려줍니다. 앞서 읽은 부분은 재사용하고 새 금액만 처리하면 됩니다.","At 6 seconds the database returns $100. The model can reuse the invoice and read just the new amount."]],
+ "6":[["백이십 달러에서 백 달러를 빼면 이십 달러 차이입니다. 답을 쓰는 데 일 초가 더 걸려 칠 초에 끝납니다.","The bill is $20 too high. Writing that answer takes 1 second, so Alice gets it at 7 seconds."]],
+ "7":[["이 한 건에도 누가 일을 맡고, 무엇을 보관하고, 다음에는 어느 결정을 바꿀지 세 가지 문제가 있습니다.","Who runs each step? What stays in memory? Which choice should change next time?"]],
+ "8":[["오 점 오 초에 밥이 그 공간을 가져간 경우와 비교해 보죠. 청구서 원본은 그대로지만 계산을 다시 해야 합니다.","Now Bob needs the space at 5.5 seconds. The invoice survives, but the model must redo some work."],["다시 계산하는 데 영 점 삼 초가 걸리면 정답은 같아도 마감보다 영 점 이 초 늦습니다.","Rebuilding adds 0.3 seconds. The same answer arrives 0.2 seconds late."]],
+ "9":[["이 표는 세로로 보면 한 기법의 영향이 어디까지 이어지는지 보여 줍니다. 카르타의 열을 보세요.","Read down CARTA’s column to follow the effect of a change across layers."]],
+ "10":[["가로로는 같은 자원을 다르게 쓰는 기법들을 볼 수 있습니다. 키 밸류 캐시 행을 따라가 보세요.","Read across the KV row to compare ways of managing the same resource."]],
+ "p0":[["네 경우를 같은 마감으로 비교합니다. 우선 기준은 조회 이 초, 재계산 없이 총 칠 초입니다.","Hold the deadline fixed for four runs. With a 2-second lookup and no rebuild, the total is 7 seconds."]],
+ "p1":[["밥이 공간을 차지하면 모델이 다시 준비되는 시각은 육 점 삼 초, 답을 보내는 시각은 칠 점 삼 초입니다.","After eviction, the model is ready at 6.3 seconds. Alice receives the reply at 7.3."]],
+ "p2":[["밥이 같은 시각에 와도 조회 자체가 삼 초로 늘면 답은 팔 점 삼 초에 도착합니다.","Keep the eviction and extend the lookup to 3 seconds. The reply arrives at 8.3 seconds."]],
+ "p3":[["조회를 다시 이 초로 두고, 보호를 이 초로 늘립니다. 밥에게 다른 공간을 줄 수 있으면 칠 초에 끝납니다.","With a 2-second lookup and 2 seconds of protection, Alice finishes at 7 if Bob can use other space."]]
+ },
+ "15":{
+ "0":[["앞의 방법들을 평가하는 실험을 설계해 봅시다. 앨리스의 기록에는 실제 선택한 모델의 행동만 남습니다.","To test these methods, start with Alice’s log. It shows only the model we actually ran."]],
+ "1":[["같은 조회를 삼 초 늦게 시작하면 복귀도 삼 초 늦어집니다. 그때 메모리가 비어 있을지는 다시 계산해야 합니다.","Start the same lookup 3 seconds later. Recompute which cache entries survive until the new return."]],
+ "2":[["모델이 발주 번호 자체를 바꾼다면 두 모델에 같은 청구서를 주고 실제 조회 내용과 재시도 횟수를 비교합니다.","If the order ID can change, run both models on the same bill and compare their lookups and retries."]],
+ "3":[["새 사용자 한 명이 제때 답을 받아도, 먼저 온 두 명이 마감을 놓치면 전체로는 한 건 손해입니다.","One extra timely answer for a newcomer can cost two earlier users theirs. The group loses one."]],
+ "4":[["예측에서 오 밀리초를 벌었는데 실제로는 오 밀리초를 잃을 수도 있습니다. 어디서 순위가 바뀌었을까요?","A predicted 5 ms saving can become a 5 ms loss. Where did the ranking reverse?"]],
+ "5":[["거절한 요청까지 모두 분모에 넣고, 맞는 답을 제때 보낸 건수만 분자에 넣습니다.","Include refusals in the arrival count. Count only correct replies by the deadline as successes."],["사용자 집단별로 오래 기다린 시간과 더 나은 정책을 찾는 데 쓴 지피유 시간도 따로 적습니다.","Report tail delays by user group and the GPU time spent searching for a policy."]],
+ "6":[["첫 상태와 도착 순서를 고정하고 한 번에 결정 하나만 바꿉니다. 실행 경로와 순위가 어디서 달라지는지 확인합니다.","Fix the initial state and arrivals. Change one decision, then check both paths and rankings."]]
+ },
+ "16":{
+ "0":[["부록에서는 저희 연구팀이 직접 실험한 결과를 봅니다. 두 장치에서 네 명이 도구를 기다리는데 새 수학 문제가 도착합니다.","Our unpublished study starts with four users waiting on tools. A fifth user sends a math problem."],["새 문제의 제한 시간은 배정 후 천육십 밀리초입니다. 더 큰 모델에 보내면 누가 영향을 받을까요?","The new task has 1,060 ms from assignment. Who else is affected if we use the larger model?"]],
+ "1":[["큰 모델 쪽에서 쓸 수 있는 이백삼십구 블록 중 이미 백팔십팔 블록이 찼습니다.","On the larger model, 188 of 239 usable blocks already hold prior work."],["새 입력의 이천백구십이 토큰을 열여섯 개씩 나누면 백삼십칠 블록입니다. 빈 공간은 오십일 블록뿐입니다.","The prompt needs 2,192 ÷ 16 = 137 blocks. Only 51 are free."]],
+ "2":[["가령 비에게서만 여든여섯 블록을 빼면 여덟 블록만 남습니다. 누구에게 부담을 줄지는 별도의 선택입니다.","Taking all 86 missing blocks from B leaves B with 8. The shortfall alone cannot pick the victim."]],
+ "3":[["측정한 마흔여덟 집단에서 새 사용자의 정시 정답은 열한 건 늘었지만 기존 사용자는 서른한 건 줄었습니다.","Over 48 measured groups the newcomers gained 11 timely correct answers. Earlier users lost 31."]],
+ "4":[["같은 열두 집단을 보면 작은 용량에서는 동점, 큰 용량에서는 큰 모델로 보내는 쪽이 여섯 건 앞섰습니다.","In 12 matched groups the routes tied with the smaller cache. With more space, the 7B route led by 6."]],
+ "5":[["후속 실험에서는 한 장치에서 쓰기와 경합하자 같은 양을 읽는 데 약 십팔 밀리초에서 삼십이 밀리초가 걸렸습니다.","In our separate GPU test, competing writes raised read time from about 18 to 32 ms."],["그래도 계산과 전송을 겹치면 전체 시간은 약 육십구 밀리초에서 사십 밀리초로 줄었습니다.","Overlapping computation and transfers still cut total time from about 69 to 40 ms."]],
+ "6":[["오천 건의 도착을 재현한 모의실험은 각 작업을 혼자 돌렸을 때의 일 점 일 배를 마감으로 뒀습니다.","Our simulation uses 5,000 arrivals and a deadline of 1.1 times each task’s solo runtime."],["페어는 요청을 더 적게 받았습니다. 받은 작업의 복귀 대기는 줄었지만 정시 완료는 육백스물다섯 건 줄었습니다.","Pair accepted fewer jobs. Tail waiting fell, yet 625 fewer jobs finished on time across all arrivals."]]
+ }
+}

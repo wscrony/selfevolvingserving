@@ -1,0 +1,706 @@
+{
+ "4": {
+  "0": [
+   [
+    "개발자가 코딩 에이전트에게 오류를 고치고 테스트까지 통과했는지 확인해 달라고 합니다.",
+    "A developer asks a coding agent to fix a bug and verify the patch with tests."
+   ],
+   [
+    "테스트를 기다리는 사이에 다른 작업이 메모리를 요구하면, 답은 얼마나 늦어질까요?",
+    "If another job needs memory while the tests run, how much longer will the developer wait?"
+   ]
+  ],
+  "1": [
+   [
+    "이 작업을 에이라고 부르죠. 모델이 코드를 고치면 별도의 프로그램이 테스트를 돌립니다.",
+    "Call this job A. The model writes a patch and a separate program runs the tests."
+   ],
+   [
+    "모델은 결과를 해석할 때 같은 코드를 다시 읽습니다. 첫 계산을 남겨 두면 그만큼 일을 덜 수 있죠.",
+    "The model needs the same code to interpret the results. Saving the first computation can help."
+   ]
+  ],
+  "2": [
+   [
+    "에이전트서브심은 과거 기록에서 토큰 수와 도구 사용 시간을 읽어 에이의 상태를 만듭니다.",
+    "AgentServeSim uses an earlier run to reconstruct A’s token counts and tool durations."
+   ],
+   [
+    "시뮬레이터는 기록 전체를 알지만, 스케줄러는 현재 부하와 캐시 상태로 판단해야 합니다.",
+    "The simulator knows the trace. The scheduler sees current load and cache state, not future events."
+   ]
+  ],
+  "3": [
+   [
+    "스케줄러가 서버와 순서를 정하면, 시뮬레이터는 여러 요청을 묶어 계산과 통신 시간을 추정합니다.",
+    "The scheduler picks a server and priority. The simulator estimates compute and transfer per batch."
+   ],
+   [
+    "예제에서는 서버가 한 대이고 첫 호출은 도착 후 사 초에 끝난다고 가정하죠.",
+    "Assume one server. A finishes its first model call 4 seconds after arrival."
+   ]
+  ],
+  "4": [
+   [
+    "사 초에 테스트가 시작됩니다. 서버는 다른 일을 하면서도 앞선 사만 토큰의 키와 값을 보관할 수 있습니다.",
+    "At 4 s, tests begin. The server keeps keys and values for A’s first 40,000 tokens and serves others."
+   ],
+   [
+    "이 값들을 케이브이라고 합니다. 테스트를 기다릴 예상 시간은 이 초입니다.",
+    "Those saved keys and values are called KV. We expect the tests to take 2 seconds."
+   ]
+  ],
+  "5": [
+   [
+    "논문의 식 칠은 다시 계산할 분량이 많을수록 더 오래 보호합니다. 사만을 이만으로 나누면 두 배입니다.",
+    "Equation 7 protects longer inputs for longer. Dividing 40,000 by 20,000 gives a factor of 2."
+   ],
+   [
+    "남은 공간은 이십 퍼센트입니다. 공간 계수의 최솟값은 영 점 삼이니, 영 점 이 대신 영 점 삼을 씁니다.",
+    "Only 20% is free. The rule sets a floor of 0.3, so it uses 0.3 for space."
+   ]
+  ],
+  "6": [
+   [
+    "예상 시간 이 초에 이와 영 점 삼을 곱하면 일 점 이 초입니다. 오 점 이 초까지 보호하죠.",
+    "Multiply 2 s by 2 and 0.3. Protection lasts 1.2 s, from 4 s to 5.2 s."
+   ],
+   [
+    "그때부터는 공간이 필요할 때 먼저 지울 수 있습니다. 시간이 됐다고 곧바로 지우지는 않습니다.",
+    "After expiry, A can lose its space first. Expiry itself leaves the entry in memory."
+   ]
+  ],
+  "7": [
+   [
+    "시뮬레이터가 이제 기록을 펼쳐 봅니다. 실제 테스트도 이 초 걸려서 에이는 육 초에 돌아옵니다.",
+    "The trace now tells the simulator that testing took 2 s. A returns at 4 + 2 = 6 s."
+   ]
+  ],
+  "8": [
+   [
+    "오 점 오 초에 공간을 요구한 작업이 없었습니다. 보호가 끝났어도 에이의 계산 결과는 남아 있습니다.",
+    "At 5.5 s nobody needs more memory. A keeps its saved work even though protection has expired."
+   ]
+  ],
+  "9": [
+   [
+    "테스트가 끝나야 스케줄러도 실제 시간을 압니다. 이전 예상에 팔십 퍼센트, 새 관측에 이십 퍼센트를 줍니다.",
+    "Only now can the scheduler learn from the test. It weights the old estimate 80% and this result 20%."
+   ],
+   [
+    "두 값이 모두 이 초라서 다음 예상도 이 초입니다.",
+    "Both values are 2 s, so the next estimate stays at 2 s."
+   ]
+  ],
+  "10": [
+   [
+    "육 초에 같은 서버로 돌아오면 코드 부분은 바로 쓸 수 있습니다. 새 테스트 결과를 읽고 답을 쓰는 일은 남죠.",
+    "At 6 s, A reuses the code on the same server. It still has to read the test output and reply."
+   ]
+  ],
+  "11": [
+   [
+    "예제의 육 초는 재사용할 준비가 된 시각입니다. 논문에서는 마지막 답이 끝날 때까지 쟀습니다.",
+    "Our 6 s marks when reuse can start. The paper followed jobs through their final response."
+   ],
+   [
+    "논문의 별도 비교에서는 대기 시간을 학습하자 평균 작업 시간이 약 영 점 오 퍼센트 줄었습니다.",
+    "In a separate comparison, learning tool delays cut mean job time by about 0.5%."
+   ]
+  ],
+  "12": [
+   [
+    "첫 호출이 늦어지면 시뮬레이터는 복귀 시각도 다시 계산합니다. 하지만 같은 테스트 기록을 계속 씁니다.",
+    "A later first call shifts the simulated return. The recorded test duration stays fixed."
+   ],
+   [
+    "모델을 바꿨을 때 한 번에 오류를 고칠지는 새 모델이 만든 코드로 테스트를 돌려 봐야 압니다.",
+    "To learn whether a new model succeeds on its first try, test the patch it actually writes."
+   ]
+  ],
+  "13": [
+   [
+    "이제 캐시를 다시 만드는 데 영 점 삼 초가 든다고 가정하고, 에이가 기다리는 동안 누가 공간을 쓰는지 바꿔 보죠.",
+    "Assume rebuilding takes 0.3 s. Let’s vary who needs space while A waits."
+   ]
+  ],
+  "p0": [
+   [
+    "먼저 경쟁이 없으면 오 점 이 초에 보호가 끝나도 육 초에는 즉시 계산을 이어 갑니다.",
+    "Without competition, protection ends at 5.2 s and A can resume immediately at 6 s."
+   ]
+  ],
+  "p1": [
+   [
+    "이번엔 오 점 오 초에 공간이 필요하고 다른 항목은 보호 중입니다. 에이가 자리를 내줍니다.",
+    "Now space is needed at 5.5 s. The other entry is protected, so A loses its cache."
+   ],
+   [
+    "육 초에 돌아온 뒤 영 점 삼 초를 더 써서, 육 점 삼 초에야 준비됩니다.",
+    "A returns at 6 s. Rebuilding adds 0.3 s, so the prefix is ready at 6.3 s."
+   ]
+  ],
+  "p2": [
+   [
+    "테스트가 일 초 만에 끝나면 에이는 오 초에 이미 캐시를 쓰고 있습니다. 공간 요구가 더 늦게 오죠.",
+    "With a 1 s test, A is already using its cache at 5 s. The demand for space comes later."
+   ]
+  ],
+  "p3": [
+   [
+    "이번엔 메모리를 사십오 퍼센트만 씁니다. 남은 비율이 영 점 오오라 보호가 육 점 이 초까지 이어집니다.",
+    "At 45% occupancy, the free fraction is 0.55. Protection now extends to 6.2 s."
+   ],
+   [
+    "둘 다 보호 중이라 다른 항목을 지운다고 가정합니다. 그러면 에이는 육 초에 곧바로 이어 갑니다.",
+    "Both entries are protected. Assume the other one is evicted, so A can resume at 6 s."
+   ]
+  ]
+ },
+ "5": {
+  "0": [
+   [
+    "수학 문제를 길게 풀다가 맨 앞의 식이 다시 필요해졌습니다. 다음 토큰 하나를 쓰려면 무엇을 옮겨야 할까요?",
+    "A long math solution refers back to its first equation. What must move to write the next token?"
+   ],
+   [
+    "오아시스 케이브이는 과거 계산을 작은 블록으로 나눠 필요한 부분만 그래픽 처리 장치로 옮깁니다.",
+    "OasisKV divides past computations into blocks and moves selected parts to the GPU."
+   ]
+  ],
+  "1": [
+   [
+    "먼저 논문의 수학 문제 실험에서 설정을 고르겠습니다. 서른두 번의 시도에서 평균 칠십일 점을 요구해 보죠.",
+    "Use the paper’s math benchmark. Suppose we require a mean of 71 points over 32 attempts."
+   ],
+   [
+    "이 점수 기준은 설명을 위해 정했습니다. 통과한 설정 중 초당 토큰을 가장 많이 만드는 것을 고릅니다.",
+    "We chose this threshold for the example. Among settings that pass, pick the fastest."
+   ]
+  ],
+  "2": [
+   [
+    "모델은 여러 관점으로 문맥을 읽습니다. 각 관점을 담당하는 헤드가 보관할 과거 블록 수를 케이라고 하죠.",
+    "Each attention head reads context in its own way. K counts past blocks kept per head."
+   ],
+   [
+    "전체를 읽는 방법과 세 가지 블록 수를 비교하면 네 설정 모두 칠십일 점을 넘습니다.",
+    "Dense attention reads all the history. It and all three block budgets clear 71 points."
+   ]
+  ],
+  "3": [
+   [
+    "가장 빠른 설정은 예순네 블록입니다. 한 블록에 열여섯 토큰씩이니, 헤드마다 과거 천이십사 토큰을 둡니다.",
+    "The fastest keeps 64 blocks. At 16 tokens each, that gives 1,024 past tokens per head."
+   ],
+   [
+    "지금 쓰고 있는 블록은 별도로 남깁니다.",
+    "The block currently being written stays available as well."
+   ]
+  ],
+  "4": [
+   [
+    "입력을 읽은 서버는 키와 값 전체를 남깁니다. 답을 쓰는 쪽의 주기억장치는 가져온 블록과 새 계산을 보관하죠.",
+    "The input server keeps all KV. The answer server’s host memory holds fetched blocks and new KV."
+   ],
+   [
+    "지피유에는 고른 블록과 함께 모든 블록의 키 최솟값과 최댓값을 둡니다.",
+    "The GPU holds selected blocks plus minimum and maximum keys for every block."
+   ]
+  ],
+  "5": [
+   [
+    "모델은 현재 토큰을 처리하면서 다음에 나올 법한 토큰도 같은 캐시로 미리 계산합니다.",
+    "The model processes the current token and a tentative next token using the same cached data."
+   ],
+   [
+    "예상 토큰이 과거에 어떤 정보를 물어볼지, 숫자들의 목록인 질의 벡터로 얻습니다.",
+    "The tentative token yields a query vector, a list of numbers predicting what it will look for."
+   ]
+  ],
+  "6": [
+   [
+    "숫자 하나만 보죠. 키가 일에서 삼이면 중심은 이, 반지름은 일입니다. 질의가 이라면 식 삼의 점수는 오입니다.",
+    "For keys from 1 to 3, the center is 2 and the radius is 1. With query 2, Equation 3 gives 5."
+   ],
+   [
+    "각 차원과 질의 헤드의 점수를 합쳐 순위를 매깁니다. 두 헤드가 각각 에이비와 지에이치를 골랐다고 합시다.",
+    "Sum across dimensions and query heads, then rank. Follow two heads requesting AB and GH."
+   ]
+  ],
+  "7": [
+   [
+    "두 블록 모두 지피유에 없습니다. 에이비는 주기억장치에 있으니 원격 서버에서는 지에이치만 가져옵니다.",
+    "Neither block is on the GPU. The host has AB, so only GH must come from the remote server."
+   ],
+   [
+    "다른 헤드도 나중에 쓸 수 있게 원격에서는 블록 전체를 받습니다.",
+    "The host fetches the entire remote block so that other heads can reuse it later."
+   ]
+  ],
+  "8": [
+   [
+    "주기억장치에서 지피유로는 각 헤드에 필요한 부분만 보내고, 가장 오래 쓰지 않은 블록을 교체합니다.",
+    "The host sends only the needed slices to the GPU, replacing the least recently used blocks."
+   ],
+   [
+    "복사하는 동안 계산을 계속합니다. 다음 단계에서 각 층은 자기 데이터가 필요할 때만 기다립니다.",
+    "Copies overlap with computation. Each layer waits only when it needs its own data."
+   ]
+  ],
+  "9": [
+   [
+    "바뀐 블록을 써서 다음 토큰을 만들고 이 과정을 반복합니다. 논문의 평균 점수는 칠십일 점 육칠이었습니다.",
+    "The model uses those blocks for the next token and repeats. The paper reported 71.67 points."
+   ],
+   [
+    "처리량은 전체를 읽는 기준의 이 점 이육 배입니다. 한 문제의 성공 여부는 아직 모르죠.",
+    "Throughput was 2.26 times the dense baseline. That average cannot predict one answer."
+   ]
+  ],
+  "10": [
+   [
+    "갑자기 다른 식을 참조해 블록의 이십 퍼센트를 바꿔야 한다고 합시다. 기본 교체 한도는 한 번에 오 퍼센트죠.",
+    "Suppose a new equation requires 20% of blocks to change. The default update cap is 5% per step."
+   ],
+   [
+    "예측이 맞아도 십오 퍼센트포인트가 부족합니다. 예측이 틀린 경우와 전송이 막힌 경우를 따로 검사해야 합니다.",
+    "Even perfect prediction leaves a 15-point gap. Test forecast errors and copy limits separately."
+   ]
+  ],
+  "11": [
+   [
+    "이번엔 같은 실험 수치를 쓰되, 요구하는 평균 점수만 바꿔 보겠습니다.",
+    "Now keep the published results fixed and change only the required mean score."
+   ]
+  ],
+  "p0": [
+   [
+    "칠십일 점이면 네 설정이 모두 남아, 처리량이 가장 높은 예순네 블록을 고릅니다.",
+    "At 71 points, all four qualify. The fastest keeps 64 blocks per head."
+   ]
+  ],
+  "p1": [
+   [
+    "칠십육 점이면 두 설정만 남습니다. 전체를 읽을 때보다 일 점 오일 배 빠른 백아흔두 블록을 선택합니다.",
+    "At 76, two settings pass. Keeping 192 blocks wins at 1.51 times the dense throughput."
+   ]
+  ],
+  "p2": [
+   [
+    "칠십칠 점이면 가장 높은 칠십육 점 육칠도 미달입니다. 이 네 설정 중에는 고를 수 있는 답이 없습니다.",
+    "At 77, even the highest mean of 76.67 falls short. None of the four settings qualifies."
+   ]
+  ]
+ },
+ "6": {
+  "0": [
+   [
+    "도구를 쓰고 돌아온 코딩 에이전트 둘이 모델을 기다립니다. 탠덤은 두 번의 결정으로 순서를 정합니다.",
+    "Two coding agents return from tools and need a model. Tandem makes two decisions."
+   ],
+   [
+    "먼저 라우터가 서버를 고릅니다. 이어서 그 서버가 어떤 작업을 먼저 처리할지 정하죠.",
+    "First the router picks a server. Then that server chooses which call to run first."
+   ]
+  ],
+  "1": [
+   [
+    "우대 고객의 작업 에이가 복귀합니다. 일반 고객의 작업 비는 이미 엑스 서버에서 기다리고 있습니다.",
+    "Premium job A resumes. Standard job B is already waiting at server X."
+   ],
+   [
+    "에이의 가중치는 비의 두 배입니다. 엑스와 와이 모두 에이를 받을 공간이 있다고 가정하죠.",
+    "Give A twice B’s weight. Assume both X and Y have room for A."
+   ]
+  ],
+  "2": [
+   [
+    "라우터는 오 초마다 새 작업보다 복귀할 작업을 먼저 살핍니다. 새 작업은 남은 메모리를 확인해야 합니다.",
+    "Every 5 s, the router checks resumptions before new jobs. It checks memory before new admissions."
+   ],
+   [
+    "중단된 적이 없는 작업은 직전에 쓰던 서버로 바로 갈 수 있습니다.",
+    "Active jobs can send their next call straight to the previous server."
+   ]
+  ],
+  "3": [
+   [
+    "에이의 입력은 사천구십육 토큰입니다. 엑스에선 삼천이백구십육 토큰의 계산을 다시 쓸 수 있습니다.",
+    "A has 4,096 input tokens. X can reuse the results for 3,296."
+   ],
+   [
+    "따라서 엑스에서 채워야 할 양은 팔백 토큰입니다. 와이에서는 이천팔백 토큰이 부족하죠.",
+    "That leaves 800 tokens to restore on X and 2,800 on Y."
+   ]
+  ],
+  "4": [
+   [
+    "부족한 토큰을 가중치로 나눕니다. 에이는 사백, 비는 삼백입니다. 작은 값이 앞서므로 비가 먼저입니다.",
+    "Divide missing tokens by weight. A scores 400 and B scores 300. The lower score puts B first."
+   ]
+  ],
+  "5": [
+   [
+    "엑스에서 앞선 비의 삼백 토큰에 에이 자신의 팔백을 더합니다. 뒤에 대기한 작업은 없습니다.",
+    "On X, count B’s 300 tokens ahead of A plus A’s own 800. No work waits behind A."
+   ],
+   [
+    "뒤쪽 작업도 이미 실행 중일 수 있어서, 있다면 한 묶음인 이백오십육 토큰까지 포함합니다.",
+    "Some work behind A might already be running, so count up to one batch of 256 tokens there."
+   ]
+  ],
+  "6": [
+   [
+    "엑스의 예상 작업량은 천백 토큰입니다. 와이는 비어 있어도 이천팔백입니다. 엑스에 에이의 자리를 예약합니다.",
+    "X costs 1,100 tokens. Even empty, Y costs 2,800. The router reserves A’s place on X."
+   ],
+   [
+    "다음 요청도 이 예약을 봅니다. 에이의 첫 출력 토큰이 나오거나 요청이 끝나면 예약을 풉니다.",
+    "Later requests see the reservation. It ends at A’s first output token or when the request ends."
+   ]
+  ],
+  "7": [
+   [
+    "실행 직전에 엑스가 캐시를 다시 봅니다. 그사이 공유하던 부분이 사라졌다면 순서도 달라질 수 있죠.",
+    "X checks the cache again before execution. Losing a shared prefix could change the order."
+   ]
+  ],
+  "8": [
+   [
+    "여기서는 변화가 없어서 비부터 시작합니다. 주기억장치에 남은 키와 값은 복사하고 없는 부분만 계산합니다.",
+    "Nothing changed, so B starts first. Copy saved KV from host memory and recompute missing parts."
+   ],
+   [
+    "호출이 끝났을 때 공간이 넉넉해졌다면, 예정했던 일시 중단도 취소할 수 있습니다.",
+    "If memory pressure eases by the end of the call, the server can cancel a planned pause."
+   ]
+  ],
+  "9": [
+   [
+    "결과는 엑스에 비, 에이 순서입니다. 한 묶음에 함께 들어갈 수도 있어, 끝나는 순서는 출력 길이까지 봐야 압니다.",
+    "X queues B before A. They may share a batch, so output lengths still affect who finishes first."
+   ]
+  ],
+  "10": [
+   [
+    "논문이 우대 가중치를 네 배로 바꾼 실험에서는 우대 작업의 최장 시간이 십삼 퍼센트 줄었습니다.",
+    "In the paper, raising the premium weight from 1 to 4 cut the longest premium job time by 13%."
+   ],
+   [
+    "일반 작업의 최장 시간은 이십일 퍼센트 늘었습니다. 세 시간 안에 못 끝낸 작업은 이 비교에서 빠졌습니다.",
+    "The longest standard job took 21% longer. Jobs still running after 3 hours were excluded."
+   ]
+  ],
+  "11": [
+   [
+    "다시 가중치를 두 배로 놓고, 에이에게 부족한 토큰만 바꿔서 순서가 갈리는 지점을 찾겠습니다.",
+    "Return to weight 2 and vary only A’s missing tokens to find where the order changes."
+   ]
+  ],
+  "p0": [
+   [
+    "팔백 토큰이 부족한 에이의 점수는 사백이므로, 삼백인 일반 작업 비가 먼저입니다.",
+    "With 800 missing tokens, A scores 400. Standard job B goes first with 300."
+   ]
+  ],
+  "p1": [
+   [
+    "사백 토큰을 더 보관하면 에이의 점수는 이백으로 낮아집니다. 이제 우대 작업 에이가 앞섭니다.",
+    "Cache 400 more tokens and A’s score drops to 200. Premium job A now goes first."
+   ]
+  ],
+  "p2": [
+   [
+    "정확히 육백 토큰이 부족하면 두 점수가 삼백으로 같습니다. 먼저 도착한 비가 앞섭니다.",
+    "At exactly 600 missing tokens both score 300. B arrived earlier and wins the tie."
+   ]
+  ]
+ },
+ "7": {
+  "0": [
+   [
+    "직원이 긴 계약서에 관해 질문합니다. 답을 빨리 시작하려면 어느 서버에 보내야 할까요?",
+    "An employee asks about a long contract. Which server will start the reply sooner?"
+   ],
+   [
+    "섀도 스케드는 실제 질문의 사본으로 새 규칙을 시험합니다. 직원에게는 기존 서비스가 계속 답합니다.",
+    "ShadowSched tests a new rule on copies of real questions. The existing service still answers users."
+   ]
+  ],
+  "1": [
+   [
+    "같은 모델을 돌리는 두 서버 중 에이는 계약서 앞부분을 읽어 뒀지만 대기 줄이 깁니다.",
+    "Two servers run the same model. A has cached the start of the contract but has a long queue."
+   ],
+   [
+    "비는 빨리 시작할 수 있지만 처음부터 읽어야 합니다. 기다리는 비용과 다시 읽는 비용이 맞서죠.",
+    "B can start sooner but must read from scratch. Weigh queue time against rereading time."
+   ]
+  ],
+  "2": [
+   [
+    "입구에서는 도착 시각과 길이, 익명화한 입력의 겹치는 부분을 기록합니다. 서버는 출력 길이와 지연을 남깁니다.",
+    "Log arrivals, lengths and anonymous prefix matches at entry. Servers log output size and delay."
+   ],
+   [
+    "질문부터 첫 토큰까지 걸린 시간이 현재 평균 백 밀리초라고 가정합시다.",
+    "Assume users currently wait an average of 100 ms from asking to receiving the first token."
+   ]
+  ],
+  "3": [
+   [
+    "캐시를 중시하면 에이, 짧은 줄을 중시하면 비를 고를 수 있습니다. 두 조건의 가중치를 바꿔 봅니다.",
+    "A rule favoring reuse may pick A. A rule favoring shorter queues may pick B. Vary the weights."
+   ],
+   [
+    "논문의 연구진은 과거 요청으로 이백열두 가지 설정을 비교해 새 요청에 시험할 후보 하나를 골랐습니다.",
+    "The authors replayed historical requests with 212 settings and kept one to test on new arrivals."
+   ]
+  ],
+  "4": [
+   [
+    "들어오는 요청을 기존 규칙과 후보 규칙의 시뮬레이터에 각각 보냅니다. 두 쪽의 줄과 캐시는 따로 관리합니다.",
+    "Copy each arrival to two simulations, one per rule. Each maintains its own queue and cache."
+   ],
+   [
+    "오늘 다른 서버를 고르면 다음 질문이 재사용할 수 있는 부분도 달라지기 때문입니다.",
+    "Choosing a different server now changes what the next question can reuse."
+   ]
+  ],
+  "5": [
+   [
+    "먼저 기존 규칙을 얼마나 잘 재현하는지 봅니다. 예제에서는 관측값과 예측값이 모두 백 밀리초입니다.",
+    "First test the current rule. In our example its observed and predicted delays are both 100 ms."
+   ]
+  ],
+  "6": [
+   [
+    "여섯 시간을 오 분씩 나누고, 매 구간의 평균 지연이 몇 퍼센트 빗나갔는지 절댓값을 냅니다.",
+    "Split 6 hours into 5-minute intervals. Find the absolute percentage error of each mean delay."
+   ],
+   [
+    "일흔두 구간에서 모두 오차가 없다고 가정하죠. 평균 오차가 팔 퍼센트 이하면 비교를 진행합니다.",
+    "Assume zero error in all 72 intervals. Mean error at or below 8% lets the comparison proceed."
+   ]
+  ],
+  "7": [
+   [
+    "후보는 구십오 밀리초로 예상됩니다. 기존보다 오 밀리초 빠르니, 실제 요청 일부로 검증할 만합니다.",
+    "The candidate predicts 95 ms, a 5 ms lead. That warrants a limited test with real traffic."
+   ]
+  ],
+  "8": [
+   [
+    "이제 결정할 때는 몰랐던 결과를 공개하죠. 후보가 실제로도 구십오 밀리초 걸린다고 가정합니다.",
+    "Now reveal what the router could not know. Suppose the candidate actually takes 95 ms."
+   ]
+  ],
+  "9": [
+   [
+    "그러면 더 빠른 쪽을 맞게 골랐습니다. 최선의 선택에 비해 더 기다리는 시간은 없습니다.",
+    "The recommendation picks the faster rule. It adds no delay relative to the best choice."
+   ]
+  ],
+  "10": [
+   [
+    "논문의 실제 시험에서는 네 개의 서버 집단을 둘씩 나눴습니다. 후보의 평균 대기는 십삼 퍼센트 줄었습니다.",
+    "In the paper’s live trial, each rule ran on two clusters. The candidate cut mean wait by 13%."
+   ],
+   [
+    "열 건 중 아홉 건이 응답을 받기 시작하는 데 걸린 시간은 이십칠 퍼센트 줄었습니다.",
+    "The time by which 9 in 10 replies had started fell by 27%."
+   ]
+  ],
+  "11": [
+   [
+    "다른 모델에서는 요청이 몰리자 캐시 저장 실패로 재계산이 늘어나고 줄이 길어졌습니다.",
+    "On a different model, a burst caused cache writes to fail. Recomputing work lengthened the queue."
+   ],
+   [
+    "보정 후에도 급증 구간의 오차는 사십팔 퍼센트였습니다. 긴 시간의 평균과 별도로 살펴야 합니다.",
+    "Even after calibration, burst error reached 48%. Check peaks separately from long-term averages."
+   ]
+  ],
+  "12": [
+   [
+    "평소의 예측이 정확해도 후보의 순위까지 맞을까요? 앞선 가상 사례에 빠뜨린 비용을 더해 보겠습니다.",
+    "Can an accurate baseline still misrank the candidate? Add a hidden cost to our example."
+   ]
+  ],
+  "p0": [
+   [
+    "추가 비용이 없으면 예상대로 후보가 오 밀리초 빠릅니다.",
+    "Without a hidden cost, the candidate wins by the predicted 5 ms."
+   ]
+  ],
+  "p1": [
+   [
+    "후보만 십 밀리초를 더 쓰면 백오 밀리초가 됩니다. 기존 규칙을 정확히 예측해도 오 밀리초 손해입니다.",
+    "Add 10 ms only to the candidate. At 105 ms it loses by 5 ms despite a perfect baseline estimate."
+   ]
+  ],
+  "p2": [
+   [
+    "이번에는 기존 값부터 십이 퍼센트 빗나갑니다. 팔 퍼센트 기준을 넘었으니 추천을 멈추고 다시 보정합니다.",
+    "Now the baseline error is 12%. It exceeds 8%, so pause recommendations and recalibrate."
+   ]
+  ]
+ },
+ "8": {
+  "0": [
+   [
+    "여러 에이전트가 동시에 코드를 고치면, 테스트가 끝날 때마다 모델 호출이 한꺼번에 몰립니다.",
+    "Several agents work on a coding task. Their model calls arrive in bursts as tests finish."
+   ],
+   [
+    "알에스아이 스케일은 작업이 진행되는 도중에 요청을 받고 배치하는 규칙을 바꿉니다. 기존 작업은 어떻게 될까요?",
+    "RSI-Scale changes admission and placement rules during service. What happens to jobs in progress?"
+   ]
+  ],
+  "1": [
+   [
+    "처음에는 같은 문제와 코드 설명을 읽지만, 서로 다른 테스트를 거쳐 각자 다른 시각에 돌아옵니다.",
+    "Agents share the initial problem and code notes. Different tests bring them back at different times."
+   ],
+   [
+    "새 작업을 얼마나 받아야 돌아올 에이전트에게도 자리가 남을까요?",
+    "How many new jobs can we admit while keeping room for returning agents?"
+   ]
+  ],
+  "2": [
+   [
+    "현재 규칙은 대기 줄과 캐시, 서버 부하를 보고 첫 세션을 두 번째 서버에 보냅니다.",
+    "The current rule checks queues, cache space and load. It assigns session 1 to server R2."
+   ],
+   [
+    "나중에 새 규칙이 상태를 복원할 수 있도록, 당시 상황과 실제 배치, 완료 기록을 남깁니다.",
+    "Log observations, actual placements and completions so a new rule can reconstruct the state."
+   ]
+  ],
+  "3": [
+   [
+    "기존 규칙이 사 초에서 오 초마다 동시 처리량을 조절하는 동안, 별도 언어 모델이 기록을 읽고 새 규칙을 만듭니다.",
+    "Concurrency changes every 4 to 5 s. A separate model reads the logs and writes new code."
+   ],
+   [
+    "예를 들어 여유가 있으면 긴 입력부터, 캐시가 차면 짧은 입력부터 고를 수 있죠.",
+    "One option favors long inputs when space is plentiful and short ones when the cache fills up."
+   ]
+  ],
+  "4": [
+   [
+    "같은 작업의 도착 순서를 두 가지로 바꿔 돌립니다. 우연히 유리한 순서를 만난 후보를 걸러내려는 겁니다.",
+    "Replay the same jobs in two arrival orders to detect candidates that got lucky with one order."
+   ],
+   [
+    "작업 안의 순서는 지킵니다. 테스트 결과를 해석하는 호출은 여전히 테스트가 끝나야 시작합니다.",
+    "Preserve dependencies within a job. The call interpreting a test must still wait for its result."
+   ]
+  ],
+  "5": [
+   [
+    "어려운 일을 뒤로 미뤄서 빨라 보일 수도 있습니다. 바로 실행할 호출이 서버 수 이상인지 먼저 봅니다.",
+    "Deferring costly work can inflate speed. First check that ready calls at least match server count."
+   ],
+   [
+    "여기서는 두 순서 모두 실행 규칙과 시간 제한을 지켰다고 가정합니다.",
+    "Assume both orders also meet the execution rules and time limits."
+   ]
+  ],
+  "6": [
+   [
+    "초기 준비가 끝나면 같은 시간 동안 출력 토큰을 셉니다. 기존 규칙은 두 순서에서 모두 초당 천 개라고 하죠.",
+    "After warmup, count output over equal intervals. Assume a baseline of 1,000 tokens/s in each order."
+   ],
+   [
+    "후보는 각각 천사십 개와 천구십 개라서 기준보다 사 퍼센트와 구 퍼센트 빠릅니다.",
+    "The candidate produces 1,040 and 1,090 tokens/s, gains of 4% and 9%."
+   ]
+  ],
+  "7": [
+   [
+    "둘 다 느려지지 않았으니 두 비율을 곱해서 제곱근을 구합니다. 이 기하평균은 약 일 점 영육오입니다.",
+    "Neither order slowed down. The geometric mean, the square root of 1.04 times 1.09, is about 1.065."
+   ]
+  ],
+  "8": [
+   [
+    "후보 코드를 고정하고, 탐색 때 쓰지 않은 순서로 더 길게 시험합니다. 같은 비율이 나오면 기준 점수 일을 넘습니다.",
+    "Freeze the code and run longer on unseen orders. The same ratios would beat the starting score of 1."
+   ]
+  ],
+  "9": [
+   [
+    "새 규칙을 따로 실행해, 첫 세션이 두 번째 서버에 갔다는 실제 기록부터 읽힙니다.",
+    "Start an isolated copy of the new rule. Replay the real placement of session 1 on R2."
+   ],
+   [
+    "이제 실시간 입력을 주되 새 결정은 적용하지 않습니다. 오류와 시간 초과가 없는지 지켜봅니다.",
+    "Feed it live inputs but discard its decisions. Watch for errors and timeouts."
+   ]
+  ],
+  "10": [
+   [
+    "검사를 통과하면 모든 라우터가 결정과 결정 사이에 함께 전환합니다. 문제가 생기면 이전 규칙으로 돌아갑니다.",
+    "If checks pass, routers switch together between decisions. On failure, restore the old rule."
+   ],
+   [
+    "첫 세션은 두 번째 서버에서 마치고 다음 호출도 그곳에 보내서, 이미 계산해 둔 앞부분을 씁니다.",
+    "Session 1 finishes its call on R2. Its next call stays there to reuse the cached prefix."
+   ]
+  ],
+  "11": [
+   [
+    "이제 백 건 중 제때 맞힌 답을 별도로 세어 보죠. 기존 여든 건, 후보 여든한 건이라고 가정합니다.",
+    "Separately count timely correct answers among 100 arrivals. Assume 80 before and 81 after."
+   ],
+   [
+    "이 숫자는 초당 토큰 수로 계산한 점수에 들어가지 않습니다.",
+    "Those answer counts never enter the token throughput score."
+   ]
+  ],
+  "12": [
+   [
+    "논문은 예순네 노드에서 규칙을 바꾸며 운영하자 초당 출력 토큰이 사십육 점 일 퍼센트 늘었다고 보고합니다.",
+    "The paper reports a 46.1% gain in output tokens per second with live updates on 64 nodes."
+   ],
+   [
+    "정답이 얼마나 늘었는지 알려면, 거절되거나 늦은 요청도 포함해 전체 도착 건을 채점해야 합니다.",
+    "To measure task success, grade every arrival, including rejected and late requests."
+   ]
+  ],
+  "13": [
+   [
+    "처리량이 같은 후보라도 제때 맞힌 답은 달라질 수 있습니다. 가상의 도착 순서와 정답 수로 확인해 보죠.",
+    "Two candidates can have equal throughput and different outcomes. Try these hypothetical cases."
+   ]
+  ],
+  "p0": [
+   [
+    "두 순서 모두 빨라지고 정답도 한 건 늘면 속도와 과제 성공률이 함께 개선됩니다.",
+    "Both orders speed up. With one more timely correct answer, task success also improves."
+   ]
+  ],
+  "p1": [
+   [
+    "한 순서에서 삼십이 퍼센트 빨라도 다른 쪽에서 이 퍼센트 느리면 낮은 비율인 영 점 구팔을 씁니다.",
+    "One order gains 32%, but the other loses 2%. The slower ratio sets the score at 0.98."
+   ],
+   [
+    "제때 맞힌 답이 여든여섯 건으로 늘어도 이 후보는 속도 검사를 통과하지 못합니다.",
+    "Even with 86 timely correct answers, this candidate fails the speed check."
+   ]
+  ],
+  "p2": [
+   [
+    "반대로 두 순서가 십오 퍼센트와 십 퍼센트 빨라지면 속도 검사를 통과합니다.",
+    "Conversely, gains of 15% and 10% pass the throughput check."
+   ],
+   [
+    "그래도 정답이 예순여덟 건이면 기존보다 열두 건을 잃습니다. 사용자가 받은 결과까지 세어야 하는 이유입니다.",
+    "Yet 68 timely correct answers means 12 fewer successes. That is why user outcomes matter."
+   ]
+  ]
+ }
+}
