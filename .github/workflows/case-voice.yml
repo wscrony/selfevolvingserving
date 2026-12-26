@@ -1,0 +1,36 @@
+name: Record the controlled four-method comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/case-voice.yml']
+permissions:
+  contents: read
+jobs:
+  dub:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q supertonic soundfile
+      - run: python -u cinema/race_voice.py ${{ matrix.part }} 4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: race-${{ matrix.part }}
+          path: race_parts/
+          compression-level: 0
+          retention-days: 3
+
+
