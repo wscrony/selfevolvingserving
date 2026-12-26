@@ -73,7 +73,7 @@
 }
 </style>
 <dialog id="fsLab" aria-labelledby="fsTitle">
-<div class="fsHead fsFlex"><strong>Field studies</strong><button id="fsWatch" class="fsCTA">Watch this section</button><button id="fsClose" autofocus aria-label="Close field studies">Close ×</button></div>
+<div class="fsHead fsFlex"><strong>Workload experiments</strong><button id="fsWatch" class="fsCTA">Watch this section</button><button id="fsClose" autofocus aria-label="Close field studies">Close ×</button></div>
 <div class="fsBody">
 <div class="fsFlex fsMenu" role="group" aria-label="Experiment views">
 <button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
@@ -208,6 +208,47 @@ function transfer(){
 }
 
 let check='0.05/0.05';
+let timer5=0;
+function pauseTrace(){
+ cancelAnimationFrame(timer5);timer5=0;
+ if($('Animate'))$('Animate').textContent='▶ Play trace'
+}
+function streamPlot(w,j){
+ const curve=study.curve,[last,total]=curve.at(-1);
+ const at=t=>10+580*t/last, high=x=>186-174*x/total;
+ const line=(i,col)=>'<polyline points="'+curve.map(r=>numCoord(at(r[0]))+','+numCoord(high(r[i]))).join(' ')+'" stroke="'+col+'" stroke-width="2.7" fill="none"/>';
+ function numCoord(x){return x.toFixed(2)}
+ return '<div class="fsPanel"><div><h3>Replay the cumulative token counter</h3><svg viewBox="0 0 600 210" width="100%" aria-label="Cumulative output by time. The switched policy never trails the seed."><path d="M10 9V186H590" fill="none" stroke="#aaa597"/>'+line(2,'#115d56')+line(1,'#466989')+'<path d="M'+at(w.budget)+' 7V186" stroke="#9c3441" stroke-dasharray="4,4"/><g id="fsPointer"><path d="M0 6V186" stroke="#252926" stroke-width="1.8"/><circle id="fsSeedDot" r="5" fill="#466989"/><circle id="fsSwitchDot" r="5" fill="#115d56"/></g><text x="12" y="205" font-size="16">0 s</text><text x="590" y="205" text-anchor="end" font-size="16">'+num(last,0)+' s</text></svg>'+
+ '<input style="width:100%;accent-color:var(--teal)" id="fsNow" type="range" min="0" max="'+last+'" step=".001" aria-label="Elapsed modeled seconds"><div class="fsFlex"><button id="fsAnimate" class="fsCTA">▶ Play trace</button><strong id="fsClock"></strong></div></div>'+
+ '<div><h3>What has job 6 received?</h3><div id="fsCompareNow"></div><div class="fsFlex" style="margin-top:12px">'+[[w.start,'Switch'],[j.finish[0],'Seed finishes'],[w.budget,'Budget'],[j.begin[1],'New start'],[j.finish[1],'New finish']].map(([t,s])=>'<button data-seek="'+t+'">'+s+'</button>').join('')+'</div><p class="fsSmall">Drag the time control or jump to a decision. The red line marks the budget. The lines connect every output-rate change in the two modeled runs.</p></div></div>'
+}
+function timeTrace(t){
+ const c=study.curve,[last,total]=c.at(-1),j=study.witness.jobs[0];
+ t=Math.max(0,Math.min(last,t));
+ let k=1;while(k<c.length-1&&t>c[k][0])k++;
+ const a=c[k-1],b=c[k],u=(t-a[0])/(b[0]-a[0]),values=[1,2].map(i=>a[i]+(b[i]-a[i])*u);
+ $('Now').value=t;$('Clock').textContent=num(t,2)+' seconds';
+ $('Pointer').setAttribute('transform','translate('+(10+580*t/last)+' 0)');
+ ['SeedDot','SwitchDot'].forEach((v,i)=>$(v).setAttribute('cy',186-174*values[i]/total));
+ const status=i=>t+.000001>=j.finish[i]?'Finished':t+.000001>=j.begin[i]?'Started, still active':'Waiting to start';
+ $('CompareNow').innerHTML=['Seed','With switch'].map((s,i)=>'<div class="fsTrail" style="border-color:'+(i?'#115d56':'#466989')+'"><b style="color:'+(i?'#115d56':'#466989')+'">'+s+' · '+n(Math.round(values[i]))+' tokens</b><br>Job 6 · '+status(i)+'</div>').join('')+'<strong class="fsGood">Cumulative deficit · '+n(Math.max(0,Math.round(values[0]-values[1])))+' tokens</strong>'
+}
+lab.addEventListener('input',e=>{if(e.target.id==='fsNow'){pauseTrace();timeTrace(+e.target.value)}});
+lab.addEventListener('close',pauseTrace);
+function startTrace(){
+ if(timer5){pauseTrace();if($('Animate'))$('Animate').textContent='▶ Resume';return}
+ const el=$('Animate'),last=study.curve.at(-1)[0],start=performance.now()-(el.textContent.includes('Resume')?15500*(+$('Now').value/last)**(1/1.45):0);
+ el.textContent='Ⅱ Pause';
+ function drawAt(t){
+  if(!lab.open||!el.isConnected)return pauseTrace();
+  const u=Math.min(1,Math.max(0,(t-start)/15500));
+  timeTrace(last*u**1.45);
+  if(u<1)timer5=requestAnimationFrame(drawAt);
+  else pauseTrace()
+ }
+ timer5=requestAnimationFrame(drawAt)
+}
+
 function rollback(){
  const r=study.rollback[check],a=r.unguarded,b=r.guarded;
  const witness=study.witness,j=witness.jobs[0];
@@ -220,33 +261,36 @@ function rollback(){
  '<h3>Why job 6 waits '+num(j.ratio)+'× as long without an alarm</h3><p class="fsSmall">Fixed example · July group 7 · switch after 5%. The first prompt has '+n(j.prompt)+' tokens. Four active jobs replace six. Short prompts enter first. The third schedule changes only the admission order back to first-in, first-out.</p>'+
  clocks([['Seed',j.finish[0],j.begin[0]],['Switched',j.finish[1],j.begin[1]],['Restore FIFO',j.fifo_finish,j.fifo_begin]],witness.budget,2)+
  '<div class="fsTrail">At '+num(j.finish[0])+' seconds the original job is complete. The switched system has emitted <b>'+n(j.at_seed_finish[2])+' tokens vs. '+n(j.at_seed_finish[1])+'</b> without starting this job. In this replay cumulative output never trails, even between checks. We verified all '+n(witness.breakpoints)+' decode boundaries. A rolling rate can behave differently.</div>'+
- footer('rsi',link(url('rsi/rollback.md',true),'Rollback protocol')+link(url('rsi/rollback.json',true),'Measured decisions'))
+ streamPlot(witness,j)+footer('rsi',link(url('rsi/rollback.md',true),'Rollback protocol')+link(url('rsi/rollback.json',true),'Measured decisions'))
 }
 
 function hardware(){
  const d=gpu[gi];
  if(!d)return head('GPU timing','No completed measurements are available.');
- const pass=d.gate!=='fifo',label=d.probe==='long'?'Longest prompt first':'Shortest prompt first',m=d.misses[gpuBudget];
+ const external=d.gate==='transfer',pass=!external&&d.gate!=='fifo',label=d.probe==='long'?'Longest prompt first':'Shortest prompt first',m=d.misses[gpuBudget];
  const pairs=d.batches.flatMap(b=>b.before.done.map((x,i)=>[x,b.after.done[i]]));
  const state=([a,b])=>a<=m.seconds&&b>m.seconds?'Newly late':a>m.seconds&&b<=m.seconds?'Rescued':b>m.seconds?'Late twice':'On time twice';
- if(job<0||!pairs[job])job=gi==='FreeInference'?33:Math.max(0,pairs.findIndex(z=>state(z)==='Newly late'));
+ if(job<0||!pairs[job])job=gi==='FreeInference'?33:pairs.reduce((best,v,i)=>v[1]/v[0]>pairs[best][1]/pairs[best][0]?i:best,0);
  const [x,y]=pairs[job],group=d.batches[Math.floor(job/16)],pos=job%16;
  const bin=v=>Math.floor(v.rank[pos]/4), wait=v=>bin(v)?v.ends[bin(v)-1]:0;
  const [from,to]=[group.before,group.after];
  return head('Does the ordering rule transfer to a GPU?','One RTX 4090. Real Qwen3-0.6B forward passes use recorded final-call lengths and synthetic token IDs. Each run reorders 16 calls before grouping them in batches of four. It does not run the full agents or grade answers. Airline and retail are independent recordings in the τ² family used by RSI-Scale. FreeInference, MBPP and NL2Bash are outside its listed evaluations.')+
- '<div class="fsFlex fsTools">'+pick('GPU','Workload',Object.entries(gpu).map(([k,v])=>[k,pretty(k)+' · '+(v.gate==='fifo'?'held':'approved')]),gi)+pick('GB','Reference budget',budgetChoices,gpuBudget)+'</div>'+
- '<div class="'+(pass?'fsPale':'fsHold')+'"><strong>'+(pass?'Approved in validation':'Held · diagnostic only')+' — '+label+'.</strong> '+(pass?'Its validation throughput never fell below FIFO and improved overall.':'FIFO stayed in place. Below we time the alternative separately.')+' Throughput relative to FIFO on three validation orders was '+d.windows.map(z=>z==null?'unavailable':num(z,3)+'×').join(' / ')+'.</div>'+
+ '<div class="fsFlex fsTools">'+pick('GPU','Workload',Object.entries(gpu).map(([k,v])=>[k,pretty(k)+' · '+(v.gate==='transfer'?'transferred':v.gate==='fifo'?'held':'approved')]),gi)+pick('GB','Reference budget',budgetChoices,gpuBudget)+'</div>'+
+ (external?'<div class="fsHold"><b>Frozen transfer from FreeInference · shortest first.</b> The policy was chosen before looking at MBPP results. We use the first 16 MBPP calls only to set FIFO budgets. No local validation or promotion was performed.</div>':
+ '<div class="'+(pass?'fsPale':'fsHold')+'"><strong>'+(pass?'Approved in validation':'Held · diagnostic only')+' — '+label+'.</strong> '+(pass?'Its validation throughput never fell below FIFO and improved overall.':'FIFO stayed in place. Below we time the alternative separately.')+' Throughput relative to FIFO on three validation orders was '+d.windows.map(z=>z==null?'unavailable':num(z,3)+'×').join(' / ')+'.</div>') +
  '<div class="fsPanel"><div><h3>'+n(d.n)+' held-out calls · '+label.toLowerCase()+'</h3>'+
  bars([['Rate to 90%',d.t90_pct,true,num(d.t90[0],1)+' → '+num(d.t90[1],1)+' tok/s'],['Rate to finish',d.full_pct,true,num(d.full[0],1)+' → '+num(d.full[1],1)+' tok/s'],['Mean duration',100*(d.after/d.before-1),false,num(d.before)+' → '+num(d.after)+' s'],['95th percentile',100*(d.p95[1]/d.p95[0]-1),false,num(d.p95[0])+' → '+num(d.p95[1])+' s']])+
  '<p class="fsSmall">Teal indicates improvement over first-in, first-out (FIFO). '+d.twice+' calls took more than twice as long and '+d.half+' took less than half as long.</p></div><div>'+paired(m,d.n)+'</div></div>'+
- '<div class="fsFlex">'+pick('Job','Paired call',pairs.map((v,i)=>[i,(i+1)+' · '+state(v)]),job)+'</div><p class="fsTrail">Input '+n(d.sizes[job][0])+' tokens · output '+n(d.sizes[job][1])+'. Batch '+(1+bin(from))+' → '+(1+bin(to))+'. Group padding sets input length to '+n(from.padded[bin(from)])+' → '+n(to.padded[bin(to)])+'. Wait before this batch '+num(wait(from))+' → '+num(wait(to))+' seconds. Completion time is '+num(y/x)+'× the FIFO time.</p>'+clocks([['FIFO',x,wait(from)],[label,y,wait(to)]],m.seconds,3)+
- '<p class="fsSmall" style="margin-top:8px">We use 16 calls for search and validation. Each later group of 16 runs twice in alternating policy order. Durations are paired means from group start. The budget is a development FIFO percentile. Changing the percentile rescales the cutoff only. This is a small timing test of an ordering decision.</p>'+
- '<div class="fsFooter">'+link(paper('rsi'),'RSI-Scale paper')+link(url('gpu'),'Timing code')+link(url('gpu/summary.json',true),'Measured results')+'</div>'
+ '<div class="fsFlex">'+pick('Job','Paired call',pairs.map((v,i)=>[i,(i+1)+' · '+state(v)+' · '+num(v[1]/v[0])+'×']),job)+'<span class="fsSmall">Starts on the largest time ratio in this workload.</span></div><p class="fsTrail">Input '+n(d.sizes[job][0])+' tokens · output '+n(d.sizes[job][1])+'. Batch '+(1+bin(from))+' → '+(1+bin(to))+'. Group padding sets input length to '+n(from.padded[bin(from)])+' → '+n(to.padded[bin(to)])+'. Wait before this batch '+num(wait(from))+' → '+num(wait(to))+' seconds. Completion time is '+num(y/x)+'× the FIFO time.</p>'+clocks([['FIFO',x,wait(from)],[label,y,wait(to)]],m.seconds,3)+
+ '<p class="fsSmall" style="margin-top:8px">The first 16 calls set the budget and, except in a transfer test, select the policy. Each later group of 16 runs twice in alternating policy order. Durations are paired means from group start. The budget is a development FIFO percentile. Changing the percentile rescales the cutoff only. This is a small timing test of an ordering decision.</p>'+
+ '<div class="fsFooter">'+link(paper('rsi'),'RSI-Scale paper')+link(url('gpu'),'Timing code')+link(url('gpu/calls.csv',true),'Paired timings')+link(url('gpu/outcomes.csv',true),'Repeat measurements')+link(url('gpu/summary.json',true),'All budgets')+'</div>'
 }
 function draw(retain){
+ pauseTrace();
  const active=document.activeElement?.id,scroll=lab.scrollTop;
  lab.querySelectorAll('.fsMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fs===tab)));
  content.innerHTML=({rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
+ if(tab==='rollback')timeTrace(study.witness.jobs[0].finish[0]);
  if(retain){if(active&&lab.contains(document.getElementById(active)))document.getElementById(active).focus({preventScroll:true});lab.scrollTop=scroll}
  else lab.scrollTop=0
 }
@@ -261,6 +305,8 @@ lab.addEventListener('click',e=>{
    if(b.dataset.fs==='gpu'&&tab!=='gpu')job=-1;
    tab=b.dataset.fs;draw(false)
  }
+ else if(b.id==='fsAnimate')startTrace();
+ else if(b.dataset.seek){pauseTrace();timeTrace(+b.dataset.seek)}
  else if(b.dataset.film)play(b.dataset.film);
  else if(b.id==='fsWatch')play(sectionKeys[tab]);
  else if(b.id==='fsFocus'){ix=focus;draw(true)}

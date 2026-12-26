@@ -16,12 +16,16 @@ for f in sorted(here.glob('raw_*.json')):
     def score(stage,choice):
         z=[(a[choice]['rate']/a['fifo']['rate'] if a['fifo']['rate'] else 0.) for a in r[stage]]
         return min(z) if min(z)<1 else geometric_mean(z)
-    train=sorted(['short','long'],key=lambda x:-score('dev',x))
-    promoted=[x for x in train if score('dev',x)>0 and score('validation',x)>1]
-    assert d['gate']==r['choice']==max(promoted,key=lambda x:score('validation',x),default='fifo')
-    assert p==(r['choice'] if promoted else train[0])
     assert d['n']==8*len(r['eval'])==16*(len(index[name])//16-1)
-    assert len(r['validation'])==3 and len(r['dev'])==2
+    if r['choice']=='transfer':
+        assert name=='mbpp' and p==summary[r['source']]['gate']=='short'
+        assert len(r['dev'])==2 and r['validation']==[]
+    else:
+        train=sorted(['short','long'],key=lambda x:-score('dev',x))
+        promoted=[x for x in train if score('dev',x)>0 and score('validation',x)>1]
+        assert d['gate']==r['choice']==max(promoted,key=lambda x:score('validation',x),default='fifo')
+        assert p==(r['choice'] if promoted else train[0])
+        assert len(r['validation'])==3 and len(r['dev'])==2
     for split in ('dev','validation','eval'):
         for i,pair in enumerate(r[split]):
             n=16*(i//2+1) if split=='eval' else 0

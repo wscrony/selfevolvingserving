@@ -1,0 +1,108 @@
+name: Publish the workload experiments and integrated lecture
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/field-movie.yml']
+  workflow_dispatch:
+    inputs:
+      speech:
+        type: string
+        required: true
+        description: Trace study narration run
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare media tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation2
+          python -m pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: study-*
+          path: field_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.speech || '51961572103' }}
+      - name: Retrieve original lecture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download msra26-ko-v4 --pattern MSRA26-ko.mp4 --output v4-original.mp4
+          gh release download msra26-ko-v4 --pattern timeline.json --output v4-original.json
+      - name: Render the experiment film
+        run: |
+          python field/gpu/check.py
+          python field/verify.py
+          python -u field/voice.py --join
+          python -u field/film.py
+          python -u field/splice.py --times
+      - uses: actions/upload-artifact@v4
+        with:
+          name: standalone
+          path: |
+            measurement/Trace-study-ko.mp4
+            measurement/timeline.json
+            measurement/Trace-study.*.srt
+            measurement/study-cover.jpg
+          retention-days: 7
+      - name: Assemble and verify the two films
+        run: |
+          python -u field/splice.py
+          cp measurement/study-cover.jpg release5/
+          git archive --format=zip --prefix=trace-study/ --output=release5/Trace-study-code-and-results.zip HEAD field/
+          cp field/gpu/calls.csv release5/Paired-GPU-calls.csv
+          cp field/gpu/outcomes.csv release5/GPU-summary.csv
+          (cd release5 && sha256sum *.json *.srt *.zip *.csv *.jpg *.mp4 > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: films
+          path: release5/
+          compression-level: 0
+          retention-days: 7
+  publish:
+    needs: assemble
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: films
+          path: films
+      - name: Publish lecture and standalone case
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create msra26-ko-v5 films/* --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
+           --title "Who waits when throughput rises? · Trace study" \
+           --notes "Trace-study-ko.mp4 is a standalone study of recorded workloads and one-GPU measurements. MSRA26-ko.mp4 includes it at the end of chapter 46. Both use Korean narration and English captions. Our bounded implementations test particular decisions. They do not reproduce the four complete systems."
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          ref: main
+      - name: Save verified timestamps
+        run: |
+          cd source
+          cp ../films/timeline.json cinema/v5-timeline.json
+          cp ../films/chapters.json cinema/v5-chapters.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 field/index_release.py
+          git add cinema/v5-timeline.json cinema/v5-chapters.json README.md
+          git commit -m "Record verified chapter and experiment timestamps"
+          git push origin HEAD:main
+          echo HEADINFO $(git rev-parse HEAD) $(git rev-parse 'HEAD^{tree}')

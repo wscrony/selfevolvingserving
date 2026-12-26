@@ -93,7 +93,8 @@ def trial(name,rows):
     print(name,winner,probe,[gate(checks,p) for p in ranks],len(test),flush=True)
     info['results'][name]=v
     save()
-timed([[1024,32]]*8,range(8),'fifo')
-for name,rows in data.items():
-    trial(name,rows)
-print('COMPLETE',flush=True)
+if __name__=='__main__':
+    timed([[1024,32]]*8,range(8),'fifo')
+    for name,rows in data.items():
+        if name!='mbpp':trial(name,rows)  # Separate frozen transfer run for MBPP.
+    print('COMPLETE',flush=True)

@@ -35,7 +35,7 @@ call_lengths=json.loads((base/'gpu/all_sizes.json').read_text())['FreeInference'
 def measurement(sc,h,p):
  chart=sc['chart']
  mode=chart[0]
- text(70,198,chart[1],25,muted,1,width=1456)
+ text(70,198,('Full rate and mean time vs. FIFO. Transferred uses the FreeInference policy without local selection.' if mode=='cohorts' and 'mbpp' in json.loads((base/'gpu/summary.json').read_text()) else chart[1]),25,muted,1,width=1456)
  if mode=='curve':
   # Left graph draws every event through seed completion, right graph the full run.
   for panel,start,end,peak,label in [(0,92,697.381,14000,'At the original finish'),(1,846,curve[-1][0],110000,'Until the last job')]:
@@ -86,11 +86,11 @@ def measurement(sc,h,p):
    y=282+j*42
    if j%2==0:rect(66,y-20,1466,40,'#eeece5')
    tag={'tau2_airline':'Airline','tau2_retail':'Retail','nl2bash':'NL2Bash','mbpp':'MBPP'}.get(k,k)
-   live=r['gate']!='fifo'
+   live=r['gate'] not in ('fifo','transfer')
    text(70,y,tag+'   ·   '+str(r['n']),24,ink,1)
    text(390,y,r['probe'].title()+' first',24)
    if h==0 and p<(j+1)/len(table):continue
-   text(650,y,'Approved' if live else 'Held',24,green if live else gold,1)
+   text(650,y,'Transferred' if r['gate']=='transfer' else 'Approved' if live else 'Held',24,green if live else gold,1)
    if h>=1:
     text(898,y,'%+.2f%%'%r['full_pct'],24,ink,1)
     text(1138,y,'%+.2f%%'%(100*(r['after']/r['before']-1)),24,ink,1)

@@ -22,5 +22,5 @@ def load_study():
              for r in rows('pairs.csv') if r['condition']=='default']
     experiment = read('rsi','rollback.json')
     witness = next(r for r in experiment['continuous']['groups'] if r['dataset']=='FreeInference-07' and r['block']==7)
-    return dict(witness=witness, rollback=experiment['summary'], rolling=read('rsi','rolling.json'),gpu=read('gpu','summary.json'),cases=cases,
+    return dict(curve=read("rsi","trajectory.json"),witness=witness, rollback=experiment['summary'], rolling=read('rsi','rolling.json'),gpu=read('gpu','summary.json'),cases=cases,
                 reversals=read('rsi','reversals.json'),quartiles=read('rsi','strata.json')['quartiles'])
