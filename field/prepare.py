@@ -2,7 +2,8 @@
 from collections import Counter,defaultdict
 from datetime import datetime
 from pathlib import Path
-import json,urllib.request as req,sys,tempfile,time,shutil
+import io,json,urllib.request as req,sys,tempfile,time,shutil
+import orjson
 import pyarrow.parquet as pq,zstandard as zstd
 from concurrent.futures import ThreadPoolExecutor
 base=Path(__file__).parent
@@ -56,9 +57,9 @@ def ex(path):
     prior=p+o;model=m
    batch(group,seq)
 def fi(path,group):
- with zstd.open(path,'rt',encoding='utf-8') as f:
+ with io.BufferedReader(zstd.open(path,'rb')) as f:
   for line in f:
-   r=json.loads(line)
+   r=orjson.loads(line)
    turns=defaultdict(list)
    for s in r['requests']:turns[s['turn_index']].append(s)
    for calls in turns.values():
@@ -74,9 +75,9 @@ def fi(path,group):
      prev=cur;model=s['model']
     batch(group,seq)
 def pg(path):
- with path.open() as f:
-  for line in f:
-   r=json.loads(line)
+ for b in pq.ParquetFile(path).iter_batches(batch_size=24):
+  for r in b.to_pylist():
+   r['llm_steps']=json.loads(r['llm_steps_json']);r['spans']=json.loads(r['spans_json'])
    key=r['dataset_name']+'-'+r['model'].split('-')[-1]
    steps=[];prior=0
    spans=r['spans'];idx=0
@@ -107,9 +108,7 @@ if __name__=='__main__':
     group=sorted((a['rfilename'] for a in fs if a['rfilename'].endswith('.jsonl.zst') and '/traces/'+month in a['rfilename']), key=lambda p:-next(a['size'] for a in fs if a['rfilename']==p))
     assert group
     paths.extend((FI,p) for p in group[:3])
- for name in ['mbpp','nl2bash']:
-    for suffix in ['0_6B_20260328T133144Z','1_7B_20260403T211347Z']:
-        paths.append((PG,'datasets/'+name+'_'+suffix+'.jsonl'))
+ paths.append((PG,'data/agenttrace.parquet'))
  paths.extend((EX,'data/train-%05d-of-00039.parquet'%i) for i in range(39))
  print('SOURCE',paths[:3],flush=True)
  with ThreadPoolExecutor(4) as tp:
@@ -118,5 +117,5 @@ if __name__=='__main__':
    elif paths[i][0]==PG:pg(path)
    else:ex(path)
    path.unlink()
-   if i%6==0:print('READ',i,{k:len(v) for k,v in items.items()},flush=True)
+   if i<9 or i%6==0:print('READ',i,{k:len(v) for k,v in items.items()},flush=True)
  export()

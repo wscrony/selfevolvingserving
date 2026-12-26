@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -q pyarrow zstandard
+      - run: pip install -q pyarrow zstandard orjson
       - run: python -u field/prepare.py
       - uses: actions/upload-artifact@v4
         with:
