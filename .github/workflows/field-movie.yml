@@ -67,7 +67,7 @@ jobs:
             measurement/Trace-study.*.srt
             measurement/study-cover.jpg
           retention-days: 7
-      - name: Assemble and verify the two films
+      - name: Preserve the last frame hold and verify both films
         run: |
           python -u field/splice.py
           cp measurement/study-cover.jpg release5/

@@ -57,10 +57,13 @@ def mux():
  cut_index=source_pts.index(closest)
  assert source_pts[cut_index-1]<start
  filters=[]
- d=round(duration*1000000)
+ # The v4 edit list flags its ending PTS as discard. It times the hold of
+ # the preceding frame. Restore that marker with an identical last image.
+ assert abs(source_pts[-1]-8058.523)<.0005 and len(source_pts)==13250
+ last=round(source_pts[-1]*1_000_000)
  insert=round(start*1000000)
  suffix=round((start+duration-closest)*1000000)
- filters.append(f"[0:v]settb=AVTB,setpts='PTS+gte(N,{cut_index})*{suffix}'[oldv]")
+ filters.append(f"[0:v]tpad=stop_mode=clone:stop=1,settb=AVTB,setpts='if(eq(N,{len(source_pts)-1}),{last},PTS)+gte(N,{cut_index})*{suffix}'[oldv]")
  filters.append(f'[1:v]settb=AVTB,setpts=PTS-STARTPTS+{insert}[newv]')
  filters.append('[oldv][newv]interleave=nb_inputs=2:duration=longest[vo]')
  for i,length in enumerate([start,duration,old[-1][3]-start]):
