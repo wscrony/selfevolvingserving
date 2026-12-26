@@ -104,7 +104,7 @@ if __name__=='__main__':
  paths=[]
  fs=json.load(req.urlopen('https://huggingface.co/api/datasets/'+FI+'/revision/'+revs[FI]+'?blobs=true'))['siblings']
  for month in ['2026-07','2026-08']:
-    group=sorted((a['rfilename'] for a in fs if '/traces/'+month in a['rfilename']), key=lambda p:-next(a['size'] for a in fs if a['rfilename']==p))
+    group=sorted((a['rfilename'] for a in fs if a['rfilename'].endswith('.jsonl.zst') and '/traces/'+month in a['rfilename']), key=lambda p:-next(a['size'] for a in fs if a['rfilename']==p))
     assert group
     paths.extend((FI,p) for p in group[:3])
  for name in ['mbpp','nl2bash']:
