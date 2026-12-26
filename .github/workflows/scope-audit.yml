@@ -1,0 +1,52 @@
+name: Check 1,730 arrival spacings against the published workload results
+on:
+  push:
+    paths: ['.github/workflows/scope-audit.yml']
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+jobs:
+  aggregate:
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q orjson pyarrow zstandard numpy
+      - id: inputs
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: projection
+          path: field
+          github-token: ${{ github.token }}
+          run-id: '51956516199'
+      - if: steps.inputs.outcome != 'success'
+        run: python field/prepare.py
+
+      - name: Recompute all three populations from the pinned length projection
+        run: |
+          echo 'f329c5c05273a12765dc7b940b8f8729481b909383edd2ac5549d6972de3db3b  field/traces.json' | sha256sum -c
+          cd field/slo
+          cp populations.json /tmp/results.json
+          python -u populations.py
+          python - <<'PYTEST'
+          import json,math
+          def compare(a,b):
+              if isinstance(a,dict):
+                  assert a.keys()==b.keys()
+                  for k in a:compare(a[k],b[k])
+              elif isinstance(a,list):
+                  assert len(a)==len(b)
+                  for x,y in zip(a,b):compare(x,y)
+              elif isinstance(a,float):assert math.isclose(a,b,rel_tol=1e-9,abs_tol=1.e-8),(a,b)
+              else:assert a==b
+          compare(json.load(open('populations.json')),json.load(open('/tmp/results.json')))
+          print('Matched every count, arrival gap, mixed and single-load comparison.')
+          PYTEST

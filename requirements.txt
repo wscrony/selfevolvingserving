@@ -1,2 +1,2 @@
-# Serve the lecture by HTTP byte ranges from the public release.
+# Browser streaming. CPU studies use the standard library and precomputed public data.
 streamlit==1.49.1
