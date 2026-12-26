@@ -1,6 +1,12 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v6/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+
+## When does a faster call delay an agent?
+
+[Watch the service study, 6:43](https://selfserving.streamlit.app/?compare=field-slo) · [SLO MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v6/SLO-study-ko.mp4) · [Compare loads](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Hold arrivals fixed](https://selfserving.streamlit.app/?view=study&tab=slo) · [Repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU deadlines](https://selfserving.streamlit.app/?view=study&tab=gpucheck) · [Protocol and results](field/slo/)
+
+At the same 90% on-time share, our FreeInference replay gains 10.56% on a 30-second call screen and loses 8.76% on a 900-second turn screen. These are matched load mixtures with fixed gateway durations. See the study for fixed-demand controls, model sensitivity and the distinction between external thresholds and customer obligations. The new segment starts at 2:07:16 in chapter 46.
 
 ## Experiments on recorded workloads
 
@@ -142,4 +148,5 @@ For a local rebuild, generate the original speech with dub.py and the new narrat
 ### Comparison film
 
 The v4 assembly workflow uses the previous published lecture as the source and inserts the new material at the end of chapter 46. The 81 new bilingual cues are in [race.json](cinema/race.json). Generate their narration with race_voice.py and their animation with race_film.py. The splice.py checks include both sides of the edit. The [comparison verifier](cinema/check_deadlines.py) exhaustively tests both one-slot schedules.
+
 
