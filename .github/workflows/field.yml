@@ -1,0 +1,16 @@
+name: Check public workload availability
+on:
+  push:
+    paths: ['.github/workflows/field.yml']
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python field/probe.py
+      - run: python field/sym/probe.py
