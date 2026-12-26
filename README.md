@@ -1,27 +1,29 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v1/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
 
-The 54-minute, 39-second film follows the 63 reference slides. The 232 visual steps have 487 English captions timed to synthesized Korean narration. The last 15 slides are supplementary material.
+The **1 h 31 min 52 s** film follows the 63 slides and integrates every simulator scene. Watch all 221 steps and 32 saved cases without opening the simulator. The film has 751 English captions timed to synthesized Korean speech. It separates published evidence, worked examples and our unpublished experiments. The last 15 slides are supplementary material.
 
-Use the slide selector to jump to a chapter. **Slides** opens the step currently on screen. **Simulator** opens the related worked example, and **Limits** shows evidence, possible failure conditions and proposed tests. **Video** takes you back to the film. The PDF shows each slide after the last reveal. The detailed simulations and alternative inputs live in the interactive app.
+Use the first selector for chapters and the second for individual calculations or comparisons. **Slides** opens the reference slide. **Simulator** lets you change the inputs. **Limits** shows evidence, possible failure conditions and proposed tests. **Video** returns to the film.
+
+Try [CARTA’s re-fetch calculation](https://selfserving.streamlit.app/?slide=9&step=6), [its reversal at 30%](https://selfserving.streamlit.app/?slide=9&step=16) or [Murakkab’s slower speech recognizer](https://selfserving.streamlit.app/?slide=14&step=16).
 
 | Start | Topic |
 | --- | --- |
 | [00:00](https://selfserving.streamlit.app/) | Why Alice waits for a database |
-| [03:37](https://selfserving.streamlit.app/?slide=6) | Five serving layers · [full comparison table](https://selfserving.streamlit.app/?slide=6&view=slides) |
-| [07:33](https://selfserving.streamlit.app/?slide=9) | CARTA |
-| [10:58](https://selfserving.streamlit.app/?slide=14) | Murakkab |
-| [13:27](https://selfserving.streamlit.app/?slide=17) | SymbioSys |
-| [17:00](https://selfserving.streamlit.app/?slide=21) | AgentServeSim |
-| [21:26](https://selfserving.streamlit.app/?slide=26) | ShadowSched |
-| [23:47](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
-| [27:07](https://selfserving.streamlit.app/?slide=33) | Related techniques |
-| [35:42](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
-| [40:36](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
-| [44:30](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
+| [05:16](https://selfserving.streamlit.app/?slide=6) | Five serving layers · [full comparison table](https://selfserving.streamlit.app/?slide=6&view=slides) |
+| [09:28](https://selfserving.streamlit.app/?slide=9) | CARTA |
+| [15:41](https://selfserving.streamlit.app/?slide=14) | Murakkab |
+| [21:17](https://selfserving.streamlit.app/?slide=17) | SymbioSys |
+| [28:36](https://selfserving.streamlit.app/?slide=21) | AgentServeSim |
+| [36:06](https://selfserving.streamlit.app/?slide=26) | ShadowSched |
+| [41:22](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
+| [48:24](https://selfserving.streamlit.app/?slide=33) | Related techniques |
+| [1:07:37](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
+| [1:13:38](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
+| [1:18:07](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
 
-[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v1/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v1/MSRA26.ko.srt) · [Bilingual script](cinema/narration.json)
+[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
 
 
 Alice asks an agent to check a $120 invoice against purchase order 42. The database returns an approved amount of $100. The agent correctly identifies a $20 discrepancy in two runs. Why does only one reply arrive by the 7.1-second deadline?
@@ -74,11 +76,14 @@ The narration uses the stock F1 Korean voice in Supertonic. The reference slides
 Use Python 3.11 with Supertonic, SoundFile, NumPy, Playwright with Chromium, Pillow, Liberation Sans and FFmpeg. Run the following commands from the repository root.
 
 ```sh
-python3 cinema/voice.py
+python3 cinema/cut.py
+python3 cinema/dub.py 0 1
+python3 cinema/dub.py --join
 python3 cinema/render.py
+python3 cinema/verify_walk.py
 python3 cinema/test_video.py
 ```
 
-The first script derives each cue boundary from its synthesized waveform. The second renders the slide at that step, burns English captions into a separate band, adds 63 chapter markers and verifies the audio and video tracks. The test script checks the built player against the local output. The public release contains the MP4 and both caption tracks. Use a new release tag for a new cut and refresh the fallback chapter times.
+The cut combines the slide script with the four walk-through scripts in `cinema/walk_*.json`. Each preset runs the original calculation from the interactive lesson. The renderer adds captions to their own band and records chapter markers. Timing comes from each individual speech waveform.
 
-To rebuild with GitHub Actions, run **Render narrated seminar** first. Within two days, use its run ID in **Publish Korean MP4** with a new release tag such as `msra26-ko-v2`. Verify the new cut before updating the Streamlit release URL.
+To rebuild on GitHub, run **Record full walkthrough**, then run **Publish full walkthrough** within three days with the successful run ID and a new tag. Verify the new recording before replacing the Streamlit release URL and fallback chapter times. The earlier workflows and `voice.py` produce the original short edition.

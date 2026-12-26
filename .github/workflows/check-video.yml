@@ -22,7 +22,7 @@ jobs:
           sudo apt-get install -qq -y ffmpeg
           mkdir recording
           cd recording
-          url="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v1"
+          url="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v2"
           for f in MSRA26-ko.mp4 timeline.json; do
             curl --retry 3 --fail -sSL "$url/$f" -o "$f"
           done
@@ -34,11 +34,11 @@ jobs:
           a=np.fromfile('voice.pcm','<i2').astype('float32')/32768
           timeline=json.load(open('timeline.json'))
           probes=json.load(open('streams.json'))
-          assert len(probes['chapters'])==63 and len(timeline)==487
+          assert len(probes['chapters'])==63 and len(timeline)==751
           assert probes['streams'][1]['tags']['language']=='kor'
           assert abs(len(a)/16000-timeline[-1][3])<0.2
           rms=[]
-          for i,(slide,stage,t,u,eng,kor) in enumerate(timeline):
+          for i,(slide,stage,t,u,eng,kor,*extra) in enumerate(timeline):
               window=a[round(t*16000):round(u*16000)]
               rms.append(20*np.log10(np.sqrt(np.mean(window**2))+1e-9))
           print('CHECK audio duration',len(a)/16000,'chapters',len(probes['chapters']),'cue count',len(rms))
@@ -55,7 +55,7 @@ jobs:
           track=np.fromfile('voice.pcm','<i2').astype('float32')/32768
           timeline=json.load(open('timeline.json'))
           model=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=4)
-          for page in (1,2,6,9,28,49,63):
+          for page in (2,9,14,17,21,26,29,37,41,49,63):
               t=next(z[2] for z in timeline if z[0]==page)
               bits=track[round(t*16000):round((t+14)*16000)]
               segments,_=model.transcribe(bits,language='ko',beam_size=3)

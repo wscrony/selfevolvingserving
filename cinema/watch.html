@@ -53,18 +53,41 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 }
 @media(max-width:680px){#cinema:not(:fullscreen){padding-bottom:39px}#cinema #vFoot{padding-right:5px}}
 @media(max-height:520px) and (orientation:landscape){#cinema{grid-template-rows:34px minmax(0,1fr) 34px}#cinema #vStart{font-size:12px;padding:6px 10px;left:64%;bottom:34%}}
+
+#cinema #vHead #vSteps{font:14px Arial;padding:5px 8px;max-width:310px;min-width:140px;flex:.82;color:#174e49}
+#cinema #vHead #vChapters{min-width:154px}
+@media(max-width:1140px){#cinema #vHead{gap:5px;padding:0 9px}#cinema #vHead b{display:none}#cinema #vHead #vSteps{max-width:230px}}
+@media(max-width:960px){#cinema:not(:fullscreen) #vFoot{padding-right:115px}}
+@media(max-width:825px){
+#cinema{grid-template-rows:98px minmax(0,1fr) 64px}
+#cinema #vHead{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:33px 30px 34px;gap:0;padding:0 6px}
+#cinema #vHead button,#cinema #vHead a{font-size:13px;text-align:center;padding:3px 0}
+#cinema #vHead #vPrev{grid-area:1/1}#cinema #vHead #vNext{grid-area:1/5}
+#cinema #vHead #vChapters{grid-area:1/2/2/5;min-width:0;font:13px Arial}
+#cinema #vHead #vSteps{grid-area:2/1/3/-1;width:100%;max-width:100%;min-width:0;font-size:13px;padding:3px 5px}
+#cinema:not(:fullscreen){padding-bottom:38px}
+#cinema:not(:fullscreen) #vFoot{padding-right:6px}
+}
+@media(max-width:825px) and (max-aspect-ratio:5/6) and (min-height:560px){#cinema{grid-template-rows:98px 56.25vw minmax(0,1fr) 70px}}
+@media(max-width:825px) and (max-height:520px) and (orientation:landscape){
+#cinema #vHead{height:34px;display:flex;gap:4px}#cinema #vHead #vSteps{width:auto;max-width:44%}
+#cinema #vHead button,#cinema #vHead a{display:none}
+#cinema #vHead #vNext,#cinema #vHead #vPrev{display:block}
+#cinema,#cinema:not(:fullscreen){grid-template-rows:34px minmax(0,1fr) 34px;padding-bottom:0}
+#cinema:not(:fullscreen) #vFoot{padding-right:110px}
+}
 </style>
 <section id="cinema" aria-label="Narrated research slides">
 <div id="vHead"><b>MSRA 26</b>
 <button id="vPrev" title="Previous slide" aria-label="Previous slide">‹</button>
 <select id="vChapters" aria-label="Choose a slide"></select>
 <button id="vNext" title="Next slide" aria-label="Next slide">›</button>
-<button id="vSlides">Slides</button><button id="vMap" title="Jump to the three layer maps on slides 6–8">Layer map</button><button id="vSim">Simulator</button><button id="vLimits">Limits</button>
+<select id="vSteps" aria-label="Jump to a step or comparison in this chapter"></select><button id="vSlides">Slides</button><button id="vMap" title="Jump to the three layer maps on slides 6–8">Layer map</button><button id="vSim">Simulator</button><button id="vLimits">Limits</button>
 <a href="https://github.com/wscrony/selfevolvingserving/blob/main/MSRA26.pdf" target="_blank" rel="noopener">PDF ↗</a>
 <a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">MP4 ↓</a>
 </div>
 <div id="vBody">
-<video id="vMedia" playsinline preload="metadata" aria-label="63 animated slides in English with Korean narration"></video>
+<video id="vMedia" playsinline preload="metadata" aria-label="Complete walkthrough with Korean narration and English captions"></video>
 <button id="vStart">▶　Play video · Korean audio</button>
 <div id="vProblem" role="status" hidden>Could not load the embedded video. <a href="__RELEASE__/MSRA26-ko.mp4" target="_blank" rel="noopener">Open MP4</a> or choose Slides above.</div>
 </div>
@@ -81,11 +104,39 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 (()=>{
  const timeline=__TIMECODES__,url=__MEDIA__,backup='__RELEASE__/MSRA26-ko.mp4';
  const movie=$('vMedia'),picker=$('vChapters'),slider=$('vTrack'),cover=$('vStart'),active=()=>document.body.classList.contains('screening');
- const time=t=>Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0');
+ const time=t=>(t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t%60));
+ const steps=$('vSteps'),groupId=r=>[r[0],r[1],r[6],r[7]].join('|');
+ const knots=timeline.map((r,k)=>[k,r]).filter(([k,r])=>k===0||groupId(r)!==groupId(timeline[k-1]));
+ function label(r){
+  const [num,st,t,,,,cid,n]=r;
+  if(cid==null){
+   if(num===1)return 'Opening example';
+   const parts=knots.filter(([,a])=>a[0]===num&&a[6]==null);
+   if(parts.length===1)return 'Summary slide';
+   let row=D[num-1].rows[st+1],name=Array.isArray(row)?row[0]:null;
+   return (knots.some(([,a])=>a[0]===num&&a[6]!=null)?'Slide · ':'')+(name&&total(D[num-1])>1?name:D[num-1].title)
+  }
+  const c=lesson.chapters[cid];
+  return n.startsWith('p')?'Compare · '+c.m.p[+n.slice(1)]:c.scenes[+n].name
+ }
+ function updateSteps(){
+  let current=timeline[cursor];if(!current)return;
+  if(steps.dataset.slide!==String(here)){
+   steps.dataset.slide=here;
+   steps.innerHTML=knots.filter(([,r])=>r[0]===here+1).map(([k,r])=>'<option value="'+k+'">'+time(r[2])+'　'+E(label(r))+'</option>').join('')
+  }
+  if(document.activeElement!==steps)steps.value=String(cursor-(current[8]||0))
+ }
+ function goCue(k){if(!timeline[k])return;movie.currentTime=timeline[k][2]+.05;progress()}
+ steps.onchange=()=>{const v=Number(steps.value);steps.blur();goCue(v)};
  const lastTime=timeline.at(-1)?.[3]||0,entries=D.map((d,n)=>timeline.find(a=>a[0]===n+1)?.[2]??0);
- let here=0,stageNow=0,cursor=0,chosen;
+ let here=0,stageNow=0,cursor=0,chosen,chosenStep;
  const lessonAt=(num,j)=>{
-  const d=D[num],key=d.key;
+  const d=D[num],key=d.key,current=timeline[cursor];
+  if(current?.[0]===num+1&&current[6]!=null){
+   const c=lesson.chapters[current[6]],n=current[7];
+   return [c.id,n.startsWith('p')?Math.max(0,c.scenes.findIndex(z=>z.kind==='output')):+n]
+  }
   if(key==='Layer map')return [0,num===5?9:10];
   if(num===2)return [15,2];
   if(num===3||num===4)return [0,7];
@@ -105,7 +156,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   if(timeline.length){
    while(cursor<timeline.length-1&&timeline[cursor+1][2]<=pos+.01)cursor++;
    while(cursor>0&&timeline[cursor][2]>pos+.01)cursor--;
-   here=timeline[cursor][0]-1;stageNow=timeline[cursor][1]
+   here=timeline[cursor][0]-1;stageNow=timeline[cursor][6]!=null?total(D[here])-1:timeline[cursor][1];updateSteps()
   }
   if(timeline.length && $('vText').dataset.cursor!==String(cursor)){
    const block=$('vText');
@@ -125,11 +176,11 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   $('vToggle').textContent=movie.ended?'↻ Replay':movie.paused?'▶ Play':'Ⅱ Pause';
   cover.hidden=pos>.1||!movie.paused||!$('vProblem').hidden
  }
- function page(n,at=0){
+ function page(n,at=null){
   n=Math.min(62,Math.max(0,n));
-  let row=timeline.find(c=>c[0]===n+1&&c[1]===at);
-  here=n;stageNow=at;
-  if(timeline.length){movie.currentTime=(row?.[2]??entries[n])+.28;progress()}
+  let row=at==null?null:(timeline.find(c=>c[0]===n+1&&c[1]===at&&c[6]==null)||timeline.find(c=>c[0]===n+1&&c[6]==null));
+  here=n;stageNow=at??0;
+  if(timeline.length){movie.currentTime=(row?.[2]??entries[n])+.05;progress()}
   else{picker.value=String(n);$('vPrev').disabled=!n;$('vNext').disabled=n===62}
  }
  function toggleMovie(){
@@ -140,9 +191,10 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
   if($('pop').open)$('pop').close();
   lesson.pause();stop();
   if(fromSlides&&(i!==here||s!==stageNow))page(i,s);
-  if(!fromSlides&&lesson.chapter!==chosen){
+  if(!fromSlides&&(lesson.chapter!==chosen||lesson.step!==chosenStep)){
    const c=lesson.chapters[lesson.chapter],z=c.scenes[lesson.step];
-   page(lesson.chapter===0&&lesson.step===0?0:referencePage(c,z)-1)
+   const where=timeline.findIndex(t=>t[6]===c.id&&t[7]===String(z.n));
+   if(where>=0)goCue(where);else page(referencePage(c,z)-1)
   }
   document.body.classList.add('screening');progress()
  };
@@ -153,15 +205,20 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
    chosen=lessonAt(here,stageNow)[0];
    document.body.classList.remove('lecture');draw(here,stageNow);reveal()
   }else{
-   let [chapter,idx]=lessonAt(here,stageNow);chosen=chapter;
-   lesson.mainMode(chapter,idx)
+   let [chapter,idx]=lessonAt(here,stageNow);chosen=chapter;chosenStep=idx;
+   lesson.mainMode(chapter,idx);
+   const now=timeline[cursor];
+   if(now&&now[6]!=null&&lesson.chapters[chapter].m){
+    const p=now[7].startsWith('p')?Number(now[7].slice(1)):0;
+    lesson.changeInputs(lesson.chapters[chapter].m.v[p],p,idx)
+   }
   }
  }
  function limit(){
   movie.pause();
   draw(here,stageNow);
   const item=D[here];
-  panel('limits',here===51&&timeline[cursor]?.[4]?.includes('R14')?'Relay R14':DATA.risks[item.key]?item.key:'Open questions')
+  panel('limits',here===51&&(timeline[cursor]?.[4]?.includes('R14')||(timeline[cursor]?.[6]===16&&Number(timeline[cursor]?.[7])>=5))?'Relay R14':DATA.risks[item.key]?item.key:'Open questions')
  }
  function backButton(id,parent,slides){
   let b=document.createElement('button');b.textContent='◀ Video';b.id=id;b.onclick=()=>backToVideo(slides);parent.prepend(b)
@@ -197,14 +254,17 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  document.body.classList.add('screening');lesson.pause();stop();
  $('vText').onclick=e=>{if(e.target.dataset.time!==undefined){movie.currentTime=timeline[+e.target.dataset.time][2]+.08;progress()}};
  movie.src=url||backup;
- $('watch').onclick=()=>{const [id,st]=lessonAt(i,s);chosen=id;lesson.mainMode(id,st)};
- const startSlide=__SLIDE_NO__-1;
+ $('watch').onclick=()=>{const [id,st]=lessonAt(i,s);chosen=id;chosenStep=st;lesson.mainMode(id,st)};
+ const startSlide=__SLIDE_NO__-1,startStep=__WALK_STEP__;
  if(__SLIDE_VIEW__){
   here=startSlide;stageNow=total(D[here])-1;
   leave('slides')
  }
- if(startSlide||__SLIDE_VIEW__){
-  const seekStart=()=>page(startSlide,__SLIDE_VIEW__?total(D[startSlide])-1:0);
+ if(startSlide||__SLIDE_VIEW__||startStep){
+  const seekStart=()=>{
+   const item=knots.filter(([,r])=>r[0]===startSlide+1)[startStep-1];
+   if(!__SLIDE_VIEW__&&item)goCue(item[0]);else page(startSlide,__SLIDE_VIEW__?total(D[startSlide])-1:null)
+  };
   if(movie.readyState>=1)seekStart();else movie.addEventListener('loadedmetadata',seekStart,{once:true})
  }
  progress()
