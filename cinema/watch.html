@@ -18,7 +18,11 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 #cinema #vStart[hidden],#cinema #vProblem[hidden]{display:none}
 #cinema #vProblem{position:absolute;background:var(--paper);color:#502330;max-width:min(90%,550px);padding:20px;line-height:1.6}
 #cinema #vProblem a{color:var(--teal);text-decoration:underline}
-#cinema #vFoot{background:#202122;gap:14px}
+#cinema #vFoot{background:#202122;gap:14px;padding-right:136px}
+#cinema:fullscreen #vFoot{padding-right:18px}
+@media(max-width:1100px){#cinema #vFoot #vLang{display:none}}
+@media(max-width:680px){#cinema #vFoot{padding-right:74px}}
+
 #cinema #vFoot select{background:#252626;color:white;width:72px;font-size:15px;border:0}
 #cinema #vFoot time{font:15px Arial;font-variant-numeric:tabular-nums;white-space:nowrap}
 #cinema #vToggle{font-weight:bold;min-width:76px;text-align:left}
@@ -35,7 +39,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 @media(max-width:680px){#cinema{grid-template-rows:74px minmax(0,1fr) 70px}#cinema #vHead{display:grid;grid-template-columns:repeat(5,1fr);gap:0 1px;padding:0 4px}
 #cinema #vHead button,#cinema #vHead a{padding:4px 1px;text-align:center;font-size:13px}#cinema #vHead #vPrev{grid-area:1/1}#cinema #vHead #vNext{grid-area:1/5}
 #cinema #vHead #vChapters{grid-area:1/2/2/5;min-width:0;font-size:13px}
-#cinema #vFoot{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:0 2px;padding:0 5px}
+#cinema #vFoot{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:0 2px;padding:0 5px 0 5px}
 #cinema #vTrack{grid-row:1;grid-column:1/-1;width:100%}#cinema #vFoot time{font-size:12px}#cinema #vFoot button{padding:4px;font-size:13px;min-width:0}#cinema #vFoot select{width:58px;padding:3px;font-size:12px}#cinema #vStart{font-size:14px;bottom:4%;padding:8px 12px}}
 #vText{display:none}
 @media(max-aspect-ratio:5/6) and (min-height:560px){
@@ -47,6 +51,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  #cinema #vText button[aria-current=true]{color:#205c58;font-weight:700}
  #vText small{display:block;color:#726963;margin-bottom:4px}
 }
+@media(max-width:680px){#cinema:not(:fullscreen){padding-bottom:39px}#cinema #vFoot{padding-right:5px}}
 @media(max-height:520px) and (orientation:landscape){#cinema{grid-template-rows:34px minmax(0,1fr) 34px}#cinema #vStart{font-size:12px;padding:6px 10px;left:64%;bottom:34%}}
 </style>
 <section id="cinema" aria-label="Narrated research slides">
