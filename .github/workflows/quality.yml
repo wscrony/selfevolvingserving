@@ -1,0 +1,31 @@
+name: Evaluate the authors' decision functions
+on:
+  push:
+    paths: ['.github/workflows/quality.yml', 'field/sym/run.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check count and timing fields
+        run: |
+          python - <<'PY'
+          import json,urllib.request
+          for fname in ['mbpp_0_6B_20260328T133144Z','nl2bash_1_7B_20260403T211347Z']:
+              with urllib.request.urlopen("https://huggingface.co/datasets/pagarsky/agent-trace/resolve/4b05b2f00eea267a5bb4d841c228059d1bf9ac0c/datasets/"+fname+".jsonl") as f:
+                  for line in f:
+                      r=json.loads(line)
+                      if len(r['llm_steps'])>=2:
+                          s=r['llm_steps'][0]
+                          print('SCHEMA',list(s),list(r['spans'][0]) if r['spans'] else [])
+                          print('TIMES',{k:v for k,v in s.items() if type(v) in [float,int]})
+                          break
+          PY
+      - run: python -u field/sym/run.py
+      - run: gzip -c field/sym/summary.json | base64 -w 3600 | sed 's/^/RESULT /'
