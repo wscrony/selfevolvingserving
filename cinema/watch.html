@@ -146,12 +146,18 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 @media(max-width:825px){#cinema #vHead{grid-template-columns:1.52fr .85fr 1.17fr 1.28fr .73fr;grid-template-rows:31px 29px 32px}#cinema #vHead #vStudyFilm,#cinema #vHead #vCompareFilm,#cinema #vHead #vLoops{padding:6px 0;font-size:clamp(10px,3vw,14px)}}
 @media(max-width:825px) and (max-height:520px) and (orientation:landscape){#cinema #vHead #vStudyFilm,#cinema #vHead #vStudy{display:block}#cinema #vHead #vLoops{display:none}}
 </style>
+<style>
+#cinema #vHead #vSLOFilm{color:white;background:#155c58;font-weight:700;border-radius:3px;padding:7px}
+#cinema #vHead #vStudyFilm{background:transparent;color:#155c58;padding-inline:2px}
+@media(max-width:825px){#cinema #vHead #vCompare{display:none}#cinema #vHead #vSLOFilm{padding:5px 2px}}
+</style>
 <section id="cinema" aria-label="Narrated research slides">
 <div id="vHead"><b>MSRA 26</b>
 <button id="vPrev" title="Previous slide" aria-label="Previous slide">‹</button>
 <select id="vChapters" aria-label="Choose a slide"></select>
 <button id="vNext" title="Next slide" aria-label="Next slide">›</button>
 <select id="vSteps" aria-label="Jump to a step or comparison in this chapter"></select>
+<button id="vSLOFilm" title="Play the service-level study">▶ SLO</button>
 <button id="vStudyFilm" title="Play the recorded-workload experiments">▶ Experiments</button>
 <button id="vStudy" aria-haspopup="dialog" aria-controls="fsLab" title="Inspect replay and GPU results by workload">Results</button>
 <button id="vCompareFilm" title="Play the four-method comparison with Korean narration">▶ Compare</button>
@@ -169,7 +175,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
 <button id="vIndexClose" aria-label="Close chapter index">Close ×</button>
 </div>
 <div class="indexBody">
-<div id="vCaseBar"><strong>Comparison and recorded-workload experiments</strong> &nbsp; <a style="color:#155c58;text-decoration:underline" href="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/Four-methods-ko.mp4" target="_blank" rel="noopener">Comparison MP4 ↓</a> &nbsp; <a style="color:#155c58;text-decoration:underline" href="__RELEASE__/Trace-study-ko.mp4" target="_blank" rel="noopener">Experiments MP4 ↓</a><div id="vCaseIndex"></div></div>
+<div id="vCaseBar"><strong>Comparison and recorded-workload experiments</strong> &nbsp; <a style="color:#155c58;text-decoration:underline" href="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/Four-methods-ko.mp4" target="_blank" rel="noopener">Comparison MP4 ↓</a> &nbsp; <a style="color:#155c58;text-decoration:underline" href="https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/Trace-study-ko.mp4" target="_blank" rel="noopener">Experiments MP4 ↓</a> &nbsp; <a style="color:#155c58;text-decoration:underline" href="__RELEASE__/SLO-study-ko.mp4" target="_blank" rel="noopener">SLO MP4 ↓</a><div id="vCaseIndex"></div></div>
 <div id="vMethodList"></div>
 <div id="vSourceList" hidden></div>
 </div>
@@ -205,7 +211,7 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  timeline.forEach((r,k)=>{if(r.length===13&&!casesByPart.has(r[12]))casesByPart.set(r[12],k)});
  const caseSequences=new Map();
  timeline.forEach((r,k)=>{if(r.length===13&&!caseSequences.has(r[7]))caseSequences.set(r[7],k)});
- const caseNames={overview:'Two reports',symbio:'SymbioSys',agent:'AgentServeSim',shadow:'ShadowSched',rsi:'RSI-Scale',limit:'Open problems',field:'Experiments', 'field-symbio':'Data · SymbioSys','field-agent':'Data · AgentServeSim','field-shadow':'Data · ShadowSched','field-rsi':'Data · RSI-Scale','field-lengths':'Input length','field-audit':'Five failures','field-rollback':'Rollback','field-gpu':'GPU timing','field-close':'Conclusions'};
+ const caseNames={'field-slo':'Service targets','field-capacity':'Matched throughput','field-gpucheck':'GPU deadlines','field-accounts':'Repeated misses',overview:'Two reports',symbio:'SymbioSys',agent:'AgentServeSim',shadow:'ShadowSched',rsi:'RSI-Scale',limit:'Open problems',field:'Experiments', 'field-symbio':'Data · SymbioSys','field-agent':'Data · AgentServeSim','field-shadow':'Data · ShadowSched','field-rsi':'Data · RSI-Scale','field-lengths':'Input length','field-audit':'Five failures','field-rollback':'Rollback','field-gpu':'GPU timing','field-close':'Conclusions'};
  const movie=$('vMedia'),picker=$('vChapters'),slider=$('vTrack'),cover=$('vStart'),active=()=>document.body.classList.contains('screening');
  const time=t=>(t>=3600?Math.floor(t/3600)+':':'')+pad(Math.floor(t/60)%60)+':'+pad(Math.floor(t%60));
  const steps=$('vSteps'),groupId=r=>[r[0],r[1],r[6],r[7]].join('|');
@@ -366,8 +372,9 @@ body.screening #film,body.screening #bar,body.screening #stage,body:not(.screeni
  };
  const presetAt=()=>({case2:'short',case4:'edge',case18:'reload',case19:'reload',case20:'reload',case24:'infeasible'}[timeline[cursor]?.[7]]);
  $('vCompare').onclick=()=>window.openComparisonLab(activeCase(),presetAt());
+ $('vSLOFilm').onclick=()=>window.goCompare('field-slo');
  $('vStudyFilm').onclick=()=>window.goCompare('field');
- $('vStudy').onclick=()=>window.openFieldStudy(timeline[cursor]?.[11]===-4 ? ({'field-audit':'transfer','field-close':'overview'}[timeline[cursor][12]]||timeline[cursor][12]) : 'overview');
+ $('vStudy').onclick=()=>window.openFieldStudy(timeline[cursor]?.[11]===-4 ? ({'field-audit':'transfer','field-close':'overview'}[timeline[cursor][12]]||timeline[cursor][12]) : 'capacity');
  $('vCompareFilm').onclick=()=>window.goCompare('overview');
  $('vCaseIndex').onclick=e=>{if(e.target.closest('[data-case]'))window.goCompare(e.target.closest('[data-case]').dataset.case)};
  function paperEntry(id,details){

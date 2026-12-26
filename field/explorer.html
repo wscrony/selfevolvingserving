@@ -1,4 +1,15 @@
 <style>
+#fsLab .soLead{font:normal 20px/1.34 Georgia,serif;padding:9px 12px;color:#163c35;background:#e3efe9;border-left:3px solid #155c58;margin:1px 0 12px}
+#fsLab .soTable{overflow-x:auto;margin:10px 0 13px}
+#fsLab .soTable table{border-collapse:collapse;width:100%;background:transparent;font:normal 15px/1.36 Arial,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#fsLab .soTable :is(td,th){text-align:right;padding:7px 6px 6px;border:none;border-bottom:1px solid var(--line);white-space:nowrap;background:transparent;color:inherit;font-size:inherit}
+#fsLab .soTable th{color:var(--teal);background:#f1efe8}
+#fsLab .soTable :is(td,th):first-child{text-align:left}
+#fsLab .soLoss:before{display:none}
+#fsLab .fsPanel>div{min-width:0}
+#fsLab .soPoints{animation:soFade .5s ease-out}
+@keyframes soFade{from{opacity:.05}to{opacity:1}}
+
 #fsLab{--ink:#222c28;--note:#535d55;--teal:#115d56;--red:#9c3441;--paper:#faf9f5;--line:#cecbbf;--sea:#dcece5;--steel:#466989;--sand:#e8e4d9;background:var(--paper);color:var(--ink);font:16px/1.43 Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:left;letter-spacing:0;word-break:normal;width:min(1190px,98vw);max-width:none;max-height:97dvh;padding:0;border:none;margin:auto;overflow:auto;box-shadow:0 12px 60px #0004}
 #fsLab::backdrop{background:#1b2522d9}
 #fsLab *{box-sizing:border-box;letter-spacing:0}
@@ -76,7 +87,7 @@
 <div class="fsHead fsFlex"><strong>Workload experiments</strong><button id="fsWatch" class="fsCTA">Watch this section</button><button id="fsClose" autofocus aria-label="Close field studies">Close ×</button></div>
 <div class="fsBody">
 <div class="fsFlex fsMenu" role="group" aria-label="Experiment views">
-<button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
+<button data-fs="capacity">Matched throughput</button><button data-fs="slo">Fixed arrivals</button><button data-fs="accounts">Repeated misses</button><button data-fs="gpucheck">GPU deadlines</button><button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
 </div>
 <div id="fsContent"></div>
 </div>
@@ -96,7 +107,7 @@ const pick=(id,label,list,x)=>'<label>'+label+'<select id="fs'+id+'">'+options(l
 const button=(id,name)=>'<button data-fs="'+id+'">'+name+' →</button>';
 const head=(title,sub)=>'<h2 id="fsTitle">'+title+'</h2><p>'+sub+'</p>';
 const footer=(k,extra='')=>'<div class="fsFooter">'+link(paper(k),'Source paper')+link(url(k==='symbio'?'sym':k),'Code and protocol')+extra+'</div>';
-const sectionKeys={overview:'field',rsi:'field-rsi',case:'field-rsi',rollback:'field-rollback',gpu:'field-gpu',lengths:'field-lengths',transfer:'field-audit'};
+const sectionKeys={slo:'field-slo',capacity:'field-capacity',gpucheck:'field-gpucheck',accounts:'field-accounts',overview:'field',rsi:'field-rsi',case:'field-rsi',rollback:'field-rollback',gpu:'field-gpu',lengths:'field-lengths',transfer:'field-audit'};
 const data=study.rolling, gpu=study.gpu, rows=study.cases;
 let tab='rsi',group='production',scenario='default',budget=2,gpuBudget=2,gi=gpu.FreeInference?'FreeInference':Object.keys(gpu)[0],job=-1;
 const focus=Math.max(0,rows.findIndex(r=>r.cohort==='FreeInference-07'&&+r.block===11));
@@ -285,11 +296,14 @@ function hardware(){
  '<p class="fsSmall" style="margin-top:8px">The first 16 calls set the budget and, except in a transfer test, select the policy. Each later group of 16 runs twice in alternating policy order. Durations are paired means from group start. The budget is a development FIFO percentile. Changing the percentile rescales the cutoff only. This is a small timing test of an ordering decision.</p>'+
  '<div class="fsFooter">'+link(paper('rsi'),'RSI-Scale paper')+link(url('gpu'),'Timing code')+link(url('gpu/calls.csv',true),'Paired timings')+link(url('gpu/outcomes.csv',true),'Repeat measurements')+link(url('gpu/summary.json',true),'All budgets')+'</div>'
 }
+__SLO_VIEW__
+__SLO_GPU__
 function draw(retain){
  pauseTrace();
  const active=document.activeElement?.id,scroll=lab.scrollTop;
  lab.querySelectorAll('.fsMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fs===tab)));
- content.innerHTML=({rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
+ if(tab==='gpucheck')gpuEvidence(content,study.gpu_slo);
+ else content.innerHTML=({capacity:matched,accounts:accounts,slo:fixedSlo,rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
  if(tab==='rollback')timeTrace(study.witness.jobs[0].finish[0]);
  if(retain){if(active&&lab.contains(document.getElementById(active)))document.getElementById(active).focus({preventScroll:true});lab.scrollTop=scroll}
  else lab.scrollTop=0
@@ -326,6 +340,16 @@ lab.addEventListener('change',e=>{
  case 'fsBudget':budget=+v;break;
  case 'fsGPU':gi=v;job=-1;break;
  case 'fsGB':gpuBudget=+v;job=-1;break;
+ case 'fsClock':cl=v;break;
+ case 'fsArrival':tm=v;break;
+ case 'fsData':win=v;if(win==='FI changes')cl='observed';break;
+ case 'fsTarget':test=v;break;
+ case 'fsSrc':service=v;if(service!=='fi'){mode='xd';score=99}else{mode='sync';score=90}break;
+ case 'fsEvent':mode=v;if(mode==='harness')score=95;break;
+ case 'fsGoal':score=+v;break;
+ case 'fsPeriodClock':clockType=v;break;
+ case 'fsPeriod':period=v;break;
+ case 'fsAcct':who=v;break;
  case 'fsBlock':ix=+v;break;
  case 'fsJob':job=+v;break;
  default:return}
