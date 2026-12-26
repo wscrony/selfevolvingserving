@@ -29,6 +29,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-liberation2
           python -m pip install -q pillow numpy
       - uses: actions/download-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           pattern: study-*
           path: field_parts
@@ -41,7 +42,16 @@ jobs:
         run: |
           gh release download msra26-ko-v4 --pattern MSRA26-ko.mp4 --output v4-original.mp4
           gh release download msra26-ko-v4 --pattern timeline.json --output v4-original.json
+      - name: Restore completed film from verified narration
+        if: github.event_name == 'push'
+        uses: actions/download-artifact@v4
+        with:
+          name: standalone
+          run-id: '51963382356'
+          github-token: ${{ github.token }}
+          path: measurement
       - name: Render the experiment film
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python field/gpu/check.py
           python field/verify.py

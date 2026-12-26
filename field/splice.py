@@ -47,17 +47,26 @@ def mux():
  shutil.copy(case/clip,dst)
  oldtiming=json.loads(Path('v4-original.json').read_text())
  assert oldtiming==old
- # Use independent readers for the prefix and suffix. Set the join at the AAC sample
- # boundary and keep the input video frames variable-rate, including long holds.
+ # Read *all* original video frames in one pass. An accurate input seek can
+ # discard a boundary frame and advance the entire variable-frame-rate suffix.
+ source_pts=[float(x.split(',')[0]) for x in sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0',oldname]).decode().splitlines() if x.strip()]
+ closest=min(source_pts,key=lambda x:abs(x-start))
+ assert abs(closest-start)<.045
+ print('SOURCE',len(source_pts),'cut',start,closest,'end',source_pts[-1],old[-1][3],flush=True)
+ # Keep even the last frame of the previous chapter strictly before the insert.
+ cut_index=source_pts.index(closest)
+ assert source_pts[cut_index-1]<start
  filters=[]
+ d=round(duration*1000000)
+ insert=round(start*1000000)
+ suffix=round((start+duration-closest)*1000000)
+ filters.append(f"[0:v]settb=AVTB,setpts='PTS+gte(N,{cut_index})*{suffix}'[oldv]")
+ filters.append(f'[1:v]settb=AVTB,setpts=PTS-STARTPTS+{insert}[newv]')
+ filters.append('[oldv][newv]interleave=nb_inputs=2:duration=longest[vo]')
  for i,length in enumerate([start,duration,old[-1][3]-start]):
-  offset=round(1_000_000*[0,start,start+duration][i])
-  filters.append(f'[{i}:v]settb=AVTB,setpts=PTS-STARTPTS+{offset}[v{i}]')
   filters.append(f'[{i}:a]aresample=44100,apad,atrim=end_sample={round(length*44100)},asetpts=N/SR/TB[a{i}]')
- # The concat filter otherwise extends the sound to an inferred last-frame hold.
- filters.append('[v0][v1][v2]interleave=nb_inputs=3:duration=longest[vo]')
  filters.append('[a0][a1][a2]concat=n=3:v=0:a=1[ao]')
- sp.run(['ffmpeg','-nostdin','-v','error','-y','-t',str(start),'-i',oldname,'-i',str(dst/clip),'-ss',str(start),'-i',oldname,'-i','case.ffmeta',
+ sp.run(['ffmpeg','-nostdin','-v','error','-y','-i',oldname,'-i',str(dst/clip),'-ss',str(start),'-i',oldname,'-i','case.ffmeta',
   '-filter_complex',';'.join(filters),'-map','[vo]','-map','[ao]','-map_chapters','3','-map_metadata','3','-fps_mode','vfr','-enc_time_base:v','1:1000',
   '-c:v','libx264','-pix_fmt','yuv420p','-preset','veryfast','-crf','15','-bf','0','-g','12','-c:a','aac','-b:a','112k','-ar','44100','-metadata:s:a:0','language=kor','-movflags','+faststart',str(dst/'MSRA26-ko.mp4')],check=True)
 def check(mp4,ts,lecture):
@@ -102,5 +111,13 @@ if __name__=='__main__':
    gap=min(abs(float(tm.split(',')[0])-cuttime) for tm in pts if tm.strip())
    print('VIDEO CUT',cuttime,gap)
    assert gap<.045
+  oldpts=[float(x.split(',')[0]) for x in sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0','v4-original.mp4']).decode().splitlines() if x.strip()]
+  newpts=[float(x.split(',')[0]) for x in pts if x.strip()]
+  marker=min(range(len(oldpts)),key=lambda i:abs(oldpts[i]-start))
+  oldtail=oldpts[marker:]
+  newtail=newpts[-len(oldtail):]
+  drift=max(abs(a+duration-b) for a,b in zip(oldtail,newtail))
+  print('SUFFIX FRAMES',len(oldtail),'maximum timestamp delta',drift,flush=True)
+  assert drift<.045
   print('VERIFIED V5',len(full),'captions',len(new),'new')
 
