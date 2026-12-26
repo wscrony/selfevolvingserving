@@ -1,0 +1,298 @@
+<style>
+#fsLab{--ink:#222c28;--note:#535d55;--teal:#115d56;--red:#9c3441;--paper:#faf9f5;--line:#cecbbf;--sea:#dcece5;--steel:#466989;--sand:#e8e4d9;background:var(--paper);color:var(--ink);font:16px/1.43 Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:left;letter-spacing:0;word-break:normal;width:min(1190px,98vw);max-width:none;max-height:97dvh;padding:0;border:none;margin:auto;overflow:auto;box-shadow:0 12px 60px #0004}
+#fsLab::backdrop{background:#1b2522d9}
+#fsLab *{box-sizing:border-box;letter-spacing:0}
+#fsLab :is(h2,h3,p){color:inherit;background:transparent;max-width:none;margin:0;padding:0;white-space:normal}
+#fsLab h2{font:normal clamp(26px,3.05vw,38px)/1.1 Georgia,serif;margin-bottom:7px}
+#fsLab h3{font:normal 22px/1.22 Georgia,serif;margin:0 0 9px}
+#fsLab p{font:inherit}
+#fsLab p+p{margin-top:9px}
+#fsLab button,#fsLab select{font:600 15px Arial;color:var(--teal);background:transparent;border:none;border-radius:0;box-shadow:none;cursor:pointer;padding:9px 11px;height:auto}
+#fsLab select{background:white;border:1px solid #b2b9af;max-width:100%;width:auto;appearance:auto;min-width:0;color:var(--ink);padding:7px 5px}
+#fsLab label{max-width:100%;display:flex;align-items:center;gap:7px;min-width:0;font-size:14px}
+#fsLab a{font-weight:600;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#fsLab :focus-visible{outline:3px solid #ad762d;outline-offset:1px}
+#fsLab button:hover,#fsLab button[aria-pressed=true]{background:var(--sea)}
+#fsLab button[aria-pressed=true]{box-shadow:inset 0 -2px var(--teal)}
+#fsLab .fsCTA{background:var(--teal);color:white}
+#fsLab .fsCTA:hover{background:#103f39}
+#fsLab .fsFlex{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#fsLab .fsHead{background:var(--paper);position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line);padding:8px 2.6%}
+#fsLab .fsHead strong{color:var(--red);margin-right:auto}#fsLab .fsMenu button{white-space:nowrap}
+#fsLab .fsBody{padding:14px 2.6% 17px}
+#fsLab .fsMenu{margin-bottom:14px;gap:4px}
+#fsLab .fsTools{padding:13px 0;gap:10px 20px}
+#fsLab .fsSmall{font:14px/1.44 Arial,sans-serif;color:var(--note)}
+#fsLab .fsGood{color:var(--teal)}
+#fsLab .fsBad{color:var(--red)}
+#fsLab .fsPanel{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);border-block:1px solid var(--line);padding:17px 0;margin:11px 0 13px;gap:2.7%}
+#fsLab .fsPanel>div+div{border-left:1px solid var(--line);padding-left:6%}
+#fsLab .fsFooter{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:11px;border-top:1px solid var(--line);font-size:14px}
+#fsLab .fsMetric{display:grid;grid-template-columns:minmax(95px,1fr) 1.15fr 75px;align-items:center;gap:10px;margin-bottom:13px;font-size:15px}
+#fsLab .fsMetric strong{text-align:right}
+#fsLab .fsMetric small{display:block;color:var(--note);font-size:12px;line-height:1.4}
+#fsLab .fsAxis{height:16px;position:relative;background:#ebe8df;display:block}
+#fsLab .fsAxis:before{content:'';height:24px;border-left:1px solid #645f54;position:absolute;left:50%;top:-4px}
+#fsLab .fsAxis i,#fsLab .fsRun i{background:var(--teal);position:absolute;top:0;height:100%;display:block;animation:fsFill .72s ease-out both;transform-origin:left}
+#fsLab .fsBad i{background:var(--red)}
+#fsLab .fsCounts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);margin:9px 0 12px}
+#fsLab .fsCounts div{border-bottom:1px solid var(--line);padding:7px 4px 7px 0;line-height:1.2}
+#fsLab .fsCounts strong{display:block;font:normal 29px/1.15 Georgia,serif}
+#fsLab .fsStrip{display:flex;width:100%;height:15px;animation:fsFill .8s ease-out both;transform-origin:left;margin:10px 0}
+#fsLab .fsStrip i{display:block;border-right:1px solid var(--paper)}
+#fsLab .fsStep{padding:13px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(170px,20%) 1fr;gap:14px;align-items:start}
+#fsLab .fsStep button{padding-left:0}
+#fsLab .fsRun{height:22px;position:relative;background:var(--sand);margin:5px 0 12px}
+#fsLab .fsRun b{display:block;position:absolute;top:-4px;bottom:-4px;border-left:2px dashed var(--red);z-index:1}
+#fsLab .fsRun i{animation-duration:1.5s}
+#fsLab .fsRun em{position:absolute;display:block;top:0;height:100%;background:repeating-linear-gradient(120deg,#eadbbd 0 4px,#b4925e 4px 6px)}
+#fsLab .fsBetween{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#fsLab .fsTrail{border-left:3px solid var(--teal);padding:2px 0 2px 12px;margin:12px 0}
+#fsLab .fsPale{background:var(--sea);padding:9px 12px}
+#fsLab .fsHold{background:#f6e9df;padding:9px 12px;color:#7b3f1d}
+@keyframes fsFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#fsLab *{animation:none!important}}
+@media(max-width:790px){
+ #fsLab{width:100vw;max-height:99dvh;font-size:15px}
+ #fsLab .fsPanel{grid-template-columns:1fr;gap:12px;padding:12px 0}
+ #fsLab .fsPanel>div+div{padding:12px 0 0;border-left:none;border-top:1px solid var(--line)}
+ #fsLab .fsHead,#fsLab .fsMenu{gap:2px}
+ #fsLab button,#fsLab select{font-size:14px;padding:8px 7px}
+ #fsLab .fsTools{align-items:stretch;padding:8px 0}
+ #fsLab label{max-width:100%}
+ #fsLab .fsStep{grid-template-columns:1fr;gap:4px}
+ #fsLab .fsStep h3{margin-bottom:3px}
+}
+@media(max-width:550px){
+ #fsLab .fsHead strong,#fsLab .fsSmall{font-size:13px}
+ #fsLab .fsTools label{width:100%;justify-content:space-between}
+ #fsLab .fsBody{padding:10px 13px 15px}
+ #fsLab .fsMetric{font-size:14px;grid-template-columns:1.25fr 1fr 65px;gap:6px}
+ #fsLab .fsMenu button,#fsLab .fsHead button{font-size:13px;padding:8px 6px}
+ #fsLab .fsMenu{margin-bottom:11px}
+}
+</style>
+<dialog id="fsLab" aria-labelledby="fsTitle">
+<div class="fsHead fsFlex"><strong>Field studies</strong><button id="fsWatch" class="fsCTA">Watch this section</button><button id="fsClose" autofocus aria-label="Close field studies">Close ×</button></div>
+<div class="fsBody">
+<div class="fsFlex fsMenu" role="group" aria-label="Experiment views">
+<button data-fs="overview">Four methods</button><button data-fs="rsi">RSI-Scale replay</button><button data-fs="case">One block</button><button data-fs="lengths">Input length</button><button data-fs="transfer">Five failures</button><button data-fs="rollback">Rollback</button><button data-fs="gpu">GPU timing</button>
+</div>
+<div id="fsContent"></div>
+</div>
+</dialog>
+<script>
+(()=>{
+const study=__STUDY__, $=id=>document.getElementById('fs'+id), lab=$('Lab'), content=$('Content');
+const repo='https://github.com/wscrony/selfevolvingserving/',url=(path,file=false)=>repo+(file?'blob':'tree')+'/main/field/'+path;
+const cite={rsi:'2612.40527v1',symbio:'2612.32668v2',shadow:'2612.14428v1',agent:'2606.09613v3'};
+const paper=k=>'https://arxiv.org/pdf/'+cite[k];
+const link=(to,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+to+'">'+text+' ↗</a>';
+const n=x=>Number(x).toLocaleString('en-US'), num=(x,d=2)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d}), pct=x=>(x>0?'+':'')+num(x)+'%', percent=(x,total)=>num(100*x/total,1)+'%';
+const names={production:'FreeInference · both months','FreeInference-07':'FreeInference · July','FreeInference-08':'FreeInference · August',lab:'Coding benchmarks',mbpp:'MBPP',nl2bash:'NL2Bash',tau2_airline:'Airline · same family',tau2_retail:'Retail · same family',tau2_telecom:'Telecom',appworld:'AppWorld'};
+const pretty=x=>names[x]||x.replaceAll('_',' ');
+const options=(list,x)=>list.map(([k,t])=>'<option value="'+k+'" '+(k==x?'selected':'')+'>'+t+'</option>').join('');
+const pick=(id,label,list,x)=>'<label>'+label+'<select id="fs'+id+'">'+options(list,x)+'</select></label>';
+const button=(id,name)=>'<button data-fs="'+id+'">'+name+' →</button>';
+const head=(title,sub)=>'<h2 id="fsTitle">'+title+'</h2><p>'+sub+'</p>';
+const footer=(k,extra='')=>'<div class="fsFooter">'+link(paper(k),'Source paper')+link(url(k==='symbio'?'sym':k),'Code and protocol')+extra+'</div>';
+const sectionKeys={overview:'field',rsi:'field-rsi',case:'field-rsi',rollback:'field-rollback',gpu:'field-gpu',lengths:'field-lengths',transfer:'field-audit'};
+const data=study.rolling, gpu=study.gpu, rows=study.cases;
+let tab='rsi',group='production',scenario='default',budget=2,gpuBudget=2,gi=gpu.FreeInference?'FreeInference':Object.keys(gpu)[0],job=-1;
+const focus=Math.max(0,rows.findIndex(r=>r.cohort==='FreeInference-07'&&+r.block===11));
+let ix=focus;
+const budgetChoices=[[0,'Median'],[1,'75th percentile'],[2,'90th percentile'],[3,'95th percentile']];
+const modes={
+default:['All ready at once','All 32 programs can start immediately. Only blocks with an approved change are counted.'],
+natural:['Recorded arrivals','Use the original next 32 programs, retaining the recorded gaps between starts. These groups can overlap calibration in time. The stricter check below selects later programs.'],
+guard:['Add a deadline check','Among eligible candidates, reject any that raise average validation misses over the seed. Keep the seed if none qualify.'],
+no_rank:['Restore FIFO admission','Keep the new placement and concurrency settings. Admit the earliest arrival first.'],
+no_route:['Restore seed placement','Restore the original routing rule and queue cap while keeping the new admission decisions.'],
+no_limit:['Restore seed concurrency','Use the original maximum number of active agents. Keep the new ordering and placement.'],
+wide:['Larger cache','Increase retained state from 128,000 to 512,000 tokens per replica for both policies.'],
+no_cache:['Disable cache reuse','Every call must read its whole input. Reuse is disabled for both policies.'],
+fixed_api_times:['Observed call durations','Use each recorded call duration as a fixed service time. It can already include upstream contention.'],
+fixed_api_natural:['Observed durations and arrivals','Restore both call durations and program arrival gaps. Cache placement no longer changes call duration.'],
+all:['Include unchanged blocks','Count every block with a valid comparison, including those that kept the original policy.']};
+function overview(){
+ const info=[
+ ['symbio','SymbioSys','Workflow selection','On 20 airline tasks the alternative solved 17 versus 18 for the reference, within the five-point tolerance. Applying that choice to 110 retail tasks reduced solves from 90 to 74. On 91 SWE-bench Verified tasks a separate change lost 15 solves and gained 8.','Author functions and archived grades. Cross-domain transfer is our stress test.'],
+ ['agent','AgentServeSim','Scheduling a program’s next call','On July FreeInference at high modeled load, the published priority rule cut mean completion time by 11.20% versus least attained service. Yet 526 of 3,170 programs took over 20% longer.','Independent rule replay. The score rewards a protected context and sees no future answer length.'],
+ ['shadow','ShadowSched','Routing an incoming prompt','On 8,032 Mooncake ToolAgent arrivals, modeled mean time to first token fell from 1.578 to 1.055 s. Of 49 newly late prompts, 48 had no timely route left once earlier queues were fixed.','One prompt needed its first token in 3.26 s. All four queues gave 5.71 s or more. This independent replay checks 20 minutes, short of the paper’s six hours.'],
+ ['rsi','RSI-Scale','Choosing a policy for deployment','On FreeInference, '+n(data.production.default.deadlines[2].lost)+' previously timely programs became late while '+n(data.production.default.deadlines[2].saved)+' were rescued. Overall misses fell. The benchmark uses an added time budget.','Independent CPU replay and a separate GPU experiment on the ordering rule.']];
+ return head('Where can a policy change go wrong?','Each method controls a different decision. The experiments use external workloads and different success criteria. Compare each result with its own baseline.')+'<div style="height:15px"></div>'+info.map(([key,name,action,text,scope])=>'<div class="fsStep" id="fsMethod'+key+'"><div><h3>'+name+'</h3><span class="fsSmall">'+link(paper(key),'Paper')+' · '+link(url(key==='symbio'?'sym':key),'Study')+'</span></div><div><p><b>'+action+'.</b> '+text+'</p><div class="fsSmall">'+scope+'</div><button data-film="field-'+key+'">Watch '+name+'</button>'+(key==='rsi'?button('rsi','Inspect results'):'')+'</div></div>').join('')
+}
+function bars(items){
+ const range=Math.max(1,...items.map(x=>Math.abs(x[1])));
+ return items.map(([name,x,positive,sub])=>{
+  const w=49*Math.abs(x)/range;
+  return '<div class="fsMetric"><div>'+name+(sub?'<small>'+sub+'</small>':'')+'</div><span class="fsAxis '+(x!==0&&(x<0)===positive?'fsBad':'')+'" aria-hidden="true"><i style="left:'+(x<0?50-w:50)+'%;width:'+w+'%;transform-origin:'+(x<0?'right':'left')+'"></i></span><strong class="'+(x===0?'':(x<0)===positive?'fsBad':'fsGood')+'">'+pct(x)+'</strong></div>'
+ }).join('')
+}
+function paired(m,N){
+ const old=m.old??m.before, after=m.new??m.after, lost=m.lost??m.late, saved=m.saved??m.rescued;
+ const counts=[[lost,'Newly late','var(--red)'],[saved,'Rescued','var(--teal)'],[old-saved,'Late both times','#755b3b'],[N-old-lost,'On time both times','var(--steel)']];
+ return '<h3>Misses changed from '+n(old)+' to '+n(after)+'</h3><div class="fsStrip" aria-hidden="true">'+counts.map(([q,t,c])=>'<i style="width:'+(100*q/N)+'%;background:'+c+'"></i>').join('')+'</div><div class="fsCounts">'+counts.map(([q,t,c])=>'<div style="color:'+c+'"><strong>'+n(q)+'</strong>'+t+' · '+percent(q,N)+'</div>').join('')+'</div><p class="fsSmall">A new miss finished on time under the original rule. A rescue finished late under it. The net change combines both directions.</p>'
+}
+function replay(){
+ const hub=data[group], eligible=Object.keys(modes).filter(k=>hub[k]?.stats);
+ if(!eligible.includes(scenario))scenario=eligible[0];
+ const d=hub[scenario], s=d.stats, m=d.deadlines[budget];
+ const charts=[['Rate to 90%','t90',true],['Rate to finish','full',true],['Mean duration','mean',false],['95th percentile','p95',false]].map(([name,key,up])=>[name,s[key][0],up,num(s[key][1],1)+' to '+num(s[key][2],1)+'%']);
+ return head('Who waits longer after a policy update?','RSI-Scale · Lan et al. · §§4–5. Our CPU replay tests the throughput rule on recorded agent calls. Each block uses 32 programs for search and validation, then 32 new programs for testing. A candidate must avoid throughput loss against the reference on four validation orders and beat the best starting policy.')+
+ '<div class="fsFlex fsTools">'+pick('Group','Source',['production','FreeInference-07','FreeInference-08','lab',...Object.keys(data).filter(k=>!names[k])].filter(k=>data[k]?.all?.stats).map(k=>[k,pretty(k)]),group)+pick('Mode','Scenario',eligible.map(k=>[k,modes[k][0]]),scenario)+pick('Budget','Time budget',budgetChoices,budget)+'</div>'+
+ '<p class="fsSmall">'+({production:'54 of 133 groups had no valid scoring window. ','FreeInference-07':'21 of 50 groups were unscored. ','FreeInference-08':'33 of 83 groups were unscored. '}[group]||'All complete coding groups were scorable. ')+'<b>'+hub.default.blocks+' of '+hub.all.blocks+' eligible blocks changed policy.</b> '+modes[scenario][1]+' The budget is a percentile of reference completion times on the first 32 programs in each block. It is an added test, not a customer deadline.</p>'+
+ '<div class="fsPanel"><div><h3>'+n(d.blocks)+' blocks · '+n(d.jobs)+' programs · '+n(d.calls)+' calls</h3>'+bars(charts)+'<p class="fsSmall">Change from the best starting policy (the seed), averaged across blocks. Teal indicates improvement. Ranges show 95% block bootstrap intervals. “Rate to 90%” counts output tokens until 90% have been emitted. “Rate to finish” includes the final 10%.</p></div><div>'+paired(m,d.jobs)+'</div></div>'+
+ '<div class="fsTrail"><b>'+n(d.twice)+' programs took over twice as long.</b> '+n(d.half)+' finished in less than half the time. In '+d.gain_hurt+' of '+d.blocks+' blocks, the rate to 90% rose while mean duration also rose. The rate fell in '+d.negative+' blocks.</div>'+
+ '<p class="fsSmall">'+(budget===2?('<b>'+d.gain_miss+' blocks reached 90% of output faster but missed more deadlines.</b> '):'')+(scenario==='default'?'Adding a deadline check changes new misses from '+n(m.lost)+' to '+n(hub.guard.deadlines[budget].lost)+'. Restoring first-in, first-out admission instead gives '+n(hub.no_rank.deadlines[budget].lost)+'.':('Under the default protocol, '+n(hub.default.deadlines[budget].lost)+' out of '+n(hub.default.jobs)+' programs became late.'))+' Changing the budget rescales the cutoff only. The additional check always uses the 90th percentile.</p>'+
+ '<div class="fsFlex">'+button('case','Inspect a default block')+button('gpu','Compare GPU measurements')+'</div>'+
+ '<p class="fsSmall">Two modeled replicas. The default uses 4,000 input and 80 output tokens/s per slot, plus 20 ms per call. Search varies admission order, concurrency and placement. There is no live deployment or answer grading.</p>'+
+ (group==='production'?'<h3>A separate test after calibration ends</h3><p class="fsSmall">896 of the original 2,080 test programs started before all calibration records were complete. We took 32 later starts per block. With recorded gaps, 202 of 2,080 evaluations more than doubled in duration, 423 took less than half as long and mean duration fell 8.73%. At the original 90th percentile budget, 77 newly missed and 76 recovered. Some groups overlap, giving 2,069 distinct programs.</p><p class="fsSmall">A separate four-wave test keeps the same scoring rule used for promotion. Of 65 groups, 29 passed again, 5 failed and 31 lacked enough queued work for a valid comparison. The two tests use fixed settings and are independent of the controls above.</p>':'')+
+ footer('rsi',link(url('rsi/audit.md',true),'Timing audit')+link(url('rsi/pairs.csv',true),'Block results')+link(url('rsi/tasks.csv',true),'Paired programs'))
+}
+function clocks(lines,limit,digits=1){
+ const end=Math.max(...lines.map(x=>x[1]),limit)*1.035;
+ return '<div class="fsBetween"><span class="fsSmall">Elapsed seconds from release</span><button id="fsReplay">↻ Replay</button></div>'+lines.map(([label,t,start])=>'<div class="fsBetween"><b>'+label+'</b><strong class="'+(t>limit?'fsBad':'fsGood')+'">'+num(t,digits)+' s · '+(t>limit?'late':'on time')+'</strong></div><div class="fsRun" aria-hidden="true"><i style="width:'+100*t/end+'%;background:'+(t>limit?'var(--red)':'var(--teal)')+'"><em style="width:'+100*(start||0)/t+'%"></em></i><b style="left:'+100*limit/end+'%"></b></div>').join('')+'<div class="fsSmall">Dashed line = '+num(limit,digits)+' s budget.'+(lines.some(x=>x[2])?' Stripes show waiting before the first model call.':'')+'</div>'
+}
+const policy=x=>{
+ const [count,rank,route,cap]=x.split('/');
+ return count+' active · '+({fifo:'first in, first out',short:'short prompts first',long:'long prompts first'}[rank]||rank)+' · '+({queue:'shortest queue',stick:'prefer previous server',hybrid:'queue and cache',tier:'cache tiers'}[route]||route)+(cap==='99'?'':' · cap '+cap)
+};
+function block(){
+ const r=rows[ix],j=r.example;
+ return head('Follow one policy from validation to the next 32 programs','Default CPU replay. Each block contains its own calibration set and a later test set. Block and program IDs start at zero.')+
+ '<div class="fsTools fsFlex">'+pick('Block','Block',rows.map((v,i)=>[i,pretty(v.cohort)+' · '+v.block+' · '+(+v.promoted?'updated':'held')]),ix)+'<button id="fsFocus">July · block 11 · program 5</button></div>'+
+ '<div class="fsTrail"><b>Seed</b> &nbsp; '+policy(r.base)+'<br><b>'+(+r.promoted?'Selected':'Kept')+'</b> &nbsp; '+policy(r.winner)+'</div>'+
+ '<div class="fsPanel"><div><h3>Validation score '+pct(r.validation_gain_vs_seed_pct)+'</h3><p class="fsSmall">The score compares fixed output windows over four new orderings of the calibration programs. Now replay the next '+n(r.tasks)+' programs with '+n(r.calls)+' calls.</p><br>'+
+ bars([['Rate to 90%',r.gain_t90_pct,true],['Rate to finish',r.gain_full_pct,true],['Mean duration',100*(r.JCT_after/r.JCT_before-1),false]])+
+ '<p>The seed missed '+r.missed_before+' budgets. The selected policy missed '+r.missed_after+'. <b class="fsBad">'+r.lost+' newly late</b> · <b class="fsGood">'+r.rescued+' rescued</b>.</p></div><div>'+
+ (j?'<h3>Program '+j.job+' · '+n(j.turns)+' calls</h3><p class="fsSmall">Initial input of '+n(j.initial_prompt)+' tokens. Output across calls, '+n(j.output)+' tokens.</p>'+clocks([['Seed',+j.old,+j.old_start],['Selected',+j.new,+j.new_start],['Restore FIFO',+j.fifo]],+j.deadline)+
+ '<p style="margin-top:11px">First call starts at '+num(j.old_start,1)+' s under the seed and '+num(j.new_start,1)+' s after the change. '+(+j.fifo<=+j.deadline?'Restoring admission in arrival order meets the budget.':'Changing admission back to arrival order still misses the budget.')+'</p>':
+ '<h3>No newly late example in this block</h3><p>Compare '+r.double+' programs taking over twice as long with '+r.half+' taking less than half as long. The budget is '+num(r.threshold_seconds,1)+' s.</p>')+
+ '</div></div><p class="fsSmall">All programs arrive together. The deadline is the calibration reference’s 90th percentile. The FIFO comparison keeps the selected concurrency and routing rules. These modeled durations are sensitive to the assumed service speeds.</p>'+
+ footer('rsi',link(url('rsi/tasks.csv',true),'Program records'))
+}
+let failIndex=3,trialKey='',orderIndex=3,arm='selected';
+function lengths(){
+ const q=Object.values(study.quartiles);
+ const marks=['Shortest eight','Ranks 9–16','Ranks 17–24','Longest eight'];
+ return head('Which jobs are exposed to a long delay?','FreeInference · 65 groups of 32 jobs arriving together. Rank the first prompts by length in each group and compare each job with its own seed time.')+
+ '<div class="fsFlex fsTools">'+pick('Arm','Use', [['selected','Selected policy'],['fifo_control','Restore FIFO admission only']],arm)+'</div>'+
+ '<div class="fsPanel"><div><h3>More than twice the original time</h3>'+
+ q.map((v,i)=>'<div class="fsBetween"><span>'+marks[i]+'</span><strong>'+v[arm].over_twice+' / '+v.jobs+' · '+percent(v[arm].over_twice,v.jobs)+'</strong></div><div class="fsRun"><i style="width:'+100*v[arm].over_twice/v.jobs+'%;background:var(--red)"></i></div>').join('')+
+ '<p class="fsSmall">The full bar is 520 jobs. Each quarter contributes eight per group. The threshold is twice the job’s own original completion time, independent of any deadline.</p></div><div><h3>Which jobs missed the time budget?</h3>'+
+ q.map((v,i)=>'<div class="fsBetween"><b>'+marks[i]+'</b><span>'+v.seed_late+' → '+v[arm].late+' late</span></div><p class="fsSmall">'+v[arm].newly_late+' newly late · '+v[arm].rescued+' rescued</p><br>').join('')+
+ '<p class="fsSmall">The budget is the reference’s 90th percentile during calibration. The set of late jobs changes even when the count barely moves.</p></div></div>'+
+ '<div class="fsTrail">60 of the 65 policies preferred shorter inputs. All 315 jobs that more than doubled started later. Restoring arrival order while keeping placement and concurrency removed 282 severe slowdowns and created 34 others. The mean throughput gain to 90% shrank from 12.91% to 5.12%.</div>'+
+ footer('rsi',link(url('rsi/strata.md',true),'Prompt-length breakdown'))
+}
+function transfer(){
+ const rows=study.reversals,r=rows[failIndex];
+ if(!(trialKey in r.controls))trialKey=r.candidate;
+ const test=r.controls[trialKey],win=r.controls[r.candidate],seed=r.controls[r.seed];
+ function chart(c,title) {
+   const s=c.shares[orderIndex];
+   return '<div class="fsBetween"><b>'+title+'</b><b>'+num(160*s.decode)+' tok/s</b></div><div class="fsStrip">'+[[s.input,'var(--steel)'],[s.decode,'var(--teal)'],[s.idle,'#b58740']].map(([v,k])=>'<i style="width:'+Math.max(0,100*v)+'%;background:'+k+'"></i>').join('')+'</div><p class="fsSmall">Input '+num(100*s.input)+'% · Output '+num(100*s.decode)+'% · Idle '+num(Math.max(0,100*s.idle))+'%</p><br>';
+ }
+ const opts=Object.keys(r.controls).map(k=>[k,(k===r.seed?'Seed · ':k===r.candidate?'Selected · ':'')+policy(k)]);
+ return head('When the same throughput test reverses','We kept each policy fixed and took 32 jobs starting after calibration finished. We released them in four waves of eight, then repeated with four orderings. Of 65 promoted policies, 29 passed again, 5 failed and 31 lacked a valid window. Inspect the five failures below.')+
+ '<div class="fsFlex fsTools">'+pick('Fail','Block',rows.map((v,i)=>[i,pretty(v.source)+' · '+v.block]),failIndex)+pick('Ord','Order',[[0,'1'],[1,'2'],[2,'3'],[3,'4']],orderIndex)+'</div>'+
+ '<div class="fsTrail"><b>Seed</b> &nbsp; '+policy(r.seed)+'<br><b>Selected</b> &nbsp; '+policy(r.candidate)+'<br>Score relative to seed &nbsp; <b class="fsGood">'+pct(r.validation_vs_seed)+' in validation</b> → <b class="fsBad">'+pct(win.vs_seed)+' on later jobs</b>. '+(win.vs_seed>0?'It still failed the separate reference check.':'')+'</div>'+
+ '<div class="fsFlex fsTools">'+pick('Trial','Replay',opts,trialKey)+'</div>'+
+ '<div class="fsPanel"><div><h3>All four orders · throughput vs. reference</h3>'+
+ (test.valid?bars(test.ratios.map((u,i)=>['Order '+(i+1),100*(u-1),true]))+'<br><b class="'+(test.pass?'fsGood':'fsBad')+'">'+(trialKey===r.seed?'Seed baseline':test.pass?'Pass':'Fail')+' · '+pct(test.vs_seed)+' score vs. seed</b>':'<p>Unscored. One or more orders lacked sustained demand or measurable output.</p>')+
+ '<p class="fsSmall">Any loss against the fixed reference fails the gate. The worst ratio then sets the score. Otherwise use the geometric mean. The score must also beat the seed. The reference admits 12 jobs in arrival order and uses the shortest queue.</p></div><div><h3>Order '+(orderIndex+1)+' · worker time in the scoring window</h3>'+chart(seed,'Seed')+chart(test,'Replay')+
+ '<p class="fsSmall">Blue is input work. Green is time spent producing tokens, at 80 per second per worker. Gold is idle time. The two modeled workers can emit at most 160 tokens per second.</p></div></div>'+
+ '<p class="fsSmall">These settings recombine the original and selected choices after testing. They diagnose a failure and were never used to select the policy. In August group 34, the selected four-job limit reduces throughput on order 4. Try 12 active jobs with short inputs and previous-server preference, then compare orders 3 and 4.</p>'+
+ footer('rsi',link(url('rsi/reversals.md',true),'All five failures'))
+}
+
+let check='0.05/0.05';
+function rollback(){
+ const r=study.rollback[check],a=r.unguarded,b=r.guarded;
+ const witness=study.witness,j=witness.jobs[0];
+ const sets=Object.keys(study.rollback).map(k=>[k,k.split('/').map(x=>num(100*x,0)+'%').join(' then every ')]);
+ return head('Can an output alarm protect each job?','We switch policies during 65 bursts of new jobs after calibration. The paper describes automatic rollback. Our test adds a perfect parallel copy of the seed. At each check we revert immediately if cumulative output trails that copy. Assigned calls stay in place. Each active session returns once to its last worker.')+
+ '<div class="fsTools fsFlex">'+pick('Check','Switch at',sets,check)+'<span class="fsSmall">Times are fractions of the calibration reference duration.</span></div>'+
+ '<div class="fsPanel"><div><h3>Delays over twice the seed time</h3>'+
+ [ [a.twice,'Switch only'],[b.twice,'With rollback'],[r.never_alarm_twice,'Of those, no alarm'] ].map(([v,t])=>'<div class="fsBetween">'+t+'<strong>'+v+' / '+n(r.jobs)+'</strong></div><div class="fsRun"><i style="width:'+100*v/Math.max(a.twice,b.twice)+'%;background:var(--red)"></i></div>').join('')+
+ '<p class="fsSmall">Bars scale to the larger count. '+r.switched+' groups switched before finishing and '+r.alarms+' reverted. The alarm prevented '+r.prevented+' severe slowdowns, left '+r.persisted+' and created '+r.created+'. Mean full throughput changed by '+pct(a.mean_full_pct)+' without rollback and '+pct(b.mean_full_pct)+' with it, relative to the unchanged seed.</p></div><div>'+paired({before:b.old,after:b.new,late:b.late,rescued:b.rescue},r.jobs)+'<p class="fsSmall">The deadline comparison above uses the guarded switch and the calibration 90th percentile. 2,080 evaluations cover 2,069 distinct jobs. This test uses a modeled alarm with zero control cost.</p></div></div>'+
+ '<h3>Why job 6 waits '+num(j.ratio)+'× as long without an alarm</h3><p class="fsSmall">Fixed example · July group 7 · switch after 5%. The first prompt has '+n(j.prompt)+' tokens. Four active jobs replace six. Short prompts enter first. The third schedule changes only the admission order back to first-in, first-out.</p>'+
+ clocks([['Seed',j.finish[0],j.begin[0]],['Switched',j.finish[1],j.begin[1]],['Restore FIFO',j.fifo_finish,j.fifo_begin]],witness.budget,2)+
+ '<div class="fsTrail">At '+num(j.finish[0])+' seconds the original job is complete. The switched system has emitted <b>'+n(j.at_seed_finish[2])+' tokens vs. '+n(j.at_seed_finish[1])+'</b> without starting this job. In this replay cumulative output never trails, even between checks. We verified all '+n(witness.breakpoints)+' decode boundaries. A rolling rate can behave differently.</div>'+
+ footer('rsi',link(url('rsi/rollback.md',true),'Rollback protocol')+link(url('rsi/rollback.json',true),'Measured decisions'))
+}
+
+function hardware(){
+ const d=gpu[gi];
+ if(!d)return head('GPU timing','No completed measurements are available.');
+ const pass=d.gate!=='fifo',label=d.probe==='long'?'Longest prompt first':'Shortest prompt first',m=d.misses[gpuBudget];
+ const pairs=d.batches.flatMap(b=>b.before.done.map((x,i)=>[x,b.after.done[i]]));
+ const state=([a,b])=>a<=m.seconds&&b>m.seconds?'Newly late':a>m.seconds&&b<=m.seconds?'Rescued':b>m.seconds?'Late twice':'On time twice';
+ if(job<0||!pairs[job])job=gi==='FreeInference'?33:Math.max(0,pairs.findIndex(z=>state(z)==='Newly late'));
+ const [x,y]=pairs[job],group=d.batches[Math.floor(job/16)],pos=job%16;
+ const bin=v=>Math.floor(v.rank[pos]/4), wait=v=>bin(v)?v.ends[bin(v)-1]:0;
+ const [from,to]=[group.before,group.after];
+ return head('Does the ordering rule transfer to a GPU?','One RTX 4090. Real Qwen3-0.6B forward passes use recorded final-call lengths and synthetic token IDs. Each run reorders 16 calls before grouping them in batches of four. It does not run the full agents or grade answers. Airline and retail are independent recordings in the τ² family used by RSI-Scale. FreeInference, MBPP and NL2Bash are outside its listed evaluations.')+
+ '<div class="fsFlex fsTools">'+pick('GPU','Workload',Object.entries(gpu).map(([k,v])=>[k,pretty(k)+' · '+(v.gate==='fifo'?'held':'approved')]),gi)+pick('GB','Reference budget',budgetChoices,gpuBudget)+'</div>'+
+ '<div class="'+(pass?'fsPale':'fsHold')+'"><strong>'+(pass?'Approved in validation':'Held · diagnostic only')+' — '+label+'.</strong> '+(pass?'Its validation throughput never fell below FIFO and improved overall.':'FIFO stayed in place. Below we time the alternative separately.')+' Throughput relative to FIFO on three validation orders was '+d.windows.map(z=>z==null?'unavailable':num(z,3)+'×').join(' / ')+'.</div>'+
+ '<div class="fsPanel"><div><h3>'+n(d.n)+' held-out calls · '+label.toLowerCase()+'</h3>'+
+ bars([['Rate to 90%',d.t90_pct,true,num(d.t90[0],1)+' → '+num(d.t90[1],1)+' tok/s'],['Rate to finish',d.full_pct,true,num(d.full[0],1)+' → '+num(d.full[1],1)+' tok/s'],['Mean duration',100*(d.after/d.before-1),false,num(d.before)+' → '+num(d.after)+' s'],['95th percentile',100*(d.p95[1]/d.p95[0]-1),false,num(d.p95[0])+' → '+num(d.p95[1])+' s']])+
+ '<p class="fsSmall">Teal indicates improvement over first-in, first-out (FIFO). '+d.twice+' calls took more than twice as long and '+d.half+' took less than half as long.</p></div><div>'+paired(m,d.n)+'</div></div>'+
+ '<div class="fsFlex">'+pick('Job','Paired call',pairs.map((v,i)=>[i,(i+1)+' · '+state(v)]),job)+'</div><p class="fsTrail">Input '+n(d.sizes[job][0])+' tokens · output '+n(d.sizes[job][1])+'. Batch '+(1+bin(from))+' → '+(1+bin(to))+'. Group padding sets input length to '+n(from.padded[bin(from)])+' → '+n(to.padded[bin(to)])+'. Wait before this batch '+num(wait(from))+' → '+num(wait(to))+' seconds. Completion time is '+num(y/x)+'× the FIFO time.</p>'+clocks([['FIFO',x,wait(from)],[label,y,wait(to)]],m.seconds,3)+
+ '<p class="fsSmall" style="margin-top:8px">We use 16 calls for search and validation. Each later group of 16 runs twice in alternating policy order. Durations are paired means from group start. The budget is a development FIFO percentile. Changing the percentile rescales the cutoff only. This is a small timing test of an ordering decision.</p>'+
+ '<div class="fsFooter">'+link(paper('rsi'),'RSI-Scale paper')+link(url('gpu'),'Timing code')+link(url('gpu/summary.json',true),'Measured results')+'</div>'
+}
+function draw(retain){
+ const active=document.activeElement?.id,scroll=lab.scrollTop;
+ lab.querySelectorAll('.fsMenu button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fs===tab)));
+ content.innerHTML=({rsi:replay,overview,case:block,gpu:hardware,lengths,transfer,rollback})[tab]();
+ if(retain){if(active&&lab.contains(document.getElementById(active)))document.getElementById(active).focus({preventScroll:true});lab.scrollTop=scroll}
+ else lab.scrollTop=0
+}
+function play(k){lab.close();window.goCompare?.(k)}
+lab.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.fs){
+   if(tab==='rsi'&&b.dataset.fs==='case'){
+     const match=rows.findIndex(r=>(group==='lab'?/^(mbpp|nl2bash)/.test(r.cohort):r.cohort===group)&&r.example);
+     ix=(group==='production'||group==='FreeInference-07')?focus:match>=0?match:Math.max(0,rows.findIndex(r=>group==='lab'?/^(mbpp|nl2bash)/.test(r.cohort):r.cohort===group))
+   }
+   if(b.dataset.fs==='gpu'&&tab!=='gpu')job=-1;
+   tab=b.dataset.fs;draw(false)
+ }
+ else if(b.dataset.film)play(b.dataset.film);
+ else if(b.id==='fsWatch')play(sectionKeys[tab]);
+ else if(b.id==='fsFocus'){ix=focus;draw(true)}
+ else if(b.id==='fsClose')lab.close();
+ else if(b.id==='fsReplay')draw(true)
+});
+lab.addEventListener('change',e=>{
+ const v=e.target.value;
+ switch(e.target.id){
+ case 'fsFail':failIndex=+v;trialKey='';break;
+ case 'fsTrial':trialKey=v;break;
+ case 'fsOrd':orderIndex=+v;break;
+ case 'fsArm':arm=v;break;
+ case 'fsCheck':check=v;break;
+ case 'fsGroup':group=v;break;
+ case 'fsMode':scenario=v;break;
+ case 'fsBudget':budget=+v;break;
+ case 'fsGPU':gi=v;job=-1;break;
+ case 'fsGB':gpuBudget=+v;job=-1;break;
+ case 'fsBlock':ix=+v;break;
+ case 'fsJob':job=+v;break;
+ default:return}
+ draw(true)
+});
+window.openFieldStudy=(initial='rsi')=>{
+ initial=String(initial||'rsi').replace(/^field-/,'');
+ document.getElementById('vMedia')?.pause();
+ tab=Object.hasOwn(sectionKeys,initial)?initial:['agent','symbio','shadow','field'].includes(initial)?'overview':'rsi';
+ if(!lab.open)lab.showModal();
+ if(tab==='gpu')job=-1;
+ draw(false);
+ if(tab==='overview')document.getElementById('fsMethod'+initial)?.scrollIntoView({block:'nearest'})
+};
+})();
+</script>
