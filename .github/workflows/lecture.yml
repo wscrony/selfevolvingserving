@@ -1,9 +1,6 @@
 name: Render narrated seminar
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['cinema/voice.py', 'cinema/narration.json', '.github/workflows/lecture.yml']
 permissions:
   contents: read
 jobs:

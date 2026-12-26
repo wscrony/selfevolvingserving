@@ -1,9 +1,11 @@
-"""Launch the bundled presentation with streamlit run streamlit_app.py."""
+"""Serve the chaptered Korean lecture, the interactive slides and the simulators."""
+import json
+from urllib.request import urlopen, Request
 from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="MSRA 26 · Agentic AI Serving · English walkthrough", layout="wide",
+st.set_page_config(page_title="MSRA 26 · Agentic AI Serving · Korean video", layout="wide",
                    initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
@@ -13,5 +15,53 @@ header[data-testid="stHeader"],footer {display:none}
 iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
-components.html(Path(__file__).with_name("MSRA26.html").read_text(encoding="utf-8"),
+ROOT = Path(__file__).resolve().parent
+RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v1"
+MP4 = RELEASE + "/MSRA26-ko.mp4"
+
+@st.cache_resource(show_spinner=False)
+def read_asset(url):
+    request = Request(url, headers={"User-Agent": "MSRA26-lecture-player/1"})
+    with urlopen(request, timeout=30) as response:
+        content = response.read()
+    if url.endswith(".mp4") and content[4:8] != b"ftyp":
+        raise ValueError("Expected an MP4 container.")
+    return content
+
+def playback_data():
+    try:
+        timeline = json.loads(read_asset(RELEASE + "/timeline.json"))
+        assert set(row[0] for row in timeline) == set(range(1, 64))
+    except (OSError, ValueError, AssertionError):
+        starts = json.loads((ROOT / "cinema/chapters.json").read_text())
+        deck = json.loads((ROOT / "data.json").read_text())["deck"]
+        timeline = [[i+1, 0, a, b, deck[i]["title"], ""] for i, (a, b) in enumerate(zip(starts, starts[1:]))]
+    source = MP4
+    try:
+        from streamlit import runtime
+        # Register media on the same Streamlit origin for seeking, including in an embedded app.
+        address = runtime.get_instance().media_file_mgr.add(
+            read_asset(MP4), "video/mp4", "msra26-lecture"
+        )
+        source = address.lstrip("/")
+    except (OSError, ValueError, RuntimeError, AttributeError, TypeError):
+        # The public release URL remains playable when the server cache is unavailable.
+        pass
+    return timeline, source
+
+def watch_page(timeline, source, slide=1, show_slide=False):
+    seminar = (ROOT / "MSRA26.html").read_text(encoding="utf-8")
+    player = (ROOT / "cinema/watch.html").read_text(encoding="utf-8")
+    times = json.dumps(timeline, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    player = (player.replace("__TIMECODES__", times).replace("__MEDIA__", json.dumps(source))
+              .replace("__RELEASE__", RELEASE))
+    player = player.replace("__SLIDE_NO__", str(slide)).replace("__SLIDE_VIEW__", json.dumps(show_slide))
+    return seminar.replace("</body></html>", player + "</body></html>")
+
+try:
+    page_number = min(63, max(1, int(st.query_params.get("slide","1"))))
+except ValueError:
+    page_number = 1
+components.html(watch_page(*playback_data(), slide=page_number,
+                           show_slide=st.query_params.get("view")=="slides"),
                 height=760, scrolling=False)

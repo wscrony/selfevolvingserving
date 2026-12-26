@@ -6,9 +6,10 @@ on:
         description: Successful narration run for these slides
         required: true
         type: string
-  push:
-    branches: [main]
-    paths: ['cinema/render.py', '.github/workflows/video.yml']
+      release_tag:
+        description: New tag to publish, for example msra26-ko-v2
+        type: string
+        required: true
 permissions:
   contents: read
   actions: read
@@ -34,7 +35,7 @@ jobs:
         with:
           name: lecture-voice
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.voice_run || '51916355914' }}
+          run-id: ${{ inputs.voice_run }}
       - name: Render and verify all slides
         run: python -u cinema/render.py
       - uses: actions/upload-artifact@v4
@@ -58,8 +59,10 @@ jobs:
       - name: Publish MP4 and chapter markers
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
         run: |
-          gh release create msra26-ko-v1 files/MSRA26-ko.mp4 files/MSRA26.en.srt files/MSRA26.ko.srt files/timeline.json files/poster.jpg \
+          [[ "$TAG" =~ ^msra26-ko-v[0-9]+$ ]] || exit 2
+          gh release create "$TAG" files/MSRA26-ko.mp4 files/MSRA26.en.srt files/MSRA26.ko.srt files/timeline.json files/poster.jpg \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Agentic AI serving · Korean lecture" \
             --notes "63 animated research slides with synthesized Korean narration, English captions and chapter markers. The R6 and R14 appendix summarizes our earlier work."
