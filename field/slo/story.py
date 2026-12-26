@@ -9,11 +9,11 @@ def page(part,title,tag,chart,lines,ref):
 def flow(t,*v):return ['flow',t,v]
 def bars(t,*v):return ['bars',t,v]
 src='Lan et al.  ·  RSI-Scale, §§4–6 and p. 23  ·  arXiv:2612.40527v1'
-fi='Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations'
+fi='CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations'
 gpu='Our archived GPU measurements   /   RTX 4090   ·   Qwen3-0.6B   ·   Fixed batches of four   ·   Two passes'
 page('slo','If a task takes twice as long, did it miss a deadline?','PAPER  /  OUR QUESTION',
  flow('Lan et al.   ·   RSI-Scale: Evolving Agentic Data Synthesis Systems at Scale in Minutes',
- ['A request','One model call'],['An agent turn','Calls, tools and waits'],['A service objective','Which clock matters?']),"""
+ ['A model request','One model call'],['An agent turn','Calls, tools and waits'],['A service objective','Which clock matters?']),"""
 What we measure|A code assistant can call the model many times for one request.|코딩 도우미에게 오류 하나를 고쳐 달라고 합시다. 코드를 읽고 테스트하고 고치는 동안 모델을 여러 번 부릅니다.|One repair may take several model calls, with tests between them.
 Paper objective|RSI-Scale searches for higher throughput in offline data synthesis.|원 논문은 오프라인 학습 데이터를 더 많이 만들기 위해 실행 기록으로 처리 정책을 찾습니다.|RSI-Scale optimizes offline data synthesis throughput.
 Our question|How much output survives if the same share must finish on time?|이번에는 서비스 기준을 하나 더 붙입니다. 제시간에 끝내는 비율을 같게 맞추면 초당 출력은 얼마나 달라질까요?|We add a service constraint. How much output remains at equal on-time shares?
@@ -55,7 +55,7 @@ Control|Restore only the old admission limit. Timely turns rise to 1,763.|처리
 """,fi)
 page('capacity','How do we hold attainment at exactly 90%?','OUR ANALYSIS  /  OFFLINE CAPACITY',
  flow('For each policy, keep the same work and vary only the time between arriving turns.',
- ['218 load points','Include simultaneous arrivals'],['Match the share','Mix two measured replays'],['Compare rates','Tokens divided by total time']),"""
+ ['218 load points','Include simultaneous arrivals'],['Match the share','Mix two replay loads'],['Compare rates','Tokens divided by total time']),"""
 Sweep|Shorter gaps create more competition. Longer gaps can leave workers idle.|작업을 더 자주 보내면 줄이 길어집니다. 간격을 늘리면 늦는 작업은 줄어도 서버가 쉴 수 있습니다.|We stretch or compress arrival gaps, keeping each turn’s calls unchanged.
 Match|If two runs attain 89% and 91%, giving each half the repeats yields 90%.|예를 들어 한 부하에서 팔십구 퍼센트, 다른 부하에서 구십일 퍼센트라면, 같은 작업 집합을 절반씩 반복해 구십 퍼센트를 맞춥니다.|Example only. Equal repetitions at 89% and 91% attainment average to 90%.
 Measure|Choose the fastest such mixture on the grid. Pool time before dividing.|이렇게 목표를 맞추는 조합 중 처리량이 가장 큰 것을 찾습니다. 사후에 추정한 용량입니다.|We divide total output by total elapsed time. This estimates capacity after testing.
@@ -81,7 +81,7 @@ BurstGPT|At 99% attainment the two grid peaks are 7.305 and 7.375 tokens/s.|버�
 Mooncake Conversation|Even without waiting, only 53% could meet the first-token deadline.|문케이크 대화 기록은 대기 시간을 영으로 해도 이 서버 속도로는 절반 정도만 첫 토큰 기한을 맞춥니다.|The modeled prefill alone rules out 90% attainment on Conversation.
 Mooncake ToolAgent|At most 77.6% qualify. No 90% rate can be compared on either trace.|도구 사용 기록도 상한이 칠십팔 퍼센트 미만입니다. 이 상황을 성능 차이가 영이라고 적으면 안 됩니다.|With these workers the target is infeasible. No gain can be assigned.
 """,'Our CPU controls   /   Mooncake FAST 2025 release and BurstGPT   ·   Each request is independent   ·   See capacity.md')
-page('gpucheck','Even a matching count can hide two reversals','OUR GPU DATA  /  NL2BASH',
+page('gpucheck','Two calls cross the deadline in opposite directions','OUR GPU DATA  /  NL2BASH',
  ['time','GPU call 1   ·   1,562 input tokens and 224 output tokens   ·   Four calls per batch',33,30,[['Arrival order',0,7.34],['Long inputs first',0,30.15]]],"""
 Earlier policy|Call 1 starts in batch 1 and finishes in 7.34 s.|이번에는 실제 그래픽 카드로 실행한 기록입니다. 명령어 생성 요청 일 번은 원래 첫 묶음에서 칠 점 삼사 초 만에 끝납니다.|We timed real model execution using synthetic IDs and recorded call lengths.
 Selected policy|The same call moves to batch 4 and finishes in 30.15 s.|긴 입력부터 처리하자 일 번이 네 번째 묶음까지 밀립니다. 삼십 초를 근소하게 넘깁니다.|Long prompts go first. Call 1 now misses the 30-second threshold.

@@ -11,7 +11,7 @@
    "Lan et al.   ·   RSI-Scale: Evolving Agentic Data Synthesis Systems at Scale in Minutes",
    [
     [
-     "A request",
+     "A model request",
      "One model call"
     ],
     [
@@ -147,7 +147,7 @@
   "key": "slo03",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR EXPERIMENT  /  CPU",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations",
   "title": "Replay the same work before changing the load",
   "chart": [
    "flow",
@@ -193,7 +193,7 @@
   "key": "slo04",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR EXPERIMENT  /  FIXED LOAD",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations",
   "title": "At the original arrival times, which score improves?",
   "chart": [
    "flow",
@@ -239,7 +239,7 @@
   "key": "slo05",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR EXPERIMENT  /  ONE CHANGE AT A TIME",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations",
   "title": "The wait moves in front of the first call",
   "chart": [
    "bars",
@@ -290,7 +290,7 @@
   "key": "slo06",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR ANALYSIS  /  OFFLINE CAPACITY",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations   ·   Experimental attainment targets",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations   ·   Experimental attainment targets",
   "title": "How do we hold attainment at exactly 90%?",
   "chart": [
    "flow",
@@ -302,7 +302,7 @@
     ],
     [
      "Match the share",
-     "Mix two measured replays"
+     "Mix two replay loads"
     ],
     [
      "Compare rates",
@@ -336,7 +336,7 @@
   "key": "slo07",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR ANALYSIS  /  LOAD MIXTURES",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations   ·   16,912,675 tokens per pass",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations   ·   16,912,675 tokens per pass",
   "title": "The answer reverses when we change the deadline",
   "chart": [
    "bars",
@@ -387,7 +387,7 @@
   "key": "slo08",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR ANALYSIS  /  FIXED ARRIVALS",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations   ·   Oracle chooses only seed or candidate per block",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations   ·   Oracle chooses only seed or candidate per block",
   "title": "What if arrival times cannot move?",
   "chart": [
    "flow",
@@ -480,7 +480,7 @@
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR GPU DATA  /  NL2BASH",
   "ref": "Our archived GPU measurements   /   RTX 4090   ·   Qwen3-0.6B   ·   Fixed batches of four   ·   Two passes",
-  "title": "Even a matching count can hide two reversals",
+  "title": "Two calls cross the deadline in opposite directions",
   "chart": [
    "time",
    "GPU call 1   ·   1,562 input tokens and 224 output tokens   ·   Four calls per batch",
@@ -571,7 +571,7 @@
   "key": "slo12",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR EXPERIMENT  /  2,069 UNIQUE TURNS",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations   ·   Aggregate counts only",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations   ·   Aggregate counts only",
   "title": "Do the same accounts lose repeatedly?",
   "chart": [
    "bars",
@@ -623,7 +623,7 @@
   "key": "slo13",
   "scope": "RSI-Scale   /   Service objectives",
   "tag": "OUR ANALYSIS  /  EXPOSURE CONTROL",
-  "ref": "Our CPU replay   /   FreeInference, six days   ·   65 policy changes   ·   Two workers with fixed recorded call durations   ·   Exact conditional expectation",
+  "ref": "CPU replay   ·   FreeInference   ·   65 updates   ·   Fixed gateway durations   ·   Exact conditional expectation",
   "title": "Is an account itself the risk factor?",
   "chart": [
    "bars",

@@ -5,7 +5,8 @@ from PIL import Image,ImageDraw,ImageFont
 base=Path(__file__).resolve().parent
 os.chdir(base.parent)
 out=Path("measurement")
-scenes=json.loads((base/"script.json").read_text())
+slo="--slo" in sys.argv
+scenes=json.loads((base/("slo/script.json" if slo else "script.json")).read_text())
 timeline=json.loads((out/'timeline.json').read_text())
 paper='#faf9f5';ink='#272a27';muted='#66655f';line='#d2cec3';green='#125d59';red='#932e45';gold='#9d630f';wash='#e1eeea';rose='#f4e2e4';blue='#395d85';fog='#eeeae1'
 colors={'A':green,'B':blue,'R':gold}
@@ -97,6 +98,18 @@ def measurement(sc,h,p):
    if h==2:
     text(1340,y,r['twice'],24,red,1)
     text(1482,y,r['half'],24,green,1)
+  return
+ if slo and sc['key']=='slo07':
+  for j,(lbl,val,display,*_) in enumerate(chart[2]):
+   y=248+j*77
+   text(68,y+23,lbl,27,ink,1,width=348)
+   rect(440,y,855,46,fog)
+   rule(868,y-5,868,y+51,muted,2)
+   if h<j:continue
+   w=390*val/10.56*(p if j==h else 1)
+   c=green if j==0 else red
+   rect(868 if not j else 868-w,y,w,46,c)
+   text(1531,y+24,display,29,c,1,'rm')
   return
  if mode=='flow':
   for j,(label,detail) in enumerate(chart[2]):

@@ -1,0 +1,478 @@
+{
+  "gateway": {
+    "all": {
+      "eligible": 139778,
+      "joint": 63153,
+      "eligible64": 24154,
+      "joint64": 13028,
+      "ttft64": 13080,
+      "tpot64": 24015
+    },
+    "first": {
+      "eligible": 8559,
+      "joint": 2796,
+      "eligible64": 2118,
+      "joint64": 937,
+      "ttft64": 943,
+      "tpot64": 2097
+    },
+    "later": {
+      "eligible": 131219,
+      "joint": 60357,
+      "eligible64": 22036,
+      "joint64": 12091,
+      "ttft64": 12137,
+      "tpot64": 21918
+    }
+  },
+  "all": {
+    "n": 33894,
+    "met_before": 11460,
+    "met_after": 12126,
+    "lost": 879,
+    "rescued": 1545,
+    "late_both": 20889,
+    "met_gateway": 15117,
+    "by_length": [
+      {
+        "n": 11825,
+        "met_before": 4129,
+        "met_after": 4217,
+        "lost": 333,
+        "rescued": 421,
+        "late_both": 7275
+      },
+      {
+        "n": 7594,
+        "met_before": 2444,
+        "met_after": 2599,
+        "lost": 183,
+        "rescued": 338,
+        "late_both": 4812
+      },
+      {
+        "n": 7170,
+        "met_before": 2505,
+        "met_after": 2779,
+        "lost": 204,
+        "rescued": 478,
+        "late_both": 4187
+      },
+      {
+        "n": 7305,
+        "met_before": 2382,
+        "met_after": 2531,
+        "lost": 159,
+        "rescued": 308,
+        "late_both": 4615
+      }
+    ],
+    "account": {
+      "total": 100,
+      "eligible": 84,
+      "eligible_twice": 80,
+      "eligible_multi_window": 57,
+      "newly_late": 65,
+      "newly_late_twice": 53,
+      "multi_window": 41,
+      "events_in_repeated": 867,
+      "post_missed_twice": 96,
+      "more_misses": 21,
+      "fewer_misses": 49,
+      "same_unit_pairs": 25161,
+      "expected_within_window": 28920.638,
+      "expected_within_window_quartile": 30813.41
+    },
+    "session": {
+      "total": 480,
+      "eligible": 301,
+      "eligible_twice": 265,
+      "eligible_multi_window": 59,
+      "newly_late": 166,
+      "newly_late_twice": 116,
+      "multi_window": 31,
+      "events_in_repeated": 829,
+      "post_missed_twice": 447,
+      "more_misses": 76,
+      "fewer_misses": 129,
+      "same_unit_pairs": 6066,
+      "expected_within_window": 5983.034,
+      "expected_within_window_quartile": 5711.27
+    }
+  },
+  "all_64k": {
+    "n": 5332,
+    "met_before": 1897,
+    "met_after": 2087,
+    "lost": 202,
+    "rescued": 392,
+    "late_both": 3043,
+    "met_gateway": 2897,
+    "by_length": [
+      {
+        "n": 4009,
+        "met_before": 1355,
+        "met_after": 1442,
+        "lost": 156,
+        "rescued": 243,
+        "late_both": 2411
+      },
+      {
+        "n": 971,
+        "met_before": 423,
+        "met_after": 491,
+        "lost": 42,
+        "rescued": 110,
+        "late_both": 438
+      },
+      {
+        "n": 328,
+        "met_before": 106,
+        "met_after": 141,
+        "lost": 4,
+        "rescued": 39,
+        "late_both": 183
+      },
+      {
+        "n": 24,
+        "met_before": 13,
+        "met_after": 13,
+        "lost": 0,
+        "rescued": 0,
+        "late_both": 11
+      }
+    ],
+    "account": {
+      "total": 77,
+      "eligible": 60,
+      "eligible_twice": 58,
+      "eligible_multi_window": 30,
+      "newly_late": 38,
+      "newly_late_twice": 32,
+      "multi_window": 15,
+      "events_in_repeated": 196,
+      "post_missed_twice": 72,
+      "more_misses": 15,
+      "fewer_misses": 29,
+      "same_unit_pairs": 1075,
+      "expected_within_window": 1052.356,
+      "expected_within_window_quartile": 999.971
+    },
+    "session": {
+      "total": 234,
+      "eligible": 148,
+      "eligible_twice": 128,
+      "eligible_multi_window": 10,
+      "newly_late": 67,
+      "newly_late_twice": 40,
+      "multi_window": 3,
+      "events_in_repeated": 175,
+      "post_missed_twice": 199,
+      "more_misses": 35,
+      "fewer_misses": 51,
+      "same_unit_pairs": 491,
+      "expected_within_window": 455.298,
+      "expected_within_window_quartile": 455.753
+    }
+  },
+  "first": {
+    "n": 2069,
+    "met_before": 448,
+    "met_after": 414,
+    "lost": 49,
+    "rescued": 15,
+    "late_both": 1606,
+    "met_gateway": 681,
+    "by_length": [
+      {
+        "n": 517,
+        "met_before": 119,
+        "met_after": 110,
+        "lost": 15,
+        "rescued": 6,
+        "late_both": 392
+      },
+      {
+        "n": 517,
+        "met_before": 116,
+        "met_after": 107,
+        "lost": 10,
+        "rescued": 1,
+        "late_both": 400
+      },
+      {
+        "n": 518,
+        "met_before": 116,
+        "met_after": 108,
+        "lost": 12,
+        "rescued": 4,
+        "late_both": 398
+      },
+      {
+        "n": 517,
+        "met_before": 97,
+        "met_after": 89,
+        "lost": 12,
+        "rescued": 4,
+        "late_both": 416
+      }
+    ],
+    "account": {
+      "total": 100,
+      "eligible": 53,
+      "eligible_twice": 37,
+      "eligible_multi_window": 29,
+      "newly_late": 19,
+      "newly_late_twice": 10,
+      "multi_window": 7,
+      "events_in_repeated": 40,
+      "post_missed_twice": 87,
+      "more_misses": 17,
+      "fewer_misses": 8,
+      "same_unit_pairs": 85,
+      "expected_within_window": 69.064,
+      "expected_within_window_quartile": 70.313
+    },
+    "session": {
+      "total": 480,
+      "eligible": 142,
+      "eligible_twice": 71,
+      "eligible_multi_window": 28,
+      "newly_late": 31,
+      "newly_late_twice": 9,
+      "multi_window": 4,
+      "events_in_repeated": 27,
+      "post_missed_twice": 275,
+      "more_misses": 29,
+      "fewer_misses": 10,
+      "same_unit_pairs": 43,
+      "expected_within_window": 31.053,
+      "expected_within_window_quartile": 33.059
+    }
+  },
+  "first_64k": {
+    "n": 450,
+    "met_before": 119,
+    "met_after": 102,
+    "lost": 21,
+    "rescued": 4,
+    "late_both": 327,
+    "met_gateway": 206,
+    "by_length": [
+      {
+        "n": 330,
+        "met_before": 86,
+        "met_after": 74,
+        "lost": 15,
+        "rescued": 3,
+        "late_both": 241
+      },
+      {
+        "n": 105,
+        "met_before": 30,
+        "met_after": 25,
+        "lost": 6,
+        "rescued": 1,
+        "late_both": 74
+      },
+      {
+        "n": 15,
+        "met_before": 3,
+        "met_after": 3,
+        "lost": 0,
+        "rescued": 0,
+        "late_both": 12
+      },
+      {
+        "n": 0,
+        "met_before": 0,
+        "met_after": 0,
+        "lost": 0,
+        "rescued": 0,
+        "late_both": 0
+      }
+    ],
+    "account": {
+      "total": 77,
+      "eligible": 34,
+      "eligible_twice": 20,
+      "eligible_multi_window": 13,
+      "newly_late": 10,
+      "newly_late_twice": 4,
+      "multi_window": 2,
+      "events_in_repeated": 15,
+      "post_missed_twice": 51,
+      "more_misses": 10,
+      "fewer_misses": 4,
+      "same_unit_pairs": 27,
+      "expected_within_window": 23.444,
+      "expected_within_window_quartile": 24.152
+    },
+    "session": {
+      "total": 233,
+      "eligible": 74,
+      "eligible_twice": 31,
+      "eligible_multi_window": 2,
+      "newly_late": 12,
+      "newly_late_twice": 4,
+      "multi_window": 1,
+      "events_in_repeated": 13,
+      "post_missed_twice": 74,
+      "more_misses": 12,
+      "fewer_misses": 4,
+      "same_unit_pairs": 20,
+      "expected_within_window": 13.767,
+      "expected_within_window_quartile": 15.185
+    }
+  },
+  "later": {
+    "n": 31825,
+    "met_before": 11012,
+    "met_after": 11712,
+    "lost": 830,
+    "rescued": 1530,
+    "late_both": 19283,
+    "met_gateway": 14436,
+    "by_length": [
+      {
+        "n": 11308,
+        "met_before": 4010,
+        "met_after": 4107,
+        "lost": 318,
+        "rescued": 415,
+        "late_both": 6883
+      },
+      {
+        "n": 7077,
+        "met_before": 2328,
+        "met_after": 2492,
+        "lost": 173,
+        "rescued": 337,
+        "late_both": 4412
+      },
+      {
+        "n": 6652,
+        "met_before": 2389,
+        "met_after": 2671,
+        "lost": 192,
+        "rescued": 474,
+        "late_both": 3789
+      },
+      {
+        "n": 6788,
+        "met_before": 2285,
+        "met_after": 2442,
+        "lost": 147,
+        "rescued": 304,
+        "late_both": 4199
+      }
+    ],
+    "account": {
+      "total": 100,
+      "eligible": 83,
+      "eligible_twice": 78,
+      "eligible_multi_window": 57,
+      "newly_late": 64,
+      "newly_late_twice": 52,
+      "multi_window": 41,
+      "events_in_repeated": 818,
+      "post_missed_twice": 89,
+      "more_misses": 20,
+      "fewer_misses": 50,
+      "same_unit_pairs": 23824,
+      "expected_within_window": 27783.487,
+      "expected_within_window_quartile": 29488.148
+    },
+    "session": {
+      "total": 480,
+      "eligible": 297,
+      "eligible_twice": 256,
+      "eligible_multi_window": 57,
+      "newly_late": 158,
+      "newly_late_twice": 106,
+      "multi_window": 28,
+      "events_in_repeated": 778,
+      "post_missed_twice": 418,
+      "more_misses": 71,
+      "fewer_misses": 132,
+      "same_unit_pairs": 5814,
+      "expected_within_window": 5720.359,
+      "expected_within_window_quartile": 5467.1
+    }
+  },
+  "later_64k": {
+    "n": 4882,
+    "met_before": 1778,
+    "met_after": 1985,
+    "lost": 181,
+    "rescued": 388,
+    "late_both": 2716,
+    "met_gateway": 2691,
+    "by_length": [
+      {
+        "n": 3679,
+        "met_before": 1269,
+        "met_after": 1368,
+        "lost": 141,
+        "rescued": 240,
+        "late_both": 2170
+      },
+      {
+        "n": 866,
+        "met_before": 393,
+        "met_after": 466,
+        "lost": 36,
+        "rescued": 109,
+        "late_both": 364
+      },
+      {
+        "n": 313,
+        "met_before": 103,
+        "met_after": 138,
+        "lost": 4,
+        "rescued": 39,
+        "late_both": 171
+      },
+      {
+        "n": 24,
+        "met_before": 13,
+        "met_after": 13,
+        "lost": 0,
+        "rescued": 0,
+        "late_both": 11
+      }
+    ],
+    "account": {
+      "total": 76,
+      "eligible": 59,
+      "eligible_twice": 56,
+      "eligible_multi_window": 29,
+      "newly_late": 38,
+      "newly_late_twice": 30,
+      "multi_window": 14,
+      "events_in_repeated": 173,
+      "post_missed_twice": 59,
+      "more_misses": 14,
+      "fewer_misses": 29,
+      "same_unit_pairs": 810,
+      "expected_within_window": 839.738,
+      "expected_within_window_quartile": 802.789
+    },
+    "session": {
+      "total": 231,
+      "eligible": 144,
+      "eligible_twice": 119,
+      "eligible_multi_window": 9,
+      "newly_late": 63,
+      "newly_late_twice": 35,
+      "multi_window": 2,
+      "events_in_repeated": 153,
+      "post_missed_twice": 172,
+      "more_misses": 31,
+      "fewer_misses": 53,
+      "same_unit_pairs": 430,
+      "expected_within_window": 400.641,
+      "expected_within_window_quartile": 403.104
+    }
+  }
+}

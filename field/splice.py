@@ -4,12 +4,14 @@ import json, subprocess as sp, os, sys, shutil
 import numpy as np
 base=Path(__file__).resolve().parent
 os.chdir(base.parent)
-dst=Path("release5")
+slo="--slo" in sys.argv
+version="v5" if slo else "v4"
+dst=Path("release6" if slo else "release5")
 dst.mkdir(exist_ok=True)
 case=Path("measurement")
-old=json.loads((base.parent/'cinema/v4-timeline.json').read_text())
+old=json.loads((base.parent/f'cinema/{version}-timeline.json').read_text())
 new=json.loads((case/'timeline.json').read_text())
-assert len(old)==1046 and len(new)==len(json.loads((base/'script.json').read_text()))*3
+assert len(old)==(1145 if slo else 1046) and len(new)==len(json.loads((base/('slo/script.json' if slo else 'script.json')).read_text()))*3
 cut=next(k for k,r in enumerate(old) if r[0]==47)
 start=old[cut][2]
 duration=new[-1][3]
@@ -42,14 +44,19 @@ def tracks():
    f.write('[CHAPTER]\nTIMEBASE=1/1000\nSTART=%d\nEND=%d\ntitle=%02d · %s\n'%(round(a*1000),round(b*1000),i+1,title))
  print('TOTAL',duration,full[-1][3],flush=True)
 def mux():
- oldname='v4-original.mp4'
+ oldname=f'{version}-original.mp4'
  clip='Trace-study-ko.mp4'
  shutil.copy(case/clip,dst)
- oldtiming=json.loads(Path('v4-original.json').read_text())
+ oldtiming=json.loads(Path(f'{version}-original.json').read_text())
  assert oldtiming==old
  # Read *all* original video frames in one pass. An accurate input seek can
  # discard a boundary frame and advance the entire variable-frame-rate suffix.
  source_pts=[float(x.split(',')[0]) for x in sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0',oldname]).decode().splitlines() if x.strip()]
+ if slo:
+  # If the previous muxer flagged an endpoint packet discard, restore the missing frame.
+  decoded=int(sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-count_frames','-show_entries','stream=nb_read_frames','-of','csv=p=0',oldname]).decode().strip())
+  print('DECODED',decoded,'packets',len(source_pts),flush=True)
+  assert decoded in (len(source_pts),len(source_pts)-1)
  closest=min(source_pts,key=lambda x:abs(x-start))
  assert abs(closest-start)<.045
  print('SOURCE',len(source_pts),'cut',start,closest,'end',source_pts[-1],old[-1][3],flush=True)
@@ -59,11 +66,15 @@ def mux():
  filters=[]
  # The v4 edit list flags its ending PTS as discard. It times the hold of
  # the preceding frame. Restore that marker with an identical last image.
- assert abs(source_pts[-1]-8058.523)<.0005 and len(source_pts)==13250
+ if not slo:assert abs(source_pts[-1]-8058.523)<.0005 and len(source_pts)==13250
  last=round(source_pts[-1]*1_000_000)
  insert=round(start*1000000)
  suffix=round((start+duration-closest)*1000000)
- filters.append(f"[0:v]tpad=stop_mode=clone:stop=1,settb=AVTB,setpts='if(eq(N,{len(source_pts)-1}),{last},PTS)+gte(N,{cut_index})*{suffix}'[oldv]")
+ if slo and decoded==len(source_pts):
+  # In v5 the frame hold was already restored. Never add a second endpoint.
+  filters.append(f"[0:v]settb=AVTB,setpts='PTS+gte(N,{cut_index})*{suffix}'[oldv]")
+ else:
+  filters.append(f"[0:v]tpad=stop_mode=clone:stop=1,settb=AVTB,setpts='if(eq(N,{len(source_pts)-1}),{last},PTS)+gte(N,{cut_index})*{suffix}'[oldv]")
  filters.append(f'[1:v]settb=AVTB,setpts=PTS-STARTPTS+{insert}[newv]')
  filters.append('[oldv][newv]interleave=nb_inputs=2:duration=longest[vo]')
  for i,length in enumerate([start,duration,old[-1][3]-start]):
@@ -103,7 +114,7 @@ if __name__=='__main__':
   for name,signal,offset,points in [('insert',clipvoice,start,[2,duration/2,duration-5]),('suffix',None,duration,[start+4,old[-1][3]-12])]:
    for t in points:
     a=round((t+offset)*16000)
-    raw=signal[round(t*16000):round(t*16000)+48000] if signal is not None else np.frombuffer(sp.check_output(['ffmpeg','-v','error','-ss',str(t),'-i','v4-original.mp4','-t','3','-ac','1','-ar','16000','-f','s16le','-']),'<i2')
+    raw=signal[round(t*16000):round(t*16000)+48000] if signal is not None else np.frombuffer(sp.check_output(['ffmpeg','-v','error','-ss',str(t),'-i',f'{version}-original.mp4','-t','3','-ac','1','-ar','16000','-f','s16le','-']),'<i2')
     v=voice[a-4000:a+52000].astype(float)
     corr=np.fft.irfft(np.fft.rfft(v,131072)*np.conj(np.fft.rfft(raw.astype(float),131072)))
     lag=(int(np.argmax(corr[:8001]))-4000)/16000
@@ -114,7 +125,7 @@ if __name__=='__main__':
    gap=min(abs(float(tm.split(',')[0])-cuttime) for tm in pts if tm.strip())
    print('VIDEO CUT',cuttime,gap)
    assert gap<.045
-  oldpts=[float(x.split(',')[0]) for x in sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0','v4-original.mp4']).decode().splitlines() if x.strip()]
+  oldpts=[float(x.split(',')[0]) for x in sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','packet=pts_time','-of','csv=p=0',f'{version}-original.mp4']).decode().splitlines() if x.strip()]
   newpts=[float(x.split(',')[0]) for x in pts if x.strip()]
   marker=min(range(len(oldpts)),key=lambda i:abs(oldpts[i]-start))
   oldtail=oldpts[marker:]
@@ -122,5 +133,8 @@ if __name__=='__main__':
   drift=max(abs(a+duration-b) for a,b in zip(oldtail,newtail))
   print('SUFFIX FRAMES',len(oldtail),'maximum timestamp delta',drift,flush=True)
   assert drift<.045
-  print('VERIFIED V5',len(full),'captions',len(new),'new')
+  if slo:
+   (dst/'Trace-study-ko.mp4').rename(dst/'SLO-study-ko.mp4')
+   for lang in ('en','ko'):(dst/f'Trace-study.{lang}.srt').rename(dst/f'SLO-study.{lang}.srt')
+  print('VERIFIED LECTURE',len(full),'captions',len(new),'new')
 
