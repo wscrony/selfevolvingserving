@@ -4,14 +4,15 @@ import json, subprocess as sp, os, sys, shutil
 import numpy as np
 base=Path(__file__).resolve().parent
 os.chdir(base.parent)
-slo="--slo" in sys.argv
+live='--live' in sys.argv
+slo='--slo' in sys.argv or live
 version="v5" if slo else "v4"
-dst=Path("release6" if slo else "release5")
+dst=Path("release7" if live else "release6" if slo else "release5")
 dst.mkdir(exist_ok=True)
 case=Path("measurement")
 old=json.loads((base.parent/f'cinema/{version}-timeline.json').read_text())
 new=json.loads((case/'timeline.json').read_text())
-assert len(old)==(1145 if slo else 1046) and len(new)==len(json.loads((base/('slo/script.json' if slo else 'script.json')).read_text()))*3
+assert len(old)==(1145 if slo else 1046) and len(new)==len(json.loads((base/('slo/live_script.json' if live else 'slo/script.json' if slo else 'script.json')).read_text()))*3
 cut=next(k for k,r in enumerate(old) if r[0]==47)
 start=old[cut][2]
 duration=new[-1][3]

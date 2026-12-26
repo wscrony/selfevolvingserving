@@ -18,7 +18,7 @@ from statistics import mean
 HERE = Path(__file__).resolve().parent
 ARMS = ('fifo','candidate')
 TESTS = ('xd','gitlab30','gitlab10','gitlab2.5','ttft','tpot','q1')
-TARGETS = (90,95,99)
+TARGETS = (90,95,99,100)
 
 
 def passes(c):

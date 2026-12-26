@@ -5,8 +5,9 @@ from PIL import Image,ImageDraw,ImageFont
 base=Path(__file__).resolve().parent
 os.chdir(base.parent)
 out=Path("measurement")
-slo="--slo" in sys.argv
-scenes=json.loads((base/("slo/script.json" if slo else "script.json")).read_text())
+live='--live' in sys.argv
+slo='--slo' in sys.argv or live
+scenes=json.loads((base/("slo/live_script.json" if live else "slo/script.json" if slo else "script.json")).read_text())
 timeline=json.loads((out/'timeline.json').read_text())
 paper='#faf9f5';ink='#272a27';muted='#66655f';line='#d2cec3';green='#125d59';red='#932e45';gold='#9d630f';wash='#e1eeea';rose='#f4e2e4';blue='#395d85';fog='#eeeae1'
 colors={'A':green,'B':blue,'R':gold}
@@ -111,6 +112,40 @@ def measurement(sc,h,p):
    rect(868 if not j else 868-w,y,w,46,c)
    text(1531,y+24,display,29,c,1,'rm')
   return
+ if mode=='signed':
+  top=max(abs(t[1]) for t in chart[2])
+  for j,(lbl,val,display) in enumerate(chart[2]):
+   y=248+j*77
+   text(68,y+23,lbl,27,ink,1,width=348)
+   rect(440,y,855,46,fog)
+   rule(868,y-5,868,y+51,muted,2)
+   if h<j:continue
+   w=390*abs(val)/top*(p if j==h else 1)
+   c=green if val>=0 else red
+   rect(868 if val>=0 else 868-w,y,w,46,c)
+   text(1531,y+24,display,29,c,1,'rm')
+  return
+ if mode=='waves':
+  for j,tag in enumerate(['Simultaneous','Space the waves','Record tokens']):
+   y=254+76*j
+   text(68,y+23,tag,27,ink,1,width=320)
+   rule(417,y+22,1453,y+22,line,2)
+   if h<j:continue
+   u=p if j==h else 1.
+   for g in range(4):
+    x=425+g*(148 if j==0 else 279)
+    if j<2:
+     for k in range(4):
+      if u*16+0.1<4*g+k:continue
+      rect(x+k*32,y,28,45,[green,blue,gold,muted][g])
+      text(x+k*32+14,y+22,str(g*4+k+1),18,'white',1,'mm')
+    else:
+     length=clamp(4*u-g)
+     rect(x,y+13,172*length,17,wash)
+     if length>0:dot(x,y+22,blue,10)
+     for k in range(1,10):
+      if length*10>=k:dot(x+18*k,y+22,green,5)
+  return
  if mode=='flow':
   for j,(label,detail) in enumerate(chart[2]):
    x=68+j*500;c=ink if j<=h else muted
@@ -162,7 +197,7 @@ def frame(i,h,p):
   text(144,y+38,label,26,green if j==h else muted if j>h else ink,1,width=295)
   if j<=h:text(470,y+38,summary,28,ink,0,width=1042)
  rule(67,731,1533,731,line)
- text(67,765,sc['ref'],22,muted,width=1230)
+ text(67,765,sc['ref'],22,muted,width=1165 if live else 1230)
  text(1530,765,'Experiments   /   %02d of %02d'%(i+1,len(scenes)),21,green,1,'rm')
  rect(0,800,1600,100,'#171a1b')
  en=rows[h][3];f=font(0,35)

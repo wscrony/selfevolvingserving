@@ -1,0 +1,155 @@
+name: Verify GPU admission and publish the extended lecture
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/live-film.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify all GPU calls, clocks and load mixtures
+        run: |
+          cd field/slo
+          python live_analyze.py live_gpu.json -o /tmp/check.json
+          python live_control.py -o /tmp/control.json
+          python - <<'PYTEST'
+          import json, math
+          def eq(a,b):
+              if isinstance(a,dict):
+                  assert a.keys()==b.keys()
+                  for k in a: eq(a[k],b[k])
+              elif isinstance(a,list):
+                  assert len(a)==len(b)
+                  for x,y in zip(a,b): eq(x,y)
+              elif isinstance(a,float):assert math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-10)
+              else: assert a==b
+          eq(json.load(open('live_summary.json')),json.load(open('/tmp/check.json')))
+          eq(json.load(open('live_control.json')),json.load(open('/tmp/control.json')))
+          assert json.load(open('live_script.json'))[:15] == json.load(open('script.json'))
+          PYTEST
+  dub:
+    runs-on: ubuntu-latest
+    needs: audit
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1]
+    timeout-minutes: 18
+    env:
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '3'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q supertonic soundfile
+      - run: python -u field/voice.py ${{ matrix.part }} 2 --live --append
+      - uses: actions/upload-artifact@v4
+        with:
+          name: livegpu-${{ matrix.part }}
+          path: field_parts/
+          compression-level: 0
+          retention-days: 5
+  cut:
+    needs: dub
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation2
+          python -m pip install -q pillow numpy
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: slo-*
+          path: field_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: '52021020374'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: livegpu-*
+          path: field_parts
+          merge-multiple: true
+      - name: Retrieve the complete original, including all timing metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download msra26-ko-v5 --pattern MSRA26-ko.mp4 --output v5-original.mp4
+          gh release download msra26-ko-v5 --pattern timeline.json --output v5-original.json
+      - name: Render and place the new chapter
+        run: |
+          python -u field/voice.py --join --live
+          python -u field/film.py --live
+          python -u field/splice.py --times --live
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matched-cut
+          path: |
+            measurement/Trace-study-ko.mp4
+            measurement/timeline.json
+            measurement/Trace-study.*.srt
+          retention-days: 4
+      - run: |
+          python -u field/splice.py --live
+          python -B field/slo/standalone.py
+          (cd release7 && sha256sum *.json *.srt *.mp4 *.html > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: complete-films
+          path: release7/
+          compression-level: 0
+          retention-days: 7
+  publish:
+    needs: cut
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: complete-films
+          path: films
+      - name: Publish the verified video and both caption tracks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create msra26-ko-v7 films/* --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
+            --title "Service objectives and measured GPU load curves" \
+            --notes "SLO-study-ko.mp4 is the service-objectives experiment. The complete 63-chapter MSRA26-ko.mp4 includes it after the workload study. Korean narration with English captions. We transfer published thresholds to controlled replays and measure first-token latency, token pace and full throughput on an RTX 4090 at four arrival spacings. These are our tests of selected scheduling mechanisms, not production measurements of RSI-Scale."
+      - uses: actions/checkout@v4
+        with:
+          path: project
+          ref: main
+      - run: |
+          cd project
+          cp ../films/timeline.json cinema/v7-timeline.json
+          cp ../films/chapters.json cinema/v7-chapters.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cinema/v7-timeline.json cinema/v7-chapters.json
+          git commit -m "Record verified v7 SLO captions and 63 chapter boundaries"
+          git push origin HEAD:main
+          echo HEADINFO $(git rev-parse HEAD) $(git rev-parse 'HEAD^{tree}')

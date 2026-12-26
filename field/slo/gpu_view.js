@@ -160,7 +160,7 @@ function gpuLoadEvidence(root, trial) {
   };
   const labels={FreeInference:'FreeInference',nl2bash:'NL2Bash',tau2_airline:'τ² airline'};
   const names=Object.keys(cohorts);
-  let dataset=names.includes('nl2bash')?'nl2bash':names[0],criterion='gitlab30',goal='90',scale=0;
+  let dataset=names.includes('FreeInference')?'FreeInference':names[0],criterion='gitlab30',goal='100',scale=0;
   const arms=['fifo','candidate'];
   const formatCount=x=>Number.isInteger(x)?n(x):num(x);
   const factor=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:5})+'×';
@@ -277,6 +277,7 @@ function gpuLoadEvidence(root, trial) {
       ${compare('At least '+goal+'% at one gap','floor','Use one tested gap per order. Each order must reach the floor, but their observed pass rates can differ.')}
       </div>
       ${singleCall(group,policy)}
+      ${dataset==='nl2bash'&&criterion==='xd'?'<div class="glNote"><b>Check the apparent 37.29% gain at 100%.</b> At 1× both orders group the same four calls. In the first timing run four FIFO calls average 35.59–35.74 ms per later token and miss by under 1 ms. All four pass on the repeat. The pooled 100% rule forces FIFO to 1.5×. The large difference is sensitive to timing noise and the coarse spacing grid.</div>':''}
       <p class="fsSmall"><b>Scope.</b> One GPU ran Qwen3-0.6B in BF16 with synthetic token IDs and recorded lengths. No real text or answer quality was evaluated. Only released calls compete for the next batch of four. We measured token generation and advanced the clock over idle gaps. No network, tools or end-to-end agent steps are included.</p>
       <p class="fsSmall">This is a small offline test of an RSI-Scale admission decision. Policy choice was frozen. Selecting a gap or mixture afterwards estimates capacity on these runs. It does not guarantee future attainment. The τ² airline benchmark family also appears in RSI-Scale.</p>
       <div class="fsFooter">${link(paper('rsi'),'RSI-Scale')}${link('https://arxiv.org/html/2508.02520v6','Huawei §7.2')}${link('https://runbooks.gitlab.com/ai-gateway/code-suggestions/','GitLab Duo')}${link(url('slo/live_gpu.py',true),'GPU timing code')}${link(url('slo/live_analyze.py',true),'Matching code')}${link(url('slo/live_summary.json',true),'Load summaries')}${link(url('slo/live_gpu.json',true),'Measured token times')}${link(url('slo/live.md',true),'GPU protocol')}</div>`;

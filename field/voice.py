@@ -7,8 +7,9 @@ base=Path(__file__).resolve().parent
 root=base.parent
 out=root/'measurement'
 out.mkdir(exist_ok=True)
-slo='--slo' in sys.argv
-scenes=json.loads((base/('slo/script.json' if slo else 'script.json')).read_text())
+live='--live' in sys.argv
+slo='--slo' in sys.argv or live
+scenes=json.loads((base/('slo/live_script.json' if live else 'slo/script.json' if slo else 'script.json')).read_text())
 script=[(46,0,15,('slo' if slo else 'study')+str(i),j,len(p['rows']),r[2],r[3]) for i,p in enumerate(scenes) for j,r in enumerate(p['rows'])]
 assert len(script)==3*len(scenes)
 demo='--test' in sys.argv
@@ -49,6 +50,7 @@ if '--join' not in sys.argv:
  np.random.seed(260+shard)
  for k,(page,step,cid,scene,h,length,ko,en) in enumerate(script):
   if k%total!=shard:continue
+  if live and '--append' in sys.argv and k<45:continue
   a=speak(ko)
   (parts/f'{k:04}.pcm').write_bytes((np.clip(a,-1,1)*32767).astype('<i2').tobytes())
   if k//total%20==0:print('Cue',k,'page',page,flush=True)
