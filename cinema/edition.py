@@ -1,5 +1,6 @@
 """Splice new citations and worked examples into the 63-chapter original."""
-from cut import compile_cut as previous_cut, j,pages,sizes,cases
+try:from cinema.cut import compile_cut as previous_cut, j,pages,sizes,cases
+except ImportError:from cut import compile_cut as previous_cut, j,pages,sizes,cases
 from itertools import groupby
 papers={int(k):v for k,v in j("papers.json").items()}
 loops={0:5,3:13,1:16,2:20,4:25,7:28,8:32,14:43,15:46,19:55,22:58,23:59,25:61,26:62}

@@ -11,8 +11,12 @@ frames.mkdir(exist_ok=True)
 deck=json.loads(Path('data.json').read_text())['deck']
 times=json.loads((dest/'timeline.json').read_text())
 extended=len(times[0])>6
+edition=any(len(row)>10 for row in times)
+if edition:
+ from edition import panels
+ assert sum(len(t)>10 and t[8]==0 for t in times)==len(panels)
 if extended:
- assert len({(t[6],t[7]) for t in times if t[6] is not None})==253
+ assert len({(t[6],t[7]) for t in times if t[6] is not None and len(t)==10})==253
 assert len(set(t[0] for t in times))==len(deck)==63
 assert all(abs(a[3]-b[2])<.003 for a,b in zip(times,times[1:]))
 short='--test' in sys.argv
@@ -63,12 +67,16 @@ with sync_playwright() as p:
  if extended:
   pg.add_style_tag(path='cinema/walk.css')
   pg.add_script_tag(path='cinema/walk.js')
+ if edition:
+  pg.add_style_tag(path='cinema/pipe.css')
+  pg.evaluate("p=>window.policyPanels=p",panels)
+  pg.add_script_tag(path='cinema/pipe.js')
  pg.evaluate("document.fonts.ready")
  idx=0
  previous=None
  chapter=0
  for n,(slide,step,t,end,en,ko,*extra) in enumerate(times):
-  cid,scene,h,length=extra if extended else (None,None,0,1)
+  cid,scene,h,length=extra[:4] if extended else (None,None,0,1)
   supplement=(not extended and slide==52 and 'R14' in en)
   frame=(slide,step,cid,scene,h if cid is not None else 0,en if supplement else '')
   if slide!=chapter:
@@ -76,7 +84,11 @@ with sync_playwright() as p:
    print('Slide',slide,round(t,2),flush=True)
    tracks[1].append((t,slide,deck[slide-1]['title']))
   if frame!=previous:
-   if extended:
+   anim=None
+   if edition and len(extra)>4:
+    anim=pg.evaluate('a=>flowFrame(...a)',[cid,scene,h])
+   elif extended:
+    if edition:pg.evaluate('flowFrame(null)')
     pg.evaluate("a=>walkFrame(a)",[slide,cid,scene,h,length])
    if cid is None:pg.evaluate("""([slide,step,extra])=>{
     draw(slide-1,step);
@@ -97,7 +109,37 @@ with sync_playwright() as p:
    assert img.size==(1600,900)
    if not previous:
     img.crop((0,0,1600,800)).save(dest/'poster.jpg',quality=94)
-   if previous and previous[0]==slide and previous[2]==cid and not supplement and (cid is None or scene==previous[3] or scene.startswith('p') or (scene.isdigit() and int(scene)>0)):
+   if anim and not anim.get('book'):
+    # Follow a request across the diagram and reveal rows in order.
+    box=lambda x:round(1.25*x)
+    y1,y2=box(anim['top']),box(anim['bottom'])
+    pts=anim['ticks']
+    endpt=anim['stop']
+    first=0 if not h else max(0,round(h*3/length))
+    first=min(first,endpt-1)
+    for j in range(9):
+     progress=1-(1-(j+1)/10)**2
+     fr=img.copy()
+     dr=ImageDraw.Draw(fr)
+     dr.rectangle((box(53),y1,box(1230),y2-1),fill='#faf9f5')
+     fy=y1+int((y2-y1)*min(1,progress*1.12))
+     if fy>y1:fr.paste(img.crop((box(53),y1,box(1230),fy)),(box(53)+round(21*(1-progress)),y1))
+     if len(pts)==3:
+      y=box(anim['offset']+(6 if h==0 else 63))
+      dr.rectangle((box(224+880*progress),y,box(1104),y+box(39)),fill='#f0eee8')
+     else:
+      z=first+(endpt-first)*progress
+      a=int(z)
+      u=z-a
+      x1,r1=pts[a]
+      x2,r2=pts[a+1]
+      x=box(54+x1+(x2-x1)*u)
+      y=box(anim['offset']+r1+(r2-r1)*u)
+      dr.ellipse((x-9,y-9,x+9,y+9),fill='#983446',outline='white',width=2)
+     add_art(fr,en,idx,t+j*.08)
+     idx+=1
+    t+=.72
+   elif previous and previous[0]==slide and previous[2]==cid and not supplement and (cid is None or scene==previous[3] or scene.startswith('p') or (scene.isdigit() and int(scene)>0)):
     # Move attention from one calculation to the next. Captions change at the voice boundary.
     for q,mix in enumerate((.15,.45,.78)):
      add_art(Image.blend(last,img,mix),en,idx,t+q*.08)
@@ -135,3 +177,4 @@ assert abs(float(a['duration'])-stop)<.2
 print('Finished',stop,Path(target).stat().st_size,'bytes')
 if not short:
  run('ffmpeg','-v','error','-xerror','-i',target,'-map','0:v','-map','0:a','-f','null','-')
+

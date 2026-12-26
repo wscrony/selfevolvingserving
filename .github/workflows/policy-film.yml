@@ -1,0 +1,136 @@
+name: Publish policy walkthroughs
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/policy-film.yml']
+  workflow_dispatch:
+    inputs:
+      voice_run:
+        description: Successful narration run for these slides
+        required: true
+        type: string
+      release_tag:
+        description: New tag to publish, for example msra26-ko-v3
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Prepare video encoder, typefaces and browser
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-liberation2
+          python -m pip install -q playwright pillow numpy pymupdf
+          python -m playwright install chromium --only-shell
+      - name: Wait for the four speech files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VOICE_RUN: ${{ inputs.voice_run || '51930421111' }}
+        run: |
+          for attempt in {1..70}; do
+            result=$(gh run view "$VOICE_RUN" --repo "$GITHUB_REPOSITORY" --json status,conclusion --jq '.conclusion // .status')
+            if [[ "$result" == "success" ]]; then exit 0; fi
+            if [[ "$result" == "failure" || "$result" == "cancelled" ]]; then exit 1; fi
+            sleep 15
+          done
+          exit 1
+      - name: Load original 751 narration cues
+        uses: actions/download-artifact@v4
+        with:
+          pattern: speech-*
+          path: speech_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: '51926222449'
+      - name: Load new narration
+        uses: actions/download-artifact@v4
+        with:
+          pattern: extra-*
+          path: new_parts
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.voice_run || '51930421111' }}
+      - name: Render and verify all slides
+        run: |
+          python -u cinema/fix_reference.py
+          python -u cinema/record.py --join
+          python -u cinema/check_policy.py
+          mkdir -p corrected
+          cp MSRA26.pdf corrected/
+          cp rendered/timeline.json corrected/
+          cp rendered/chapters.json corrected/
+          python -u cinema/render.py
+          python -u cinema/verify_walk.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrected-assets
+          path: corrected/
+          retention-days: 5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lecture-movie
+          path: rendered/
+          retention-days: 7
+          compression-level: 0
+  publish:
+    needs: video
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lecture-movie
+          path: files
+      - name: Publish MP4 and chapter markers
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag || 'msra26-ko-v3' }}
+        run: |
+          [[ "$TAG" =~ ^msra26-ko-v[0-9]+$ ]] || exit 2
+          gh release create "$TAG" files/MSRA26-ko.mp4 files/MSRA26.en.srt files/MSRA26.ko.srt files/chapters.json files/timeline.json files/poster.jpg \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Agentic AI serving · Complete Korean walkthrough" \
+            --notes "Four policy walkthroughs, citations for 25 papers and 63 chapters. Includes all 221 original simulator scenes and 32 saved cases. Korean synthesized speech and English captions. The R6 and R14 appendix summarizes our earlier work."
+
+      - uses: actions/checkout@v4
+        with:
+          path: source
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-assets
+          path: checked
+      - name: Synchronize corrected citation and keep a local chapter fallback
+        run: |
+          cd source
+          cp ../checked/MSRA26.pdf .
+          cp ../checked/timeline.json cinema/policy-timeline.json
+          cp ../checked/chapters.json cinema/policy-chapters.json
+          python3 - <<'PY'
+          from pathlib import Path
+          for f in ['MSRA26.html','data.json','evidence.md','limitations.md','appendix.py']:
+              p=Path(f)
+              if p.exists() and 'Guo et al., SOSP 2021, abstract' in p.read_text():
+                  p.write_text(p.read_text().replace('Guo et al., SOSP 2021, abstract','Chen et al., SOSP 2021, abstract'))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add MSRA26.pdf cinema/policy-timeline.json cinema/policy-chapters.json
+          git add -u
+          git commit -m "Correct Forerunner citation on slide 62 and save verified film timings"
+          git push origin HEAD:main
+          echo HEADINFO $(git rev-parse HEAD) $(git rev-parse 'HEAD^{tree}')

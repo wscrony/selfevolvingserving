@@ -1,0 +1,34 @@
+#pipeline{position:fixed;inset:0 auto auto 0;z-index:145;width:1280px;height:640px;padding:25px 54px 18px;overflow:hidden;box-sizing:border-box;background:#faf9f5;color:#242723;font:23px/1.15 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0}
+#pipeline *{box-sizing:border-box}
+#pipeline .pHead,#pipeline .pFoot{display:flex;align-items:baseline;gap:20px}
+#pipeline .pHead{font:bold 20px Arial;color:#903040;height:33px}
+#pipeline .pHead strong{font-size:25px;color:#155c58;margin-right:auto}
+#pipeline .pHead small{font:19px Arial;color:#62615e}
+#pipeline .pName{font:42px/1.1 Georgia,serif;letter-spacing:-.55px;margin:12px 0 13px;white-space:nowrap}
+#pipeline .pRail{display:flex;border-top:1px solid #bbb8ae;margin-top:7px;height:39px;gap:0;align-items:center}
+#pipeline .pRail div{font:19px Arial;color:#736f68;position:relative;flex:auto;text-align:center;padding:6px 0}
+#pipeline .pRail div:not(:last-child):after{content:"›";position:absolute;right:-2px;color:#a5a297}
+#pipeline .pRail div.active{background:#1a5b57;color:white;font-weight:bold}
+#pipeline .pRail div.active:after{display:none}
+#pipeline .pRail div.done{color:#125d55}
+#pipeline .pRail.plain{color:#605f5b;font-size:19px}
+#pipeline .pDrawing{height:129px}
+#pipeline section.pGrid{display:flex;flex-direction:column;height:275px;justify-content:center}
+#pipeline .pRow{display:grid;grid-template-columns:41px 262px auto;align-items:center;border-top:1px solid #cdcabc;min-height:52px;max-height:66px;flex:auto;font:24px Arial;white-space:pre}
+#pipeline .pRow .pVal{margin-right:8px}
+#pipeline .pRow em{font:18px Arial;color:#827467;margin-left:8px}
+#pipeline .pRow strong{font-size:22px;color:#474741}
+#pipeline .pRow.hot{background:#e3eeea;box-shadow:inset 4px 0 #155c58}
+#pipeline .pRow.hot strong{color:#115854}
+#pipeline .pRow.later{visibility:hidden}
+#pipeline .pFoot{position:absolute;left:54px;bottom:18px;width:1172px;padding-top:10px;border-top:1px solid #b6b1a4;font:18px Arial;color:#68655f}
+#pipeline .pFoot span:last-child{margin-left:auto;text-align:right}
+#pipeline .pBook{position:absolute;left:54px;top:82px;width:1172px;min-height:455px;border-top:2px solid #383b35;padding-top:36px}
+#pipeline .pBookTitle{font:49px/1.17 Georgia,serif;max-width:1150px;text-wrap:balance}
+#pipeline .pBy{font:700 27px Arial;color:#165550;margin:26px 0 0}
+#pipeline .pQuestion{position:absolute;bottom:72px;left:54px;width:1172px;border-top:1px solid #bebbb1;padding-top:18px;font:30px/1.2 Georgia,serif;text-wrap:balance}
+#pipeline .pQuestion b{display:block;font:bold 18px Arial;margin-bottom:8px;color:#8e293d}
+#pipeline svg text{font-family:Arial,sans-serif;letter-spacing:0}
+#pipeline .pDrawing svg{display:block;width:1172px;height:124px;overflow:visible}
+#pipeline .pGraphItem{transform-box:fill-box;transform-origin:center}
+#pipeline .pHead .proposed{color:#92430b}
