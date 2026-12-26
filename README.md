@@ -1,6 +1,27 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+
+## Experiments on recorded workloads
+
+**[Watch the 16:51 study](https://selfserving.streamlit.app/?compare=field)** · [Experiment MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/Trace-study-ko.mp4) · [Inspect the results](https://selfserving.streamlit.app/?view=study&tab=overview) · [Protocols](field/) · [Code and results ZIP](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/Trace-study-code-and-results.zip) · [Paired GPU calls](field/gpu/calls.csv)
+
+Our tests use pinned author functions for SymbioSys, independent implementations of key decisions for the other three papers, and a separate one-GPU timing study. These measurements do not reproduce four complete production deployments. The deadline budgets and cumulative rollback test are ours.
+
+| Segment | Lecture | Short film | Results |
+|---|---:|---:|---|
+| Experimental design | [1:50:25](https://selfserving.streamlit.app/?compare=field) | 00:00 | [Explore](https://selfserving.streamlit.app/?view=study&tab=overview) |
+| SymbioSys and held-out grades | [1:51:26](https://selfserving.streamlit.app/?compare=field-symbio) | 01:01 | [Explore](https://selfserving.streamlit.app/?view=study&tab=symbio) |
+| AgentServeSim and scheduling pressure | [1:52:26](https://selfserving.streamlit.app/?compare=field-agent) | 02:01 | [Explore](https://selfserving.streamlit.app/?view=study&tab=agent) |
+| ShadowSched and infeasible routes | [1:53:51](https://selfserving.streamlit.app/?compare=field-shadow) | 03:26 | [Explore](https://selfserving.streamlit.app/?view=study&tab=shadow) |
+| RSI-Scale and later workloads | [1:54:48](https://selfserving.streamlit.app/?compare=field-rsi) | 04:23 | [Explore](https://selfserving.streamlit.app/?view=study&tab=rsi) |
+| Initial prompt length and waiting | [1:58:11](https://selfserving.streamlit.app/?compare=field-lengths) | 07:46 | [Explore](https://selfserving.streamlit.app/?view=study&tab=lengths) |
+| Five failures under the same test | [1:58:40](https://selfserving.streamlit.app/?compare=field-audit) | 08:15 | [Explore](https://selfserving.streamlit.app/?view=study&tab=transfer) |
+| A 6.86× slowdown without an aggregate alarm | [2:01:25](https://selfserving.streamlit.app/?compare=field-rollback) | 10:59 | [Explore](https://selfserving.streamlit.app/?view=study&tab=rollback) |
+| RTX 4090 measurements | [2:03:39](https://selfserving.streamlit.app/?compare=field-gpu) | 13:14 | [Explore](https://selfserving.streamlit.app/?view=study&tab=gpu) |
+| Research question | [2:06:43](https://selfserving.streamlit.app/?compare=field-close) | 16:18 | [Explore](https://selfserving.streamlit.app/?view=study&tab=overview) |
+
+## Controlled example
 
 **[Play the 12:21 comparison](https://selfserving.streamlit.app/?compare=overview)** · [Interactive inputs](https://selfserving.streamlit.app/?view=compare) · [Short MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/Four-methods-ko.mp4) · [Evidence and equations](failure-cases.md)
 
@@ -15,7 +36,7 @@ Two coding agents finish testing at the same instant. Who gets the last slot? Us
 | RSI-Scale and throughput | [1:44:51](https://selfserving.streamlit.app/?compare=rsi) | 06:47 |
 | What remains open | [1:48:34](https://selfserving.streamlit.app/?compare=limit) | 10:31 |
 
-The **2:14:18** lecture includes 63 chapters with 1,046 captions, 25 paper citations and all 253 original simulator scenes and cases. The new comparison adds 27 animated scenes with Korean narration and English captions. The appendix identifies our unpublished experiments.
+The **2:31:09** lecture includes 63 chapters with 1,145 captions, 25 paper citations and all 253 original simulator scenes and cases. Chapter 46 adds 27 comparison scenes and 33 experiment scenes with Korean narration and English captions. The appendix identifies our unpublished experiments.
 
 ## How does a log lead to a new policy?
 
@@ -46,10 +67,10 @@ Try [CARTA’s re-fetch calculation](https://selfserving.streamlit.app/?slide=9&
 | [1:00:33](https://selfserving.streamlit.app/?slide=29) | RSI-Scale |
 | [1:13:16](https://selfserving.streamlit.app/?slide=33) | Related techniques |
 | [1:33:47](https://selfserving.streamlit.app/?slide=44) | When replay fails and what to test |
-| [1:52:47](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
-| [1:57:16](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
+| [2:09:38](https://selfserving.streamlit.app/?slide=49) | Our unpublished Relay experiments |
+| [2:14:07](https://selfserving.streamlit.app/?slide=53) | Eleven background papers |
 
-[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v4/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
+[English video captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/MSRA26.en.srt) · [Korean narration transcript](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/MSRA26.ko.srt) · [Timed bilingual script](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v5/timeline.json) · [Original 54-minute edition](https://github.com/wscrony/selfevolvingserving/releases/tag/msra26-ko-v1)
 
 
 Alice asks an agent to check a $120 invoice against purchase order 42. The database returns an approved amount of $100. The agent correctly identifies a $20 discrepancy in two runs. Why does only one reply arrive by the 7.1-second deadline?
