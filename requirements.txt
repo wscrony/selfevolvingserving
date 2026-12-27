@@ -1,2 +1,3 @@
-# Public SLO edition with measured per-token clocks. Stream MP4 directly from the release.
+# Streamlit hosts the lecture. NumPy supports the offline SLO verification scripts.
 streamlit==1.49.1
+numpy>=1.26,<3
