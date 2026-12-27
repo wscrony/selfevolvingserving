@@ -1,12 +1,18 @@
 # Self-Evolving Scheduling for Agentic AI
 
-**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v6/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
+**[Watch the Korean lecture](https://selfserving.streamlit.app/)** · [MP4 with English captions](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v7/MSRA26-ko.mp4) · [63 slides (PDF)](MSRA26.pdf) · [Offline simulator](https://github.com/wscrony/selfevolvingserving/raw/refs/heads/main/MSRA26.html)
 
 ## When does a faster call delay an agent?
 
-[Watch the service study, 6:43](https://selfserving.streamlit.app/?compare=field-slo) · [SLO MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v6/SLO-study-ko.mp4) · [Compare loads](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Hold arrivals fixed](https://selfserving.streamlit.app/?view=study&tab=slo) · [Repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU deadlines](https://selfserving.streamlit.app/?view=study&tab=gpucheck) · [Protocol and results](field/slo/)
+[Watch the service study, 12:37](https://selfserving.streamlit.app/?compare=field-slo) · [SLO MP4](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v7/SLO-study-ko.mp4) · [Compare loads](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Hold arrivals fixed](https://selfserving.streamlit.app/?view=study&tab=slo) · [Repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU deadlines](https://selfserving.streamlit.app/?view=study&tab=gpucheck) · [Protocol and results](field/slo/)
 
-At the same 90% on-time share, our FreeInference replay gains 10.56% on a 30-second call screen and loses 8.76% on a 900-second turn screen. These are matched load mixtures with fixed gateway durations. See the study for fixed-demand controls, model sensitivity and the distinction between external thresholds and customer obligations. The new segment starts at 2:07:16 in chapter 46.
+[All 132 blocks](https://selfserving.streamlit.app/?view=study&tab=scope) · [GPU load test](https://selfserving.streamlit.app/?view=study&tab=live) · [New GPU film segment](https://selfserving.streamlit.app/?compare=field-live) · [Offline experiment controls](https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-v7/SLO-experiments.html)
+
+**Finishing each call sooner can still delay a complete agent turn.** At the recorded arrivals, 841 more calls finish in under 30 s but 59 fewer agent turns finish within 900 s. Across the 65 updated FreeInference blocks, both orders can finish exactly 1,872 of 2,080 turns in time. The best tested throughput at that count falls 9.81%. [Across all blocks](field/slo/populations.md) the answer depends on how the arrival gaps are chosen. The sign changes when we allow mixtures or vary the gaps by about 5%.
+
+On the [one-GPU load sweep](field/slo/live.md), requiring all 32 executions to finish under 30 seconds gives +18.98% for FreeInference, +0.34% for NL2Bash and +4.86% for the airline benchmark. The first-token and token-speed criteria give different outcomes. We report these as our measurements of a scheduling mechanism. The original paper optimizes offline synthesis throughput.
+
+The chapter starts at 2:07:16. [Population checks](https://selfserving.streamlit.app/?compare=field-scope) begin at 2:13:59 and [the new GPU experiment](https://selfserving.streamlit.app/?compare=field-live) starts at 2:15:52. It includes the initial 218-load test, the 1,730-load sensitivity check, and real forward passes with synthetic token IDs and held-out lengths. The public release includes the full lecture, the separate study, subtitle tracks, chapter positions, a standalone interactive file and integrity checksums.
 
 ## Experiments on recorded workloads
 

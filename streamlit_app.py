@@ -4,7 +4,7 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-st.set_page_config(page_title="MSRA 26 · Agentic AI Serving · Full walkthrough", layout="wide",
+st.set_page_config(page_title="MSRA 26 · Agentic AI Serving · SLO and GPU tests", layout="wide",
                    initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
@@ -15,9 +15,8 @@ iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
 ROOT = Path(__file__).resolve().parent
-# Switch only after a verified timeline is committed alongside its chapter list.
-EDITION = next(v for v in ("v7", "v6", "v5", "v4")
-               if (ROOT / "cinema" / f"{v}-timeline.json").is_file())
+# The v7 media, captions and 63 chapter markers are published together.
+EDITION = "v7"
 RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-" + EDITION
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
@@ -56,12 +55,6 @@ def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
         study = study.replace(marker, (checks / script).read_text(encoding="utf-8"))
     payload = load_study()
     player += study.replace("__STUDY__", embed(payload))
-    if EDITION != "v7":
-        player=player.replace("scope:'field-scope',live:'field-live'", "scope:'field-capacity',live:'field-gpucheck'")
-    if EDITION not in ("v6","v7"):
-        player += "<style>#cinema #vSLOFilm,#fsLab .fsHead #fsWatch{display:none}</style>"
-    if not any(len(r)==13 and r[11]==-4 for r in timeline):
-        player += "<style>#cinema #vHead #vStudyFilm,#fsLab #fsWatch,#fsLab [data-film],#vCaseBar [href*='Trace-study']{display:none}</style>"
     return seminar.replace("</body></html>", player + "</body></html>")
 
 def integer_param(name):

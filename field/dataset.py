@@ -25,7 +25,7 @@ def load_study():
     service={name:read("slo",name+".json") for name in ("identity","diagnosis","fi_capacity","summary","populations")}
     service["grid"]=read("slo","fi_grid.json")
     service["curves"]=read("slo","capacity.json")
-    live = read("slo", "live_summary.json") if (ROOT / "slo" / "live_summary.json").is_file() else None
+    live = read("slo", "live_summary.json")
     if live and live.get('complete'):
         timing = read('slo','live_gpu.json')['pairs']
         live['timing'] = [dict(name=r['name'], scale=r['scale'], rep=r['rep'], sizes=r['sizes'],

@@ -1,6 +1,6 @@
 # What survives at equal service attainment?
 
-[Watch the 6 min 43 s study](https://selfserving.streamlit.app/?compare=field-slo) · [Compare capacity](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Fix the arrival times](https://selfserving.streamlit.app/?view=study&tab=slo) · [Inspect repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU timelines](https://selfserving.streamlit.app/?view=study&tab=gpucheck)
+[Watch the 12 min 37 s study](https://selfserving.streamlit.app/?compare=field-slo) · [Compare capacity](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Fix the arrival times](https://selfserving.streamlit.app/?view=study&tab=slo) · [Inspect repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU timelines](https://selfserving.streamlit.app/?view=study&tab=gpucheck)
 
 **[New GPU load test](live.md)** · [Inspect first-token times and later token speeds](https://selfserving.streamlit.app/?view=study&tab=live). On one RTX 4090, 48 held-out length records yield 768 executions. At 32/32 completions under 30 seconds, measured gains range from 0.34% to 18.98%. The two streaming limits yield different outcomes.
 
@@ -97,3 +97,5 @@ python field/slo/verify_slo.py
 ```
 
 [Clean recomputation](https://github.com/wscrony/selfevolvingserving/actions/runs/52021362386) · [Video validation](https://github.com/wscrony/selfevolvingserving/actions/runs/52021253385)
+
+[Full grid recomputation](https://github.com/wscrony/selfevolvingserving/actions/runs/52027520115) · [GPU and final film validation](https://github.com/wscrony/selfevolvingserving/actions/runs/52028286424)
