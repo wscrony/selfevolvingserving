@@ -2,6 +2,8 @@
 
 [Watch the 6 min 43 s study](https://selfserving.streamlit.app/?compare=field-slo) · [Compare capacity](https://selfserving.streamlit.app/?view=study&tab=capacity) · [Fix the arrival times](https://selfserving.streamlit.app/?view=study&tab=slo) · [Inspect repeated misses](https://selfserving.streamlit.app/?view=study&tab=accounts) · [GPU timelines](https://selfserving.streamlit.app/?view=study&tab=gpucheck)
 
+**[New GPU load test](live.md)** · [Inspect first-token times and later token speeds](https://selfserving.streamlit.app/?view=study&tab=live). On one RTX 4090, 48 held-out length records yield 768 executions. At 32/32 completions under 30 seconds, measured gains range from 0.34% to 18.98%. The two streaming limits yield different outcomes.
+
 **[Full-workload check](populations.md)** · [Compare all 132 blocks, the 65 updates and the 27 non-overlapping periods](https://selfserving.streamlit.app/?view=study&tab=scope). With exactly 1,872 of 2,080 turns on time across the 65 updates, throughput falls 9.81%. Across all 132 blocks, the sign is sensitive to load matching. The 218-gap results below describe the initial grid. The follow-up checks 1,730 gaps.
 
 **At 90% on-time service in the 65 changed FreeInference blocks, the sign depends on what users wait for.** In our two-worker replay with recorded gateway durations, matching the share of model calls completed in under 30 seconds gives a 10.56% gain. Matching the share of complete agent turns within 900 seconds gives an 8.76% loss. At the unmodified arrival times, the measured difference in replay throughput is small (−0.21%). The comparisons answer different questions.
@@ -78,7 +80,7 @@ Across all six days, 63,153/139,778 valid streamed calls met both transferred xD
 
 FreeInference is the multi-call user trace. BurstGPT and Mooncake provide independent-request service controls. The two Mooncake files overlap. AgentTrace coding and Exgentic are recorded benchmark executions. AppWorld and τ² share benchmark families with the original RSI-Scale paper and are labeled controls here. AgentTrace can contain one-call tasks. We use recorded run durations to set the cutoff for those tasks. Results by dataset, timing and deadline appear in the CSV. Ineligible blocks retain the reference and are included in full workload summaries. FI changes conditions on promotion, FI all includes 132 complete post-cutoff blocks. One original block lacked a full later set. Test periods can overlap. The underlying [data recipe](../README.md) lists revisions and exclusions.
 
-The [one-GPU analysis](gpu_slo.md) uses archived paired forwards on 256 calls, with fixed-length synthetic token IDs and no new GPU run. It can verify completion times only. No full production deployment, customer SLA, predictive quality or inference billing is inferred here.
+The [earlier one-GPU analysis](gpu_slo.md) uses archived paired forwards on 256 calls, with fixed-length synthetic token IDs from the first GPU run. It can verify completion times only. The separate [new GPU experiment](live.md) records every token. No full production deployment, customer SLA, predictive quality or inference billing is inferred here.
 
 After preparing field/traces.json as described in the [parent study](../README.md), use Python 3.11+ and NumPy. The external loader verifies pinned files. The account study also needs PyArrow, orjson and zstandard. See [the isolated aggregate workflow](../../.github/workflows/slo-accounts.yml) for the temporary join.
 
