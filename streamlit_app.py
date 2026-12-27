@@ -15,7 +15,9 @@ iframe[title="streamlit.components.v1.html"], [data-testid="stIFrame"] iframe,
 iframe[srcdoc] {height:100vh!important;height:100dvh!important;display:block}
 </style>""", unsafe_allow_html=True)
 ROOT = Path(__file__).resolve().parent
-EDITION = "v7" if (ROOT/"cinema/v7-timeline.json").is_file() else "v6" if (ROOT/"cinema/v6-timeline.json").is_file() else "v5" if (ROOT/"cinema/v5-timeline.json").is_file() else "v4"
+# Switch only after a verified timeline is committed alongside its chapter list.
+EDITION = next(v for v in ("v7", "v6", "v5", "v4")
+               if (ROOT / "cinema" / f"{v}-timeline.json").is_file())
 RELEASE = "https://github.com/wscrony/selfevolvingserving/releases/download/msra26-ko-" + EDITION
 MP4 = RELEASE + "/MSRA26-ko.mp4"
 
@@ -52,7 +54,8 @@ def watch_page(timeline, source, slide=1, show_slide=False, walk_step=0,
     checks = ROOT / "field/slo"
     for marker, script in (("__SLO_VIEW__", "view.js"), ("__SLO_GPU__", "gpu_view.js")):
         study = study.replace(marker, (checks / script).read_text(encoding="utf-8"))
-    player += study.replace("__STUDY__", embed(load_study()))
+    payload = load_study()
+    player += study.replace("__STUDY__", embed(payload))
     if EDITION != "v7":
         player=player.replace("scope:'field-scope',live:'field-live'", "scope:'field-capacity',live:'field-gpucheck'")
     if EDITION not in ("v6","v7"):

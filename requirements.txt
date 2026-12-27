@@ -1,2 +1,2 @@
-# Browser streaming. CPU studies use the standard library and precomputed public data.
+# Public SLO edition with measured per-token clocks. Stream MP4 directly from the release.
 streamlit==1.49.1
